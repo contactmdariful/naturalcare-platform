@@ -1,0 +1,36 @@
+name: Smoke test (real browser)
+
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        type: choice
+        options: [staging, production]
+        default: staging
+      paths:
+        description: comma separated paths
+        default: "/,/products,/checkout,/admin"
+  workflow_run:
+    workflows: ["Deploy current frontend (unchanged, Supabase backend)"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i --no-save playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - name: Run
+        run: |
+          site="${{ inputs.site || 'production' }}"
+          [ "$site" = staging ] && B=https://staging.naturalcareltd.com || B=https://naturalcareltd.com
+          mkdir -p shots && node scripts/smoke.mjs "$B" "${{ inputs.paths || '/,/products,/checkout,/admin' }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screenshots, path: shots, retention-days: 3 }
