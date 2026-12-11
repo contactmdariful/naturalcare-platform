@@ -43,6 +43,51 @@ check('tracking-ingest rejects invalid payload', r.status === 400, `${r.status} 
 r = await call('uddoktapay', { body: { action: 'webhook' } });
 check('uddoktapay webhook without key is refused', [400, 401].includes(r.status), `${r.status} ${r.text.slice(0, 160)}`);
 
+
+// ---- Storage API (same shapes storage-js uses) ----
+const API = BASE.replace(/\/functions\/v1\/?$/, '');
+const st = (path, init = {}) => fetch(`${API}/storage/v1/${path}`, { ...init, headers: { apikey: 'x', ...(init.headers || {}) } });
+const svc = { authorization: `Bearer ${SVC}` };
+{
+  let x = await st('object/public/does-not-exist/a.png');
+  check('storage: unknown bucket → 400', x.status === 400, String(x.status));
+  x = await st('object/product-images/_smoke/anon.png', { method: 'POST', body: 'abc' });
+  check('storage: anonymous upload refused', x.status === 403, String(x.status));
+  x = await st('object/list/product-images', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prefix: '', limit: 5 }) });
+  check('storage: anonymous list sees nothing', x.status === 200 && (await x.json()).length === 0, String(x.status));
+
+  // a migrated object: public URL + signed URL both serve the image
+  const pi = await (await fetch(`${API}/rest/v1/product_images?select=url&limit=1`, { headers: { apikey: 'x' } })).json();
+  const url = pi?.[0]?.url;
+  x = url ? await fetch(url) : { status: 0, headers: new Headers() };
+  check('storage: migrated product image served from our own URL', x.status === 200 && /^image\//.test(x.headers.get('content-type') || ''), `${x.status} ${(url || '').slice(0, 90)}`);
+
+  x = await st('object/list/product-images', { method: 'POST', headers: { ...svc, 'content-type': 'application/json' }, body: JSON.stringify({ prefix: '', limit: 100 }) });
+  const l = x.status === 200 ? await x.json() : [];
+  check('storage: service list of product-images returns migrated files', l.length >= 13, `${x.status} n=${l.length}`);
+  const first = l.find((f) => f.id);
+  if (first) {
+    x = await st(`object/sign/product-images/${first.name}`, { method: 'POST', headers: { ...svc, 'content-type': 'application/json' }, body: JSON.stringify({ expiresIn: 120 }) });
+    const sj = x.status === 200 ? await x.json() : {};
+    const g = sj.signedURL ? await fetch(`${API}/storage/v1${sj.signedURL}`) : { status: 0 };
+    check('storage: signed URL serves the object', g.status === 200, `${x.status}/${g.status}`);
+  }
+
+  // real multipart upload exactly like storage-js (file under an empty field name), then read + delete
+  const fd = new FormData();
+  fd.append('cacheControl', '3600');
+  fd.append('', new Blob([Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64')], { type: 'image/gif' }), '_smoke.gif');
+  x = await st('object/product-images/_smoke/probe.gif', { method: 'POST', headers: { ...svc, 'x-upsert': 'true' }, body: fd });
+  const up = x.status === 200;
+  check('storage: multipart upload (storage-js shape)', up, `${x.status} ${(await x.text()).slice(0, 120)}`);
+  if (up) {
+    const pub = await fetch(`${API}/storage/v1/object/public/product-images/_smoke/probe.gif`);
+    check('storage: uploaded file readable', pub.status === 200 && pub.headers.get('content-type') === 'image/gif', String(pub.status));
+    x = await st('object/product-images', { method: 'DELETE', headers: { ...svc, 'content-type': 'application/json' }, body: JSON.stringify({ prefixes: ['_smoke/probe.gif'] }) });
+    check('storage: remove uploaded probe', x.status === 200 && (await x.json()).length === 1, String(x.status));
+  }
+}
+
 const failed = results.filter((x) => !x).length;
 console.log(`\n${results.length - failed}/${results.length} checks passed`);
 process.exit(failed ? 1 : 0);
