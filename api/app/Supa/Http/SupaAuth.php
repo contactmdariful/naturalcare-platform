@@ -35,6 +35,10 @@ class SupaAuth
         $token = $request->bearerToken() ?: $request->header('apikey');
         $ctx = new Ctx('anon', null, [], $headers);
 
+        // Non-JWT keys (e.g. Supabase "sb_publishable_..." keys) are plain anon API keys.
+        if ($token && substr_count($token, '.') !== 2) {
+            $token = null;
+        }
         if ($token) {
             $err = null;
             $claims = Jwt::decode($token, $err);
