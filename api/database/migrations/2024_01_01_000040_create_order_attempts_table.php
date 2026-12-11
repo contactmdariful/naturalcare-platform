@@ -13,9 +13,9 @@ return new class extends Migration
     {
         Schema::create('order_attempts', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->text('phone')->nullable();
-            $table->text('device_id')->nullable();
-            $table->text('ip_address')->nullable();
+            $table->string('phone', 20)->nullable();
+            $table->string('device_id', 64)->nullable(); // verified against live data: max 36 chars
+            $table->string('ip_address', 45)->nullable();
             $table->text('outcome')->default('attempt');
             $table->timestamp('created_at', 6)->useCurrent();
             $table->index(['device_id', 'created_at']);

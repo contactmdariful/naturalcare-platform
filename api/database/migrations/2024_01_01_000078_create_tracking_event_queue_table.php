@@ -19,7 +19,7 @@ return new class extends Migration
             $table->json('payload');
             $table->integer('attempts')->nullable()->default(0);
             $table->integer('max_attempts')->nullable()->default(5);
-            $table->text('status')->nullable()->default('pending');
+            $table->string('status', 50)->nullable()->default('pending');
             $table->longText('last_error')->nullable();
             $table->json('last_response')->nullable();
             $table->timestamp('next_retry_at', 6)->nullable();

@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('tracking_event_logs', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->text('event_name');
-            $table->text('event_id')->nullable();
+            $table->string('event_id', 150)->nullable(); // verified against live data: max 70 chars
             $table->text('platform');
             $table->text('source')->nullable()->default('browser');
             $table->text('status')->nullable()->default('pending');

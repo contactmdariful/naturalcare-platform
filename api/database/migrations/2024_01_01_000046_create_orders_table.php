@@ -50,7 +50,7 @@ return new class extends Migration
             $table->text('utm_campaign')->nullable();
             $table->text('ip_address')->nullable();
             $table->text('user_agent')->nullable();
-            $table->text('device_id')->nullable();
+            $table->string('device_id', 64)->nullable(); // verified against live data: max 36 chars
             $table->text('fbp')->nullable();
             $table->text('fbc')->nullable();
             $table->text('external_id')->nullable();

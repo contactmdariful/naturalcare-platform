@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('blocked_entries', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->text('type');
-            $table->text('value');
+            $table->string('type', 50);
+            $table->string('value', 255); // empty table at migration time; bounded for the (type,value) unique index
             $table->text('reason')->nullable();
             $table->timestamp('created_at', 6)->nullable()->useCurrent();
             $table->timestamp('expires_at', 6)->nullable();

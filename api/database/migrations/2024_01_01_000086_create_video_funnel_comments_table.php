@@ -18,7 +18,7 @@ return new class extends Migration
             $table->longText('body');
             $table->text('avatar')->nullable();
             $table->text('avatar_mime')->nullable();
-            $table->text('status')->default('pending');
+            $table->string('status', 50)->default('pending'); // empty table at migration time; bounded for the index
             $table->string('ip_hash', 64)->nullable();
             $table->text('device_id')->nullable();
             $table->timestamp('created_at', 6)->useCurrent();
