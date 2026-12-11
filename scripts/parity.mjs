@@ -63,6 +63,47 @@ add('missing table -> PGRST205', 'anon', (sb) => sb.from('reviews').select('*'))
 add('missing column -> 42703', 'service', (sb) => sb.from('orders').select('nope'));
 add('single on many -> PGRST116', 'service', (sb) => sb.from('orders').select('id').single());
 
+// --- read-only RPCs (never call anything with side effects on the live project)
+const svc = clients.supabase.service;
+const pick = async (table, cols, f = (q) => q) => (await f(svc.from(table).select(cols)).limit(1).maybeSingle()).data;
+const lp = await pick('landing_pages', 'id, slug', (q) => q.eq('is_active', true).eq('status', 'published'));
+const vf = await pick('video_funnels', 'slug');
+const prod = await pick('products', 'id, slug', (q) => q.eq('is_active', true));
+const ord = await pick('orders', 'id, order_number, customer_phone', (q) => q.eq('is_deleted', false).order('created_at', { ascending: true }));
+const rpc = (name, role, fn, args = {}, o = {}) => add(`rpc ${fn}${name}`, role, (sb) => sb.rpc(fn, args), o);
+rpc('', 'anon', 'get_public_tracking_config');
+rpc('', 'anon', 'get_landing_homepage_product');
+rpc(' bd', 'anon', 'bd_phone_norm', { p: '+880 1711-000000' });
+rpc(' 9digit', 'anon', 'bd_phone_norm', { p: '171100000' });
+rpc(' ok', 'anon', 'order_transition_allowed', { _from: 'pending', _to: 'confirmed' });
+rpc(' hold', 'anon', 'order_transition_allowed', { _from: 'hold', _to: 'cancelled', _hold_prev: 'waiting' });
+rpc(' nullto', 'anon', 'order_transition_allowed', { _from: 'pending', _to: null });
+if (lp) {
+  rpc('', 'anon', 'get_landing_product_by_landing_slug', { _landing_slug: lp.slug });
+  rpc('', 'anon', 'get_landing_page_sections', { _landing_page_id: lp.id });
+}
+rpc(' missing', 'anon', 'get_landing_product_by_landing_slug', { _landing_slug: 'no-such-page' });
+if (prod) {
+  rpc('', 'anon', 'get_landing_product_by_slug', { _slug: prod.slug });
+  rpc('', 'anon', 'get_landing_product_meta_by_id', { _product_id: prod.id });
+}
+if (vf) {
+  rpc('', 'anon', 'get_public_video_funnel', { _slug: vf.slug });
+  rpc('', 'anon', 'get_video_funnel_stats', { _slug: vf.slug, _device_id: 'parity-device-0001' });
+  rpc('', 'anon', 'get_video_funnel_comments', { _slug: vf.slug, _limit: 10 });
+}
+if (ord) {
+  rpc('', 'service', 'get_order_for_customer', { _order_number: ord.order_number, _phone: ord.customer_phone });
+  rpc('', 'service', 'order_cod_amount', { _order_id: ord.id });
+  rpc(' wrong phone', 'service', 'get_order_for_customer', { _order_number: ord.order_number, _phone: '01000000000' });
+}
+rpc('', 'service', '_write_guard_enabled');
+rpc('', 'service', 'get_file_extension', { name: 'Photo.JPG' });
+rpc(' anon denied', 'anon', 'change_order_status', { _order_id: '00000000-0000-4000-8000-000000000000', _new_status: 'confirmed' });
+rpc(' anon denied svc-only', 'anon', 'get_order_for_customer', { _order_number: '1', _phone: '01711000000' });
+rpc(' unknown fn', 'anon', 'definitely_not_a_function');
+rpc(' service not staff', 'service', 'get_pathao_settings_safe');
+
 // ------------------------------------------------------------------
 const norm = (v) => {
   if (Array.isArray(v)) return v.map(norm);
