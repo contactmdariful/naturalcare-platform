@@ -9,7 +9,7 @@ on:
         default: staging
       paths:
         description: comma separated paths
-        default: "/,/products,/checkout,/admin"
+        default: "/,/checkout,/track-order,/admin"
   workflow_run:
     workflows: ["Deploy current frontend (unchanged, Supabase backend)"]
     types: [completed]
@@ -30,7 +30,7 @@ jobs:
         run: |
           site="${{ inputs.site || 'production' }}"
           [ "$site" = staging ] && B=https://staging.naturalcareltd.com || B=https://naturalcareltd.com
-          mkdir -p shots && node scripts/smoke.mjs "$B" "${{ inputs.paths || '/,/products,/checkout,/admin' }}"
+          mkdir -p shots && node scripts/smoke.mjs "$B" "${{ inputs.paths || '/,/checkout,/track-order,/admin' }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: screenshots, path: shots, retention-days: 3 }

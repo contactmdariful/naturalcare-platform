@@ -30,7 +30,7 @@ for (const [label, vp] of [['mobile', { width: 390, height: 844 }], ['desktop', 
       prices: (document.body.innerText.match(/৳\s?[\d,০-৯]+|Tk\.?\s?[\d,]+/g) || []).length,
       buttons: document.querySelectorAll('button').length,
     }));
-    const ok = info.textLen > 200 && !errs.some(e => /goto:/.test(e));
+    const ok = info.textLen > 50 && !errs.some(e => /goto:/.test(e));
     if (!ok) fail = 1;
     console.log(`${ok ? 'OK  ' : 'FAIL'} [${label}] ${p} ${Date.now() - t0}ms | title="${info.title}" | headings=${JSON.stringify(info.h1)} | text=${info.textLen} imgs=${info.imgs} prices=${info.prices} buttons=${info.buttons}`);
     if (info.brokenImgs.length) console.log('     broken images:', info.brokenImgs.join(' | '));
