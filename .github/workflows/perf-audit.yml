@@ -1,0 +1,26 @@
+name: Speed audit (read-only, mobile emulation)
+on:
+  workflow_dispatch:
+    inputs:
+      base: { default: 'https://naturalcareltd.com' }
+      paths: { default: '/,/jc/joint-fix-care,/jx/joint-fix,/lx/ultrahot,/v/sladak,/admin' }
+permissions: { contents: read }
+jobs:
+  perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm i --no-save playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - run: |
+          node scripts/perf-audit.mjs "${{ inputs.paths }}"
+          echo ---- headers ----
+          for u in / /assets/$(curl -s ${{ inputs.base }}/ | grep -oE 'assets/index-[^"]+\.js' | head -1 | sed 's#assets/##') /api/rest/v1/products?select=id\&limit=1; do
+            echo "## $u"; curl -s -o /dev/null -D - -H 'accept-encoding: br, gzip' -H 'apikey: x' "${{ inputs.base }}$u" | grep -iE "^(HTTP|content-encoding|cache-control|content-length|server|x-powered-by|etag|last-modified|expires)" ; curl -s -o /dev/null -w 'ttfb=%{time_starttransfer}s total=%{time_total}s\n' -H 'apikey: x' "${{ inputs.base }}$u"
+          done
+          for i in 1 2 3; do curl -s -o /dev/null -w "api products: ttfb=%{time_starttransfer}s\n" -H 'apikey: x' "${{ inputs.base }}/api/rest/v1/products?select=*&limit=50"; done
+          for i in 1 2 3; do curl -s -o /dev/null -w "static html: ttfb=%{time_starttransfer}s\n" "${{ inputs.base }}/robots.txt"; done
+        env:
+          BASE: ${{ inputs.base }}
