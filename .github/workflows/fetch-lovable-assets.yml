@@ -1,0 +1,24 @@
+name: Fetch Lovable-hosted assets (read-only download)
+on:
+  workflow_dispatch:
+    inputs:
+      host:
+        default: https://id-preview--c8c91dd7-48c2-490f-8297-1ab6f7e1c7b6.lovable.app
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        run: |
+          mkdir -p out
+          while read -r u; do
+            [ -z "$u" ] && continue
+            mkdir -p "out$(dirname "$u")"
+            code=$(curl -sL -o "out$u" -w '%{http_code} %{size_download} %{content_type}' "${{ inputs.host }}$u")
+            echo "$code $u"
+          done < scripts/lovable-assets.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: lovable-assets, path: out, retention-days: 7 }
