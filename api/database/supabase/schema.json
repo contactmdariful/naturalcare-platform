@@ -4261,6 +4261,30 @@
      "pg": "timestamptz",
      "nullable": true,
      "default": null
+    },
+    {
+     "name": "recovered_attribution",
+     "pg": "bool",
+     "nullable": true,
+     "default": "false"
+    },
+    {
+     "name": "recovery_method",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "recovery_confidence",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "recovered_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
     }
    ],
    "pk": [
