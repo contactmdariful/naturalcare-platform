@@ -65,4 +65,15 @@ jobs:
             echo "no log file found under $T/storage/logs"
             ls -la "$T/storage/logs" 2>&1
           fi
+          echo
+          echo "== PHP version assigned to the domain (vhost, via cPanel) =="
+          uapi --output=jsonpretty LangPHP php_get_vhost_versions 2>&1 | head -80
+          echo
+          echo "== docroot error_log(s) near the api shim (naturalcareltd.com / staging only) =="
+          for f in "$HOME/naturalcareltd.com/error_log" "$HOME/naturalcareltd.com/api/error_log" \
+                   "$HOME/staging.naturalcareltd.com/error_log" "$HOME/staging.naturalcareltd.com/api/error_log"; do
+            [ -f "$f" ] || continue
+            echo "--- $f ---"
+            tail -n "$LINES" "$f"
+          done
           R
