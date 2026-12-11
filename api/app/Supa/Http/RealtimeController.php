@@ -38,12 +38,6 @@ class RealtimeController
         $body = $r->json()->all();
         $now = microtime(true);
         $subs = is_array($body['subs'] ?? null) ? array_slice($body['subs'], 0, self::MAX_SUBS) : [];
-        $since = isset($body['since']) && is_string($body['since']) ? strtotime($body['since']) : false;
-        if ($since === false || ! $subs) {
-            return Respond::json(['now' => self::ts($now), 'events' => []]);
-        }
-        $window = max($since - self::OVERLAP_S, $now - self::MAX_BACK_S);
-        $from = self::ts($window);
         $db = new Sb(Ctx::current());
         $events = [];
         foreach ($subs as $s) {
@@ -51,6 +45,13 @@ class RealtimeController
             if (! is_string($table) || ! in_array($table, self::TABLES, true) || ! Schema::exposed($table)) {
                 continue;
             }
+            // each subscription carries the server time it was last served at; a new one (null) only gets a starting point
+            $since = isset($s['since']) && is_string($s['since']) ? strtotime($s['since']) : false;
+            if ($since === false) {
+                continue;
+            }
+            $window = max($since - self::OVERLAP_S, $now - self::MAX_BACK_S);
+            $from = self::ts($window);
             $cols = array_keys(Schema::columns($table));
             $hasUpd = in_array('updated_at', $cols, true);
             $want = strtoupper((string) ($s['event'] ?? '*'));

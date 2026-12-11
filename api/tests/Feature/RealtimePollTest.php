@@ -27,8 +27,9 @@ class RealtimePollTest extends TestCase
 
     public function test_poll_reports_inserts_and_updates_filters_and_respects_rls(): void
     {
-        $init = $this->poll(['subs' => [['id' => 1, 'table' => 'orders', 'event' => '*']]])->assertOk()->json();
+        $init = $this->poll(['subs' => [['id' => 1, 'table' => 'orders', 'event' => '*', 'since' => null]]])->assertOk()->json();
         $this->assertSame([], $init['events']);
+        $this->assertArrayHasKey('now', $init);
         $since = gmdate('Y-m-d\TH:i:s\Z', time() - 30);
 
         $a = 'e1111111-1111-4111-8111-111111111111';
@@ -39,7 +40,8 @@ class RealtimePollTest extends TestCase
 
         $subs = [['id' => 1, 'table' => 'orders', 'event' => 'INSERT'], ['id' => 2, 'table' => 'orders', 'event' => 'UPDATE'],
             ['id' => 3, 'table' => 'orders', 'event' => '*', 'filter' => "id=eq.$b"], ['id' => 4, 'table' => 'secrets', 'event' => '*']];
-        $r = $this->poll(['subs' => $subs, 'since' => $since])->assertOk()->json();
+        $subs = array_map(fn ($s) => $s + ['since' => $since], $subs);
+        $r = $this->poll(['subs' => $subs])->assertOk()->json();
         $got = array_map(fn ($e) => $e['sub'].':'.$e['type'].':'.$e['record']['id'], $r['events']);
         sort($got);
         $this->assertSame(["1:INSERT:$a", "2:UPDATE:$b", "3:UPDATE:$b"], $got);
@@ -47,6 +49,6 @@ class RealtimePollTest extends TestCase
 
         // anon cannot read orders, so it sees nothing
         $anon = Jwt::encode(['role' => 'anon', 'exp' => time() + 600]);
-        $this->assertSame([], $this->poll(['subs' => $subs, 'since' => $since], $anon)->assertOk()->json()['events']);
+        $this->assertSame([], $this->poll(['subs' => $subs], $anon)->assertOk()->json()['events']);
     }
 }

@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Points the (otherwise unchanged) frontend at the Laravel backend served from the site's own /api.
+Usage: apply.py <frontend-src-dir>. Idempotent. Touches exactly: client.ts, backendConfig.ts, abandonedCheckoutDraft.ts (+ adds pollingRealtime.ts)."""
+import pathlib, shutil, sys
+
+root = pathlib.Path(sys.argv[1])
+here = pathlib.Path(__file__).parent
+URL_EXPR = "(typeof window !== 'undefined' ? window.location.origin : 'https://naturalcareltd.com') + '/api'"
+
+def edit(rel, pairs):
+    p = root / rel
+    s = p.read_text()
+    for old, new in pairs:
+        if new in s:
+            continue
+        if old not in s:
+            sys.exit(f"{rel}: expected text not found: {old[:60]}")
+        s = s.replace(old, new, 1)
+    p.write_text(s)
+
+shutil.copy(here / 'pollingRealtime.ts', root / 'src/integrations/supabase/pollingRealtime.ts')
+
+edit('src/integrations/supabase/client.ts', [
+    ('const SUPABASE_URL = "https://jwudzxastqtmigrymovr.supabase.co";', f"const SUPABASE_URL = {URL_EXPR};"),
+    ("import { brokeredPreviewStorage } from './previewAuthStorage';", "import { brokeredPreviewStorage } from './previewAuthStorage';\nimport { PollingSocket } from './pollingRealtime';"),
+    ("    autoRefreshToken: true,\n  }\n});", "    autoRefreshToken: true,\n  },\n  realtime: { transport: PollingSocket as any },\n});"),
+])
+edit('src/lib/backendConfig.ts', [
+    ("export const BACKEND_URL = 'https://jwudzxastqtmigrymovr.supabase.co';", f"export const BACKEND_URL = {URL_EXPR};"),
+])
+edit('src/lib/abandonedCheckoutDraft.ts', [
+    ("const url = `https://${projectRef}.supabase.co/functions/v1/abandoned-checkout`;", "const url = `${BACKEND_URL}/functions/v1/abandoned-checkout`;"),
+])
+print('patched', root)
