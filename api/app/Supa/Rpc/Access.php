@@ -55,10 +55,17 @@ class Access extends Base
             return false;
         }
 
-        return DB::table('user_roles as ur')->join('role_permissions as rp', 'ur.role', '=', 'rp.role')->join('permissions as p', 'rp.permission_id', '=', 'p.id')
-            ->where('ur.user_id', $uid)->where('p.name', $permission)->exists()
-            || DB::table('user_permissions as up')->join('permissions as p', 'up.permission_id', '=', 'p.id')
-                ->where('up.user_id', $uid)->where('p.name', $permission)->exists();
+        // The Postgres original joined on permissions.id / permissions.name, which do not exist in the live schema (it always errored).
+        // Implemented against the real columns with the admin UI's semantics: a user 'revoke' wins, then a user 'grant', then the roles' permissions.
+        $override = DB::table('user_permissions')->where('user_id', $uid)->where('permission_key', $permission)->value('override_type');
+        if ($override === 'revoke') {
+            return false;
+        }
+        if ($override === 'grant') {
+            return true;
+        }
+
+        return DB::table('user_roles as ur')->join('role_permissions as rp', 'ur.role', '=', 'rp.role')->where('ur.user_id', $uid)->where('rp.permission_key', $permission)->exists();
     }
 
     public static function _writeGuardEnabled(Ctx $ctx): bool

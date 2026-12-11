@@ -11,7 +11,7 @@ use App\Edge\Sb;
 use App\Edge\U;
 use Illuminate\Http\Response;
 
-/** Port of lookup-attribution: staff lookup of the best visitor_attributions match for a phone number (permission orders.manage). */
+/** Port of lookup-attribution: staff lookup of the best visitor_attributions match for a phone number (permission manage_orders). */
 class LookupAttribution extends EdgeFn
 {
     private static function phone(string $raw): string
@@ -71,7 +71,7 @@ class LookupAttribution extends EdgeFn
             return Out::json(['error' => 'unauthorized'], 401);
         }
         $db = Sb::admin();
-        if (! $db->rpc('has_permission', ['_user_id' => $uid, '_permission' => 'orders.manage'])->data) {
+        if (! $db->rpc('has_permission', ['_user_id' => $uid, '_permission' => 'manage_orders'])->data) {
             return Out::json(['error' => 'forbidden'], 403);
         }
         if (! $req->validJson() || ! is_array($body = $req->json())) {

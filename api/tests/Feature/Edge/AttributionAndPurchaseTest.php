@@ -68,7 +68,7 @@ class AttributionAndPurchaseTest extends EdgeTestCase
             'shipping_cost' => '0.00', 'total' => '100.00', 'created_at' => gmdate('Y-m-d H:i:s'), 'metadata' => '{}', 'reship_count' => 0, 'previous_consignments' => '[]', 'is_deleted' => 0,
             'source_platform' => 'facebook', 'source_campaign' => 'spring']);
         $r = $this->fn('attribution-recovery', ['order_id' => $this->orderId], $this->service())->assertOk()->json();
-        $this->assertTrue($r['updated']);
+        $this->assertTrue($r['updated'] ?? false, json_encode($r));
         $this->assertSame('repeat', $r['match_method']);
         $o = DB::table('orders')->where('id', $this->orderId)->first();
         $this->assertSame('repeat_customer', $o->source_type);
@@ -85,6 +85,8 @@ class AttributionAndPurchaseTest extends EdgeTestCase
         $this->fn('lookup-attribution', ['phone' => '01711000888'])->assertStatus(401);
         $this->fn('lookup-attribution', ['phone' => '01711000888'], $this->user('s2@t.test', 'staff'))->assertStatus(403);
         $admin = $this->user('adm@t.test', 'admin');
+        DB::table('permissions')->insertOrIgnore(['key' => 'manage_orders', 'label' => 'Manage orders', 'group_name' => 'orders']);
+        DB::table('role_permissions')->insert(['id' => (string) Str::uuid(), 'role' => 'admin', 'permission_key' => 'manage_orders']);
         $this->fn('lookup-attribution', [], $admin)->assertStatus(400)->assertJson(['error' => 'phone_required']);
         $now = gmdate('Y-m-d H:i:s');
         DB::table('visitor_attributions')->insert(['id' => (string) Str::uuid(), 'session_id' => 'sess-abc-123', 'customer_phone' => '8801711000888', 'fbclid' => 'fb1', 'utm_source' => 'facebook',
@@ -114,7 +116,9 @@ class AttributionAndPurchaseTest extends EdgeTestCase
         $this->setting('sms_config', ['is_enabled' => true, 'api_key' => 'k', 'sender_id' => 'NC']);
         $this->setting('site_info', ['name_en' => 'Natural Care']);
         Http::fake(['bulksmsbd.net/*' => Http::response(['response_code' => 202])]);
-        $r = $this->fn('low-stock-notification', [], $this->service())->assertOk()->json();
+        $resp = $this->fn('low-stock-notification', [], $this->service());
+        $this->assertSame(200, $resp->getStatusCode(), $resp->getContent());
+        $r = $resp->json();
         $this->assertSame('No low stock items found', $r['message'] ?? 'No low stock items found');
         $this->fn('low-stock-notification', ['action' => 'setup-cron', 'hour' => 9], $this->service())->assertOk()->assertJson(['cron_expression' => '0 3 * * *']);
     }
