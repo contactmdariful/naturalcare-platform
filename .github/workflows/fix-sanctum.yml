@@ -1,0 +1,33 @@
+name: Publish Sanctum config + migration (one-time)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring, bcmath, intl, gd, zip, sodium
+      - name: Install deps
+        run: cd api && composer install --no-interaction --prefer-dist
+      - name: Publish Sanctum
+        run: |
+          cd api
+          php artisan vendor:publish --provider="Laravel\Sanctum\SanctumServiceProvider" --force
+          ls database/migrations | grep -i personal_access_tokens || echo "WARN: no sanctum migration published"
+          test -f config/sanctum.php && echo "OK config/sanctum.php" || echo "WARN: no config/sanctum.php"
+      - name: Commit
+        run: |
+          git config user.name "Claude"
+          git config user.email "noreply@anthropic.com"
+          git add api/database/migrations api/config/sanctum.php
+          git diff --cached --quiet && echo "nothing to commit" || git commit -m "Publish Sanctum config and personal_access_tokens migration" -m "Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>" -m "Claude-Session: https://claude.ai/code/session_01Lk4dEk7tNmqSLUUzRjUCkk"
+          git push
