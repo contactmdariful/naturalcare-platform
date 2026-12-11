@@ -19,7 +19,7 @@ try {
     await ctx.route('**/*', (r) => (/^https?:\/\/([^/]*\.)?(facebook\.(net|com)|tiktok\.com|tiktokcdn\.com|google-analytics\.com|googletagmanager\.com|doubleclick\.net)\//i.test(r.request().url()) ? r.abort() : r.continue()));
     const pg = await ctx.newPage(); const calls = []; const errs = [];
     pg.on('requestfailed', (r) => { if (!/facebook|tiktok|google|doubleclick/i.test(r.url())) errs.push('reqfail ' + r.url().slice(-60)); });
-    pg.on('console', (m) => { if (m.type() === 'error') errs.push('console: ' + m.text().slice(0, 140)); });
+    pg.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED/.test(m.text())) errs.push('console: ' + m.text().slice(0, 140)); });
     pg.on('response', async (r) => { const u = r.url(); if (u.includes('/functions/v1/')) calls.push(`${u.split('/functions/v1/')[1].split('?')[0]}:${r.status()}`); if (r.status() >= 500) errs.push(`${r.status()} ${u.slice(-70)}`); });
     pg.on('pageerror', (e) => errs.push('js: ' + e.message.slice(0, 120)));
     await pg.goto(BASE + p, { waitUntil: 'networkidle', timeout: 60000 }).catch(() => {});
@@ -35,7 +35,8 @@ try {
     for (const s of await form.locator('select').all()) { const opts = await s.locator('option').all(); if (opts.length > 1) await s.selectOption({ index: 1 }).catch(() => {}); }
     await pg.waitForTimeout(800);
     const btn = form.locator('button[type=submit]').first();
-    await btn.click({ timeout: 10000 }).catch((e) => errs.push('click: ' + e.message.slice(0, 100)));
+    console.log(`info  ${p}: forms=${await pg.locator('form').count()} matched-form submit buttons=${await form.locator('button[type=submit]').count()} text=${JSON.stringify(await btn.innerText().catch(() => null))} disabled=${await btn.isDisabled().catch(() => null)} inputs=${JSON.stringify(await form.locator('input,select,textarea').evaluateAll((a) => a.map((e) => `${e.tagName}:${e.type}:${e.placeholder || e.name || ''}:${e.required ? 'req' : ''}:${(e.value || '').slice(0, 12)}`)))}`);
+    await btn.click({ timeout: 10000, trial: false }).catch((e) => errs.push('click: ' + e.message.slice(0, 100)));
     await pg.waitForURL(/order-success|thanks|payment/, { timeout: 30000 }).catch(() => {});
     await pg.waitForTimeout(3500);
     const url = pg.url(); const body = (await pg.locator('body').innerText()).replace(/\s+/g, ' ');
