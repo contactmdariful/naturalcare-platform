@@ -42,7 +42,7 @@ class StorageTest extends TestCase
         $this->flushHeaders()->withHeaders(['apikey' => 'x'])->post("/storage/v1/object/{$this->bk}/t-test/evil.png", ['' => UploadedFile::fake()->createWithContent('e.png', $png)])
             ->assertStatus(403)->assertSee('row-level security');
         // path traversal refused
-        $this->flushHeaders()->withHeaders($this->h())->call('POST', "/storage/v1/object/{$this->bk}/t-test/..%2Fx.png", [], [], [], [], 'abc')->assertStatus(400);
+        $this->call('POST', "/storage/v1/object/{$this->bk}/t-test/..%2Fx.png", [], [], [], $this->transformHeadersToServerVars($this->h() + ['Accept' => 'application/json']), 'abc')->assertStatus(400);
 
         // list
         $l = $this->flushHeaders()->withHeaders($this->h())->postJson("/storage/v1/object/list/{$this->bk}", ['prefix' => 't-test', 'limit' => 10, 'sortBy' => ['column' => 'created_at', 'order' => 'desc']])->assertOk()->json();
