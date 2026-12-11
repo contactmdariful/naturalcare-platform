@@ -20,7 +20,7 @@ return new class extends Migration
             $table->json('settings')->nullable()->default('{}');
             $table->json('credentials')->nullable()->default('{}');
             $table->text('status')->nullable();
-            $table->timestamp('updated_at', 6)->nullable()->useCurrent();
+            $table->dateTime('updated_at', 6)->nullable()->useCurrent();
             $table->unique(['provider']);
         });
     }

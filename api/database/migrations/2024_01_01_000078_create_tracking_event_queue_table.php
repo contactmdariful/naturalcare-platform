@@ -22,13 +22,14 @@ return new class extends Migration
             $table->string('status', 50)->nullable()->default('pending');
             $table->longText('last_error')->nullable();
             $table->json('last_response')->nullable();
-            $table->timestamp('next_retry_at', 6)->nullable();
+            $table->dateTime('next_retry_at', 6)->nullable();
             $table->uuid('order_id')->nullable();
             $table->text('actor')->nullable();
             $table->text('visitor_id')->nullable();
             $table->text('session_id')->nullable();
-            $table->timestamp('locked_at', 6)->nullable();
-            $table->timestamps(6);
+            $table->dateTime('locked_at', 6)->nullable();
+            $table->dateTime('created_at', 6)->nullable();
+            $table->dateTime('updated_at', 6)->nullable();
             $table->index(['status', 'next_retry_at']);
             $table->unique(['platform', 'event_id']);
         });

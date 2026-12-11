@@ -16,9 +16,9 @@ return new class extends Migration
             $table->text('phone');
             $table->string('token_hash', 64)->nullable();
             $table->text('code')->nullable();
-            $table->timestamp('expires_at', 6);
-            $table->timestamp('consumed_at', 6)->nullable();
-            $table->timestamp('created_at', 6)->useCurrent();
+            $table->dateTime('expires_at', 6);
+            $table->dateTime('consumed_at', 6)->nullable();
+            $table->dateTime('created_at', 6)->useCurrent();
             $table->index(['token_hash']);
         });
     }

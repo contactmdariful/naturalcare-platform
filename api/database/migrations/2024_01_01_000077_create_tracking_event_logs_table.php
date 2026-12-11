@@ -24,7 +24,7 @@ return new class extends Migration
             $table->uuid('order_id')->nullable();
             $table->text('request_id')->nullable();
             $table->integer('attempt')->nullable()->default(1);
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
             $table->index(['event_id']);
             $table->index(['order_id']);
         });

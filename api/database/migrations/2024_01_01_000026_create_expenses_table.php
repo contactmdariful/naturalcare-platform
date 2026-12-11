@@ -18,7 +18,7 @@ return new class extends Migration
             $table->longText('description')->nullable();
             $table->date('expense_date')->nullable()->useCurrent();
             $table->uuid('created_by')->nullable();
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
             $table->text('reference')->nullable();
             $table->text('payment_method')->nullable();
             $table->boolean('is_paid')->nullable()->default(true);

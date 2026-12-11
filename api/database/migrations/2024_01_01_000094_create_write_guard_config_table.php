@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('write_guard_config', function (Blueprint $table) {
             $table->integer('id')->default(1)->primary();
             $table->boolean('enabled')->default(false);
-            $table->timestamp('updated_at', 6)->useCurrent();
+            $table->dateTime('updated_at', 6)->useCurrent();
             $table->uuid('updated_by')->nullable();
         });
     }

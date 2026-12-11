@@ -17,7 +17,7 @@ return new class extends Migration
             $table->text('event_name');
             $table->text('page_path')->nullable();
             $table->json('metadata')->nullable();
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
         });
     }
 

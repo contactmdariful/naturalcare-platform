@@ -16,7 +16,7 @@ return new class extends Migration
             $table->text('name');
             $table->text('hex_code');
             $table->boolean('is_active')->nullable()->default(true);
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
         });
     }
 

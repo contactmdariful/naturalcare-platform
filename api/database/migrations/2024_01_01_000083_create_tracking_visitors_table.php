@@ -16,14 +16,14 @@ return new class extends Migration
             $table->text('device_id')->nullable();
             $table->string('phone', 20)->nullable();
             $table->uuid('customer_id')->nullable();
-            $table->timestamp('first_seen_at', 6)->useCurrent();
-            $table->timestamp('last_seen_at', 6)->useCurrent();
+            $table->dateTime('first_seen_at', 6)->useCurrent();
+            $table->dateTime('last_seen_at', 6)->useCurrent();
             $table->json('first_touch')->default('{}');
             $table->json('last_touch')->default('{}');
             $table->integer('session_count')->default(0);
             $table->json('traits')->default('{}');
-            $table->timestamp('created_at', 6)->useCurrent();
-            $table->timestamp('updated_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
+            $table->dateTime('updated_at', 6)->useCurrent();
             $table->index(['phone']);
         });
     }

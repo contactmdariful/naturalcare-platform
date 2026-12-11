@@ -15,11 +15,11 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->uuid('order_id')->nullable();
             $table->text('event_name');
-            $table->timestamp('event_time', 6)->nullable()->useCurrent();
+            $table->dateTime('event_time', 6)->nullable()->useCurrent();
             $table->text('status')->nullable();
             $table->json('payload')->nullable();
             $table->json('response')->nullable();
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
         });
     }
 

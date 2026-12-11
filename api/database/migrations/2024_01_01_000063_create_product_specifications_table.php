@@ -17,7 +17,7 @@ return new class extends Migration
             $table->text('spec_key');
             $table->text('spec_value');
             $table->integer('sort_order')->nullable()->default(0);
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
         });
     }
 

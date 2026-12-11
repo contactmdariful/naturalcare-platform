@@ -21,8 +21,8 @@ return new class extends Migration
             $table->string('status', 50)->default('pending'); // empty table at migration time; bounded for the index
             $table->string('ip_hash', 64)->nullable();
             $table->text('device_id')->nullable();
-            $table->timestamp('created_at', 6)->useCurrent();
-            $table->timestamp('reviewed_at', 6)->nullable();
+            $table->dateTime('created_at', 6)->useCurrent();
+            $table->dateTime('reviewed_at', 6)->nullable();
             $table->uuid('reviewed_by')->nullable();
             $table->index(['funnel_id', 'status', 'created_at']);
             $table->index(['ip_hash', 'created_at']);

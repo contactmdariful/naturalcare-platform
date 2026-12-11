@@ -15,12 +15,12 @@ return new class extends Migration
             $table->integer('zone_id')->primary();
             $table->integer('city_id')->nullable();
             $table->text('zone_name');
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
             $table->integer('pathao_zone_id')->nullable();
             $table->boolean('is_active')->nullable()->default(true);
             $table->integer('pathao_city_id')->nullable();
             $table->json('raw_data')->nullable();
-            $table->timestamp('synced_at', 6)->nullable();
+            $table->dateTime('synced_at', 6)->nullable();
             $table->unique(['pathao_zone_id']);
         });
     }

@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('event_name', 100);
             $table->string('action_source', 100);
             $table->string('provider', 50);
-            $table->timestamp('sent_at', 6)->useCurrent();
+            $table->dateTime('sent_at', 6)->useCurrent();
             $table->unique(['order_id', 'event_name', 'action_source', 'provider']);
         });
     }

@@ -16,7 +16,7 @@ return new class extends Migration
             $table->uuid('order_id')->nullable();
             $table->longText('note');
             $table->uuid('created_by')->nullable();
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
             $table->text('author_name')->nullable();
             $table->text('note_type')->default('internal');
             $table->index(['order_id', 'created_at']);

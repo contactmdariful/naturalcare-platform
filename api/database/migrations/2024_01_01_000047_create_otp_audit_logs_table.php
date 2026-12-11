@@ -20,7 +20,7 @@ return new class extends Migration
             $table->text('user_agent')->nullable();
             $table->longText('error_message')->nullable();
             $table->json('metadata')->nullable();
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
             $table->index(['created_at']);
             $table->index(['phone']);
         });

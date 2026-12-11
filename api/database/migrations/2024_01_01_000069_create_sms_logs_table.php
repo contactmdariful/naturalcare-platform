@@ -21,7 +21,7 @@ return new class extends Migration
             $table->longText('response')->nullable();
             $table->decimal('cost', 10, 4)->nullable();
             $table->uuid('order_id')->nullable();
-            $table->timestamp('created_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
             $table->text('type')->nullable();
             $table->text('template')->nullable();
             $table->string('order_number', 50)->nullable();
@@ -29,10 +29,10 @@ return new class extends Migration
             $table->text('event_key')->nullable();
             $table->integer('retry_count')->nullable()->default(0);
             $table->longText('error')->nullable();
-            $table->timestamp('last_retry_at', 6)->nullable();
+            $table->dateTime('last_retry_at', 6)->nullable();
             $table->json('metadata')->nullable();
             $table->longText('error_message')->nullable();
-            $table->timestamp('sent_at', 6)->nullable();
+            $table->dateTime('sent_at', 6)->nullable();
             $table->json('provider_response')->nullable();
             $table->index(['created_at']);
             $table->index(['order_number']);

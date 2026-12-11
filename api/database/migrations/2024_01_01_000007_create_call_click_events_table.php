@@ -16,7 +16,7 @@ return new class extends Migration
             $table->uuid('visitor_id')->nullable();
             $table->text('phone')->nullable();
             $table->text('page_path')->nullable();
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
             $table->string('session_id', 64)->nullable();
             $table->text('event_id')->nullable();
             $table->text('phone_number')->nullable();
@@ -42,7 +42,7 @@ return new class extends Migration
             $table->boolean('meta_contact_sent')->nullable();
             $table->json('meta_response')->nullable();
             $table->longText('error_message')->nullable();
-            $table->timestamp('clicked_at', 6)->useCurrent();
+            $table->dateTime('clicked_at', 6)->useCurrent();
             $table->index(['normalized_phone', 'clicked_at']);
             $table->index(['session_id']);
         });

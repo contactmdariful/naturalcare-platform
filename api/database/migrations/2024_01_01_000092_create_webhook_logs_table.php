@@ -19,7 +19,7 @@ return new class extends Migration
             $table->json('headers')->nullable();
             $table->text('status')->default('pending');
             $table->longText('response')->nullable();
-            $table->timestamp('created_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
             $table->longText('processing_result')->nullable();
             $table->text('courier_code')->nullable();
             $table->uuid('order_id')->nullable();
@@ -30,7 +30,7 @@ return new class extends Migration
             $table->json('request_headers')->nullable();
             $table->json('request_payload')->nullable();
             $table->longText('response_body')->nullable();
-            $table->timestamp('processed_at', 6)->nullable();
+            $table->dateTime('processed_at', 6)->nullable();
             $table->text('ip_address')->nullable();
             $table->json('response_sent')->nullable();
             $table->index(['created_at']);

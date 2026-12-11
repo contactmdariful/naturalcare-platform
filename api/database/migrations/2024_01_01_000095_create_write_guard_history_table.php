@@ -16,7 +16,7 @@ return new class extends Migration
             $table->boolean('enabled');
             $table->text('reason');
             $table->uuid('actor_id')->nullable();
-            $table->timestamp('created_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
         });
     }
 

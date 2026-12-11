@@ -21,7 +21,8 @@ return new class extends Migration
             $table->uuid('role_id')->nullable();
             $table->boolean('is_active')->nullable()->default(true);
             $table->text('role')->nullable();
-            $table->timestamps(6);
+            $table->dateTime('created_at', 6)->nullable();
+            $table->dateTime('updated_at', 6)->nullable();
         });
     }
 

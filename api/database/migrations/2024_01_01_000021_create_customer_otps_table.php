@@ -15,10 +15,10 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('phone', 20);
             $table->text('otp_code');
-            $table->timestamp('expires_at', 6);
-            $table->timestamp('verified_at', 6)->nullable();
+            $table->dateTime('expires_at', 6);
+            $table->dateTime('verified_at', 6)->nullable();
             $table->integer('attempts')->nullable()->default(0);
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
             $table->index(['created_at']);
             $table->index(['phone']);
         });

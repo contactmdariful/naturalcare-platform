@@ -21,7 +21,7 @@ return new class extends Migration
             $table->json('details')->nullable();
             $table->uuid('actor_id')->nullable();
             $table->text('actor_name')->nullable();
-            $table->timestamp('created_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
         });
     }
 

@@ -17,7 +17,7 @@ return new class extends Migration
             $table->integer('total_deliveries')->nullable()->default(0);
             $table->integer('successful_deliveries')->nullable()->default(0);
             $table->integer('failed_deliveries')->nullable()->default(0);
-            $table->timestamp('updated_at', 6)->nullable()->useCurrent();
+            $table->dateTime('updated_at', 6)->nullable()->useCurrent();
         });
     }
 

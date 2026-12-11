@@ -17,14 +17,14 @@ return new class extends Migration
             $table->text('title');
             $table->boolean('is_active')->nullable()->default(true);
             $table->json('content')->nullable()->default('{}');
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
             $table->uuid('product_id')->nullable();
             $table->json('theme_config')->nullable()->default('{}');
             $table->text('template')->default('default');
             $table->text('status')->default('published');
             $table->text('meta_title')->nullable();
             $table->text('meta_description')->nullable();
-            $table->timestamp('updated_at', 6)->useCurrent();
+            $table->dateTime('updated_at', 6)->useCurrent();
             $table->unique(['slug']);
         });
     }

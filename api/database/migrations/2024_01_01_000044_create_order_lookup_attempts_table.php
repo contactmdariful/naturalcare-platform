@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('token_hash', 64)->nullable();
             $table->string('client_ip', 45)->nullable();
             $table->boolean('success')->default(false);
-            $table->timestamp('created_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
             $table->index(['client_ip', 'created_at']);
             $table->index(['token_hash', 'created_at']);
         });

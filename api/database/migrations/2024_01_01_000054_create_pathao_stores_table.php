@@ -18,7 +18,7 @@ return new class extends Migration
             $table->text('store_address')->nullable();
             $table->boolean('is_active')->nullable()->default(true);
             $table->string('mode', 20)->nullable()->default('sandbox');
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
             $table->unique(['store_id', 'mode']);
         });
     }

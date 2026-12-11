@@ -29,7 +29,7 @@ return new class extends Migration
             $table->text('meta_description')->nullable();
             $table->text('meta_keywords')->nullable();
             $table->text('og_image_url')->nullable();
-            $table->timestamp('updated_at', 6)->useCurrent();
+            $table->dateTime('updated_at', 6)->useCurrent();
             $table->text('site_title')->nullable()->default('Natural Care');
         });
     }

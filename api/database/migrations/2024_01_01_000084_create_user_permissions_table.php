@@ -17,7 +17,7 @@ return new class extends Migration
             $table->uuid('user_id');
             $table->string('permission_key', 150);
             $table->string('override_type', 50);
-            $table->timestamp('created_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
             $table->unique(['user_id', 'permission_key']);
         });
     }

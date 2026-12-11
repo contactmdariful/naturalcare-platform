@@ -23,8 +23,8 @@ return new class extends Migration
             $table->json('content')->default('{}');
             $table->uuid('created_by')->nullable();
             $table->uuid('updated_by')->nullable();
-            $table->timestamp('created_at', 6)->useCurrent();
-            $table->timestamp('updated_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
+            $table->dateTime('updated_at', 6)->useCurrent();
             $table->unique(['slug']);
             $table->index(['product_id']);
         });

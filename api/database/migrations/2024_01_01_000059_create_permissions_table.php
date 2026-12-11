@@ -15,7 +15,7 @@ return new class extends Migration
             $table->string('key', 150)->primary();
             $table->longText('description')->nullable();
             $table->text('category')->nullable();
-            $table->timestamp('created_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
             $table->text('label')->nullable();
             $table->text('group_name')->nullable();
         });

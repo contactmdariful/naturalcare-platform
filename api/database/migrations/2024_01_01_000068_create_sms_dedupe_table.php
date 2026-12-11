@@ -16,7 +16,7 @@ return new class extends Migration
             $table->uuid('order_id')->nullable();
             $table->string('event_key', 100);
             $table->text('phone');
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
             $table->unique(['order_id', 'event_key']);
         });
     }

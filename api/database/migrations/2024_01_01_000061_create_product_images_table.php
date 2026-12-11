@@ -17,7 +17,7 @@ return new class extends Migration
             $table->text('image_url');
             $table->text('alt_text')->nullable();
             $table->integer('sort_order')->nullable()->default(0);
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
             $table->text('url')->nullable();
         });
     }

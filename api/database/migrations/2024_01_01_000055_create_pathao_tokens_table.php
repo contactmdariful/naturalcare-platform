@@ -15,8 +15,8 @@ return new class extends Migration
             $table->string('mode', 20)->primary();
             $table->text('access_token')->nullable();
             $table->text('refresh_token')->nullable();
-            $table->timestamp('expires_at', 6)->nullable();
-            $table->timestamp('updated_at', 6)->nullable()->useCurrent();
+            $table->dateTime('expires_at', 6)->nullable();
+            $table->dateTime('updated_at', 6)->nullable()->useCurrent();
         });
     }
 

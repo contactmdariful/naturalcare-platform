@@ -20,7 +20,8 @@ return new class extends Migration
             $table->text('tracking_code')->nullable();
             $table->longText('last_error')->nullable();
             $table->text('mode')->nullable()->default('sandbox');
-            $table->timestamps(6);
+            $table->dateTime('created_at', 6)->nullable();
+            $table->dateTime('updated_at', 6)->nullable();
             $table->unique(['pathao_consignment_id']);
         });
     }

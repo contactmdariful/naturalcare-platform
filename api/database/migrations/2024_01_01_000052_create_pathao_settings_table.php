@@ -31,8 +31,9 @@ return new class extends Migration
             $table->text('default_special_instruction')->nullable();
             $table->text('access_token')->nullable();
             $table->text('refresh_token')->nullable();
-            $table->timestamp('token_expires_at', 6)->nullable();
-            $table->timestamps(6);
+            $table->dateTime('token_expires_at', 6)->nullable();
+            $table->dateTime('created_at', 6)->nullable();
+            $table->dateTime('updated_at', 6)->nullable();
         });
     }
 

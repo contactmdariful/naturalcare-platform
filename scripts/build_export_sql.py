@@ -75,6 +75,9 @@ def main() -> None:
         dest = f"{export_dir}/{t}.txt"
         lines.append(f"\\copy {source} to '{dest}' with (format text)")
 
+    # sequences (only public.order_number_seq today) — restored with SETVAL by the importer
+    lines.append(f"\\copy (select 'order_number_seq', last_value, is_called from public.order_number_seq) to '{export_dir}/_sequences.txt' with (format text)")
+
     with open(out_sql, "w") as f:
         f.write("\n".join(lines) + "\n")
 

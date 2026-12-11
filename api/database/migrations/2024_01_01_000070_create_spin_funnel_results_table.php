@@ -18,7 +18,7 @@ return new class extends Migration
             $table->decimal('original_price', 12, 2);
             $table->decimal('offer_price', 12, 2);
             $table->integer('wheel_result');
-            $table->timestamp('created_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
             $table->uuid('product_id');
             $table->unique(['funnel_id', 'visitor_hash']);
             $table->index(['product_id']);

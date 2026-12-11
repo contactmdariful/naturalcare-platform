@@ -21,7 +21,7 @@ return new class extends Migration
             $table->text('source')->default('edit');
             $table->uuid('actor_id')->nullable();
             $table->text('actor_name')->nullable();
-            $table->timestamp('created_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
             $table->index(['checkout_id', 'created_at']);
         });
     }

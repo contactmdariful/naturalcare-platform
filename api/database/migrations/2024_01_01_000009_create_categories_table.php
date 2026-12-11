@@ -21,8 +21,8 @@ return new class extends Migration
             $table->uuid('parent_id')->nullable();
             $table->integer('display_order')->default(0);
             $table->boolean('is_active')->default(true);
-            $table->timestamp('created_at', 6)->useCurrent();
-            $table->timestamp('updated_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
+            $table->dateTime('updated_at', 6)->useCurrent();
             $table->integer('sort_order')->nullable()->default(0);
             $table->text('type')->nullable();
             $table->unique(['slug']);

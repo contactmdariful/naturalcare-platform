@@ -22,7 +22,7 @@ return new class extends Migration
             $table->text('event_id')->nullable();
             $table->text('source')->nullable();
             $table->boolean('is_resolved')->nullable()->default(false);
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
             $table->index(['is_resolved']);
         });
     }

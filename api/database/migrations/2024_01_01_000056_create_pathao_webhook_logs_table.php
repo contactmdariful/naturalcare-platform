@@ -15,7 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->json('payload')->nullable();
             $table->text('status')->nullable()->default('received');
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
             $table->text('event')->nullable();
             $table->boolean('verified')->nullable()->default(false);
             $table->boolean('processed')->nullable()->default(false);

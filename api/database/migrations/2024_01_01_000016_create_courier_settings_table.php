@@ -24,7 +24,8 @@ return new class extends Migration
             $table->text('sender_name')->nullable();
             $table->text('sender_phone')->nullable();
             $table->text('pickup_address')->nullable();
-            $table->timestamps(6);
+            $table->dateTime('created_at', 6)->nullable();
+            $table->dateTime('updated_at', 6)->nullable();
         });
     }
 

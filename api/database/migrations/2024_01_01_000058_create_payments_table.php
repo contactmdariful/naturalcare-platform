@@ -19,8 +19,8 @@ return new class extends Migration
             $table->string('transaction_id', 100)->nullable();
             $table->text('status')->default('pending');
             $table->json('gateway_response')->nullable();
-            $table->timestamp('created_at', 6)->useCurrent();
-            $table->timestamp('updated_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
+            $table->dateTime('updated_at', 6)->useCurrent();
             $table->index(['order_id']);
             $table->unique(['transaction_id']);
         });

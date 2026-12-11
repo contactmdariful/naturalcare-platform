@@ -1,0 +1,8889 @@
+{
+ "tables": {
+  "abandoned_checkouts": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "visitor_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "cart_data",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "customer_info",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "status",
+     "pg": "text",
+     "nullable": true,
+     "default": "'draft'::text"
+    },
+    {
+     "name": "is_deleted",
+     "pg": "bool",
+     "nullable": true,
+     "default": "false"
+    },
+    {
+     "name": "recovered_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "call_attempt_count",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "recovery_notes",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "admin_user_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "items_json",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "subtotal",
+     "pg": "numeric",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "shipping_cost",
+     "pg": "numeric",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "total",
+     "pg": "numeric",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "customer_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "customer_phone",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "cart_json",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "recovery_status",
+     "pg": "text",
+     "nullable": true,
+     "default": "'pending'::text"
+    },
+    {
+     "name": "session_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "phone",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "address",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "district",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "city",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "product_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "quantity",
+     "pg": "int",
+     "nullable": false,
+     "default": "1"
+    },
+    {
+     "name": "landing_page_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "landing_page_slug",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "partial_payload",
+     "pg": "json",
+     "nullable": false,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "completion_percent",
+     "pg": "int",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "admin_status",
+     "pg": "text",
+     "nullable": false,
+     "default": "'new'::text"
+    },
+    {
+     "name": "admin_notes",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "converted_order_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "last_activity_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "abandoned_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "lead_called_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "contacted_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "contacted_by",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "priority",
+     "pg": "text",
+     "nullable": false,
+     "default": "'warm'::text"
+    },
+    {
+     "name": "attribution",
+     "pg": "json",
+     "nullable": false,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "device_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "user_agent",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "ip_address",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "deleted_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "deleted_by",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "archived_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "locked_by",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "locked_by_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "locked_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "lock_started_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "assigned_to",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "assigned_to_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "hold_until",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "hold_reason",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "hold_by_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "thana",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "unit_price",
+     "pg": "numeric",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "discount_amount",
+     "pg": "numeric",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "discount_reason",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "customer_note",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "follow_up_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "requested_delivery_date",
+     "pg": "date",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "activity_logs": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "user_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "action",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "entity_type",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "entity_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "details",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "ip_address",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "user_agent",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "banners": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "title",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "image_url",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "link_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "position",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "display_order",
+     "pg": "int",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "is_active",
+     "pg": "bool",
+     "nullable": false,
+     "default": "true"
+    },
+    {
+     "name": "starts_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "expires_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "title_en",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "subtitle_en",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "sort_order",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "blocked_entries": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "type",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "value",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "expires_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "order_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_by",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "branding": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "site_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "site_name_bn",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "logo_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "favicon_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "primary_color",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "secondary_color",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "accent_color",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "contact_phone",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "contact_email",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "whatsapp_number",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "facebook_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "address",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "meta_title",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "meta_description",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "meta_keywords",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "og_image_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "site_title",
+     "pg": "text",
+     "nullable": true,
+     "default": "'Natural Care'::text"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "brands": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "name",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "slug",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "logo_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "is_active",
+     "pg": "bool",
+     "nullable": true,
+     "default": "true"
+    },
+    {
+     "name": "sort_order",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "slug"
+    ]
+   ]
+  },
+  "call_click_events": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "visitor_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "phone",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "page_path",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "session_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "event_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "phone_number",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "normalized_phone",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "landing_page_slug",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "product_slug",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "product_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "button_location",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "fbclid",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "fbc",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "fbp",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_source",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_medium",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_campaign",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_content",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_term",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "campaign_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "adset_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "ad_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "event_source_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "user_agent",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "ip_address",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "meta_contact_sent",
+     "pg": "bool",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "meta_response",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "error_message",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "clicked_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "capi_dedupe": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "order_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "event_name",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "action_source",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "provider",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "sent_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "order_id",
+     "event_name",
+     "action_source",
+     "provider"
+    ]
+   ]
+  },
+  "categories": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "name_en",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "name_bn",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "slug",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "description",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "image_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "parent_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "display_order",
+     "pg": "int",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "is_active",
+     "pg": "bool",
+     "nullable": false,
+     "default": "true"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "sort_order",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "type",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "slug"
+    ]
+   ]
+  },
+  "checkout_locks": {
+   "columns": [
+    {
+     "name": "lock_key",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "lock_key"
+   ],
+   "unique": []
+  },
+  "colors": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "name",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "hex_code",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "is_active",
+     "pg": "bool",
+     "nullable": true,
+     "default": "true"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "coupons": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "code",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "discount_type",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "discount_value",
+     "pg": "numeric",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "min_order_amount",
+     "pg": "numeric",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "max_discount",
+     "pg": "numeric",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "usage_limit",
+     "pg": "int",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "usage_count",
+     "pg": "int",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "per_customer_limit",
+     "pg": "int",
+     "nullable": true,
+     "default": "1"
+    },
+    {
+     "name": "starts_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "expires_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "is_active",
+     "pg": "bool",
+     "nullable": false,
+     "default": "true"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "code"
+    ]
+   ]
+  },
+  "courier_api_logs": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "provider",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "action",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "status_code",
+     "pg": "int",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "success",
+     "pg": "bool",
+     "nullable": true,
+     "default": "true"
+    },
+    {
+     "name": "error_message",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "request_payload",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "response_payload",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "courier_logs": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "courier_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "order_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "action",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "status",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "request_payload",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "response_payload",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "error_message",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "provider",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "success",
+     "pg": "bool",
+     "nullable": true,
+     "default": "true"
+    },
+    {
+     "name": "status_code",
+     "pg": "int",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "courier_provider_settings": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "provider",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "enabled",
+     "pg": "bool",
+     "nullable": true,
+     "default": "false"
+    },
+    {
+     "name": "mode",
+     "pg": "text",
+     "nullable": true,
+     "default": "'sandbox'::text"
+    },
+    {
+     "name": "base_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "settings",
+     "pg": "json",
+     "nullable": true,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "credentials",
+     "pg": "json",
+     "nullable": true,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "status",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "provider"
+    ]
+   ]
+  },
+  "courier_settings": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "enabled",
+     "pg": "bool",
+     "nullable": true,
+     "default": "false"
+    },
+    {
+     "name": "default_provider",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "auto_create_on_confirm",
+     "pg": "bool",
+     "nullable": true,
+     "default": "false"
+    },
+    {
+     "name": "manual_create_enabled",
+     "pg": "bool",
+     "nullable": true,
+     "default": "true"
+    },
+    {
+     "name": "default_weight",
+     "pg": "numeric",
+     "nullable": true,
+     "default": "0.5"
+    },
+    {
+     "name": "default_item_type",
+     "pg": "int",
+     "nullable": true,
+     "default": "1"
+    },
+    {
+     "name": "default_delivery_type",
+     "pg": "int",
+     "nullable": true,
+     "default": "1"
+    },
+    {
+     "name": "default_special_instruction",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "sender_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "sender_phone",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "pickup_address",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "courier_webhooks": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "courier_code",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "event_type",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "payload",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "status",
+     "pg": "text",
+     "nullable": true,
+     "default": "'received'::text"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "couriers": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "name",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "slug",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "api_provider",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "api_key",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "api_secret",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "is_active",
+     "pg": "bool",
+     "nullable": false,
+     "default": "true"
+    },
+    {
+     "name": "display_order",
+     "pg": "int",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "code",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "slug"
+    ]
+   ]
+  },
+  "customer_audit_history": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "customer_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "field",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "old_value",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "new_value",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "details",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "actor_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "actor_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "customer_devices": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "device_id",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "phone",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "customer_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "order_count",
+     "pg": "int",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "is_blocked",
+     "pg": "bool",
+     "nullable": false,
+     "default": "false"
+    },
+    {
+     "name": "first_seen_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "last_seen_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "last_order_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "customer_otps": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "phone",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "otp_code",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "expires_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "verified_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "attempts",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "customer_review_placements": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "review_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "landing_page_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "review_id",
+     "landing_page_id"
+    ]
+   ]
+  },
+  "customer_reviews": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "image_path",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "image_url",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "title",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "caption",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "display_order",
+     "pg": "int",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "is_active",
+     "pg": "bool",
+     "nullable": false,
+     "default": "true"
+    },
+    {
+     "name": "is_featured",
+     "pg": "bool",
+     "nullable": false,
+     "default": "false"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "customers": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "name",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "phone",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "address",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "total_deliveries",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "successful_deliveries",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "failed_deliveries",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "cancelled_orders",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "successful_orders",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "notes",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "ip_address",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "returned_orders",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "total_orders",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "is_blocked",
+     "pg": "bool",
+     "nullable": false,
+     "default": "false"
+    },
+    {
+     "name": "blocked_reason",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "blocked_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "risk_score",
+     "pg": "int",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "last_device_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "is_deleted",
+     "pg": "bool",
+     "nullable": false,
+     "default": "false"
+    },
+    {
+     "name": "deleted_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "phone"
+    ]
+   ]
+  },
+  "expense_categories": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "name",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "slug",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "description",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "name_en",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "is_active",
+     "pg": "bool",
+     "nullable": true,
+     "default": "true"
+    },
+    {
+     "name": "is_recurring",
+     "pg": "bool",
+     "nullable": true,
+     "default": "false"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "slug"
+    ]
+   ]
+  },
+  "expenses": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "category_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "amount",
+     "pg": "numeric",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "description",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "expense_date",
+     "pg": "date",
+     "nullable": true,
+     "default": "CURRENT_DATE"
+    },
+    {
+     "name": "created_by",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "reference",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "payment_method",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "is_paid",
+     "pg": "bool",
+     "nullable": true,
+     "default": "true"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "footer_links": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "title",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "url",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "category",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "sort_order",
+     "pg": "int",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "is_active",
+     "pg": "bool",
+     "nullable": false,
+     "default": "true"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "title_en",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "group_name_en",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "footer_settings": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "about_text",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "copyright_text",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "payment_icons",
+     "pg": "array_text",
+     "nullable": true,
+     "default": "'{}'::text[]"
+    },
+    {
+     "name": "social_links",
+     "pg": "json",
+     "nullable": true,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "about_text_en",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "copyright_text_en",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "facebook_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "instagram_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "tiktok_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "youtube_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "whatsapp_number",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "whatsapp_message",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "payment_methods",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "contact_phone",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "contact_email",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "contact_address",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "fraud_check_cache": {
+   "columns": [
+    {
+     "name": "phone",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "rating",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "total_deliveries",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "successful_deliveries",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "failed_deliveries",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "phone"
+   ],
+   "unique": []
+  },
+  "fraud_check_logs": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "phone",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "customer_type",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "success_rate",
+     "pg": "numeric",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "threshold",
+     "pg": "numeric",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "total_orders",
+     "pg": "int",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "delivered_orders",
+     "pg": "int",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "action_taken",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "blocked_reason",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "advance_required",
+     "pg": "bool",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "advance_amount",
+     "pg": "numeric",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "otp_required",
+     "pg": "bool",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "otp_satisfied",
+     "pg": "bool",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "order_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "ip_address",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "user_agent",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "metadata",
+     "pg": "json",
+     "nullable": true,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "income_categories": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "name",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "description",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "name_en",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "is_active",
+     "pg": "bool",
+     "nullable": true,
+     "default": "true"
+    },
+    {
+     "name": "is_recurring",
+     "pg": "bool",
+     "nullable": true,
+     "default": "false"
+    },
+    {
+     "name": "slug",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "incomes": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "category_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "amount",
+     "pg": "numeric",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "date",
+     "pg": "date",
+     "nullable": true,
+     "default": "CURRENT_DATE"
+    },
+    {
+     "name": "description",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "income_date",
+     "pg": "date",
+     "nullable": true,
+     "default": "CURRENT_DATE"
+    },
+    {
+     "name": "reference",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_by",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "incomplete_checkout_audit": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "checkout_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "field",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "old_value",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "new_value",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "source",
+     "pg": "text",
+     "nullable": false,
+     "default": "'edit'::text"
+    },
+    {
+     "name": "actor_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "actor_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "inventory_adjustments": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "product_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "variant_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "source",
+     "pg": "text",
+     "nullable": false,
+     "default": "'manual'::text"
+    },
+    {
+     "name": "mode",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "previous_stock",
+     "pg": "int",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "new_stock",
+     "pg": "int",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "adjustment",
+     "pg": "int",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "notes",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "actor_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "actor_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "landing_page_sections": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "landing_page_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "product_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "section_type",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "display_order",
+     "pg": "int",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "is_active",
+     "pg": "bool",
+     "nullable": false,
+     "default": "true"
+    },
+    {
+     "name": "content",
+     "pg": "json",
+     "nullable": false,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "title",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "sort_order",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "landing_pages": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "slug",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "title",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "is_active",
+     "pg": "bool",
+     "nullable": true,
+     "default": "true"
+    },
+    {
+     "name": "content",
+     "pg": "json",
+     "nullable": true,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "product_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "theme_config",
+     "pg": "json",
+     "nullable": true,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "template",
+     "pg": "text",
+     "nullable": false,
+     "default": "'default'::text"
+    },
+    {
+     "name": "status",
+     "pg": "text",
+     "nullable": false,
+     "default": "'published'::text"
+    },
+    {
+     "name": "meta_title",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "meta_description",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "slug"
+    ]
+   ]
+  },
+  "landing_settings": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "key",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "value",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "key"
+    ]
+   ]
+  },
+  "meta_status_events": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "order_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "event_name",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "event_time",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "status",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "payload",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "response",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "order_access_tokens": {
+   "columns": [
+    {
+     "name": "token_hash",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "order_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "expires_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "token_hash"
+   ],
+   "unique": []
+  },
+  "order_attempts": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "phone",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "device_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "ip_address",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "outcome",
+     "pg": "text",
+     "nullable": false,
+     "default": "'attempt'::text"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "order_audit_history": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "order_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "field",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "old_value",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "new_value",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "source",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "actor_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "actor_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "order_deletion_log": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "order_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "order_number",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "customer_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "actor_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "actor_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "snapshot",
+     "pg": "json",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "order_items": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "order_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "product_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "product_name",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "product_image",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "product_price",
+     "pg": "numeric",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "quantity",
+     "pg": "int",
+     "nullable": false,
+     "default": "1"
+    },
+    {
+     "name": "total",
+     "pg": "numeric",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "variant_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "cost_price",
+     "pg": "numeric",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "metadata",
+     "pg": "json",
+     "nullable": true,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "color",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "size",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "delivered_quantity",
+     "pg": "int",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "returned_quantity",
+     "pg": "int",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "order_lookup_attempts": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "token_hash",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "client_ip",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "success",
+     "pg": "bool",
+     "nullable": false,
+     "default": "false"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "order_notes": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "order_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "note",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_by",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "author_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "note_type",
+     "pg": "text",
+     "nullable": false,
+     "default": "'internal'::text"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "orders": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "order_number",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "customer_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "customer_name",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "customer_phone",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "total",
+     "pg": "numeric",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "status",
+     "pg": "enum",
+     "nullable": false,
+     "default": "'pending'::order_status"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "shipping_district",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "shipping_area",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "shipping_method",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "discount_amount",
+     "pg": "numeric",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "discount_type",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "coupon_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "coupon_code",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "advance_payment",
+     "pg": "numeric",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "paid_amount",
+     "pg": "numeric",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "due_amount",
+     "pg": "numeric",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "payment_method",
+     "pg": "text",
+     "nullable": true,
+     "default": "'cod'::text"
+    },
+    {
+     "name": "payment_status",
+     "pg": "enum",
+     "nullable": true,
+     "default": "'unpaid'::payment_status"
+    },
+    {
+     "name": "notes",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "admin_notes",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "courier_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "courier_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "consignment_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "tracking_number",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "tracking_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "delivery_status",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "landing_page_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "source",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_source",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_medium",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_campaign",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "ip_address",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "user_agent",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "device_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "fbp",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "fbc",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "external_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "is_deleted",
+     "pg": "bool",
+     "nullable": true,
+     "default": "false"
+    },
+    {
+     "name": "deleted_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "shipped_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "delivered_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "cancelled_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "metadata",
+     "pg": "json",
+     "nullable": true,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "subtotal",
+     "pg": "numeric",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "shipping_cost",
+     "pg": "numeric",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "shipping_zone",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "customer_address",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "risk_score",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "is_flagged",
+     "pg": "bool",
+     "nullable": true,
+     "default": "false"
+    },
+    {
+     "name": "tracking_code",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "requires_advance_payment",
+     "pg": "bool",
+     "nullable": true,
+     "default": "false"
+    },
+    {
+     "name": "advance_payment_status",
+     "pg": "text",
+     "nullable": true,
+     "default": "'not_required'::text"
+    },
+    {
+     "name": "advance_payment_amount",
+     "pg": "numeric",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "payment_transaction_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "discount_note",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "traffic_source",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "traffic_medium",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "campaign_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "order_source",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "risk_level",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "manual_review_status",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "customer_rating",
+     "pg": "numeric",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "admin_review_notes",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "pathao_consignment_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "pathao_status",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "last_error",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "purchase_event_status",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "order_type",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "facebook_event_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "sub_total",
+     "pg": "numeric",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "shipping_charge",
+     "pg": "numeric",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "browser_ip",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "attribution_source",
+     "pg": "text",
+     "nullable": true,
+     "default": "'direct'::text"
+    },
+    {
+     "name": "fb_event_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "customer_email",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "attribution_data",
+     "pg": "json",
+     "nullable": true,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "purchase_event_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "source_type",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "source_platform",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "source_campaign",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "source_adset",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "source_ad",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "source_session_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "attribution_confidence",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "attribution_match_method",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "purchase_event_sent_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "purchase_event_error",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "tiktok_purchase_event_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "tiktok_purchase_status",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "tiktok_purchase_sent_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "tiktok_purchase_error",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "assigned_to",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "assigned_to_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "locked_by",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "locked_by_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "locked_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "legacy_order_number",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "status_reason",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "follow_up_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "hold_previous_status",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "cancel_source",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "cod_manual",
+     "pg": "bool",
+     "nullable": false,
+     "default": "false"
+    },
+    {
+     "name": "cod_manual_amount",
+     "pg": "numeric",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "cod_manual_reason",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "reship_count",
+     "pg": "int",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "previous_consignments",
+     "pg": "json",
+     "nullable": false,
+     "default": "'[]'::jsonb"
+    },
+    {
+     "name": "shipping_city_id",
+     "pg": "int",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "shipping_zone_id",
+     "pg": "int",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "shipping_thana",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "status_changed_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "courier_provider",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "courier_status",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "courier_status_raw",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "courier_last_webhook_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "courier_synced_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "customer_gender",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "advance_payment_method",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "advance_payment_notes",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "advance_payment_collected_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "advance_payment_collected_by",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "lock_started_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "order_number"
+    ]
+   ]
+  },
+  "otp_audit_logs": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "phone",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "action",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "outcome",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "ip_address",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "user_agent",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "error_message",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "metadata",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "otp_verifications": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "phone",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "token_hash",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "code",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "expires_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "(now() + '00:10:00'::interval)"
+    },
+    {
+     "name": "consumed_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "pathao_areas": {
+   "columns": [
+    {
+     "name": "area_id",
+     "pg": "int",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "zone_id",
+     "pg": "int",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "area_name",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "pathao_area_id",
+     "pg": "int",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "home_delivery_available",
+     "pg": "bool",
+     "nullable": true,
+     "default": "true"
+    },
+    {
+     "name": "pathao_zone_id",
+     "pg": "int",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "raw_data",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "synced_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "pickup_available",
+     "pg": "bool",
+     "nullable": true,
+     "default": "true"
+    }
+   ],
+   "pk": [
+    "area_id"
+   ],
+   "unique": []
+  },
+  "pathao_cities": {
+   "columns": [
+    {
+     "name": "city_id",
+     "pg": "int",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "city_name",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "pathao_city_id",
+     "pg": "int",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "is_active",
+     "pg": "bool",
+     "nullable": true,
+     "default": "true"
+    },
+    {
+     "name": "raw_data",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "synced_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "city_id"
+   ],
+   "unique": []
+  },
+  "pathao_location_mappings": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "district_name",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "area_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "pathao_city_id",
+     "pg": "int",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "pathao_zone_id",
+     "pg": "int",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "pathao_area_id",
+     "pg": "int",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "city_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "zone_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "pathao_city_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "pathao_zone_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "pathao_area_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "district_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "zone_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "area_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "thana_upazila_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "pathao_settings": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "enabled",
+     "pg": "bool",
+     "nullable": true,
+     "default": "false"
+    },
+    {
+     "name": "mode",
+     "pg": "text",
+     "nullable": true,
+     "default": "'sandbox'::text"
+    },
+    {
+     "name": "client_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "client_secret",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "username",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "password",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "store_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "manual_store_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "webhook_secret",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "sender_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "sender_phone",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "pickup_address",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "default_item_weight",
+     "pg": "numeric",
+     "nullable": true,
+     "default": "0.5"
+    },
+    {
+     "name": "default_item_type",
+     "pg": "int",
+     "nullable": true,
+     "default": "1"
+    },
+    {
+     "name": "default_delivery_type",
+     "pg": "int",
+     "nullable": true,
+     "default": "48"
+    },
+    {
+     "name": "default_special_instruction",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "access_token",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "refresh_token",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "token_expires_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "pathao_shipments": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "order_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "pathao_consignment_id",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "pathao_status",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "delivery_status",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "tracking_code",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "last_error",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "mode",
+     "pg": "text",
+     "nullable": true,
+     "default": "'sandbox'::text"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "pathao_consignment_id"
+    ]
+   ]
+  },
+  "pathao_stores": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "store_id",
+     "pg": "int",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "store_name",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "store_address",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "is_active",
+     "pg": "bool",
+     "nullable": true,
+     "default": "true"
+    },
+    {
+     "name": "mode",
+     "pg": "text",
+     "nullable": true,
+     "default": "'sandbox'::text"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "store_id",
+     "mode"
+    ]
+   ]
+  },
+  "pathao_tokens": {
+   "columns": [
+    {
+     "name": "mode",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "access_token",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "refresh_token",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "expires_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "mode"
+   ],
+   "unique": []
+  },
+  "pathao_webhook_logs": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "payload",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "status",
+     "pg": "text",
+     "nullable": true,
+     "default": "'received'::text"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "event",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "verified",
+     "pg": "bool",
+     "nullable": true,
+     "default": "false"
+    },
+    {
+     "name": "processed",
+     "pg": "bool",
+     "nullable": true,
+     "default": "false"
+    },
+    {
+     "name": "headers",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "consignment_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "error",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "pathao_zones": {
+   "columns": [
+    {
+     "name": "zone_id",
+     "pg": "int",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "city_id",
+     "pg": "int",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "zone_name",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "pathao_zone_id",
+     "pg": "int",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "is_active",
+     "pg": "bool",
+     "nullable": true,
+     "default": "true"
+    },
+    {
+     "name": "pathao_city_id",
+     "pg": "int",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "raw_data",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "synced_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "zone_id"
+   ],
+   "unique": []
+  },
+  "payments": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "order_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "amount",
+     "pg": "numeric",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "payment_method",
+     "pg": "text",
+     "nullable": false,
+     "default": "'uddoktapay'::text"
+    },
+    {
+     "name": "transaction_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "status",
+     "pg": "text",
+     "nullable": false,
+     "default": "'pending'::text"
+    },
+    {
+     "name": "gateway_response",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "permissions": {
+   "columns": [
+    {
+     "name": "key",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "description",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "category",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "label",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "group_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "key"
+   ],
+   "unique": []
+  },
+  "product_categories": {
+   "columns": [
+    {
+     "name": "product_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "category_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    }
+   ],
+   "pk": [
+    "product_id",
+    "category_id"
+   ],
+   "unique": []
+  },
+  "product_images": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "product_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "image_url",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "alt_text",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "sort_order",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "product_reviews": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "product_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "user_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "rating",
+     "pg": "int",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "comment",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "is_approved",
+     "pg": "bool",
+     "nullable": true,
+     "default": "false"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "customer_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "customer_phone",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "review_text",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "product_specifications": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "product_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "spec_key",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "spec_value",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "sort_order",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "product_variants": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "product_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "name",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "sku",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "price",
+     "pg": "numeric",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "compare_price",
+     "pg": "numeric",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "stock_quantity",
+     "pg": "int",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "image_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "display_order",
+     "pg": "int",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "is_active",
+     "pg": "bool",
+     "nullable": false,
+     "default": "true"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "color_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "stock",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "sku_suffix",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "size_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "products": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "name_en",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "name_bn",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "slug",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "sku",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "description_en",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "price",
+     "pg": "numeric",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "stock_quantity",
+     "pg": "int",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "image_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "is_active",
+     "pg": "bool",
+     "nullable": false,
+     "default": "true"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "description_bn",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "short_description",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "compare_price",
+     "pg": "numeric",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "cost_price",
+     "pg": "numeric",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "low_stock_threshold",
+     "pg": "int",
+     "nullable": true,
+     "default": "5"
+    },
+    {
+     "name": "weight",
+     "pg": "numeric",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "thumbnail_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "brand",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "is_featured",
+     "pg": "bool",
+     "nullable": true,
+     "default": "false"
+    },
+    {
+     "name": "display_order",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "meta_title",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "meta_description",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "meta_keywords",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "free_shipping",
+     "pg": "bool",
+     "nullable": true,
+     "default": "false"
+    },
+    {
+     "name": "metadata",
+     "pg": "json",
+     "nullable": true,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "video_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "brand_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "title",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "content",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "is_landing_product",
+     "pg": "bool",
+     "nullable": true,
+     "default": "false"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "sku"
+    ],
+    [
+     "slug"
+    ]
+   ]
+  },
+  "role_permissions": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "role",
+     "pg": "enum",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "permission_key",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "role",
+     "permission_key"
+    ]
+   ]
+  },
+  "site_settings": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "key",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "value",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "description",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "site_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "site_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "email",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "phone",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "address",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "metadata",
+     "pg": "json",
+     "nullable": true,
+     "default": "'{}'::jsonb"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "key"
+    ]
+   ]
+  },
+  "sms_dedupe": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "order_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "event_key",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "phone",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "order_id",
+     "event_key"
+    ]
+   ]
+  },
+  "sms_logs": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "phone",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "message",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "template_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "provider",
+     "pg": "text",
+     "nullable": true,
+     "default": "'bulksmsbd'::text"
+    },
+    {
+     "name": "status",
+     "pg": "text",
+     "nullable": false,
+     "default": "'pending'::text"
+    },
+    {
+     "name": "response",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "cost",
+     "pg": "numeric",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "order_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "type",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "template",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "order_number",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "phone_number",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "event_key",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "retry_count",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "error",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "last_retry_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "metadata",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "error_message",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "sent_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "provider_response",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "spin_funnel_results": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "funnel_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "visitor_hash",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "original_price",
+     "pg": "numeric",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "offer_price",
+     "pg": "numeric",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "wheel_result",
+     "pg": "int",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "product_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "funnel_id",
+     "visitor_hash"
+    ]
+   ]
+  },
+  "spin_funnels": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "slug",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "title",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "product_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "original_price",
+     "pg": "numeric",
+     "nullable": false,
+     "default": "6000"
+    },
+    {
+     "name": "offer_price",
+     "pg": "numeric",
+     "nullable": false,
+     "default": "2250"
+    },
+    {
+     "name": "wheel_result",
+     "pg": "int",
+     "nullable": false,
+     "default": "60"
+    },
+    {
+     "name": "is_active",
+     "pg": "bool",
+     "nullable": false,
+     "default": "true"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "content",
+     "pg": "json",
+     "nullable": false,
+     "default": "'{}'::jsonb"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "slug"
+    ]
+   ]
+  },
+  "staff_profiles": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "user_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "full_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "full_name_en",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "email",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "phone",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "role_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "is_active",
+     "pg": "bool",
+     "nullable": true,
+     "default": "true"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "role",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "static_pages": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "slug",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "title",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "title_bn",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "content",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "content_bn",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "meta_title",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "meta_description",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "is_published",
+     "pg": "bool",
+     "nullable": false,
+     "default": "true"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "slug"
+    ]
+   ]
+  },
+  "team_profiles": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "user_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "full_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "phone",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "avatar_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "is_active",
+     "pg": "bool",
+     "nullable": false,
+     "default": "true"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "user_id"
+    ]
+   ]
+  },
+  "tiktok_status_events": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "order_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "event_name",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "event_time",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "status",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "payload",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "response",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "tracking_alerts": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "kind",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "severity",
+     "pg": "text",
+     "nullable": true,
+     "default": "'info'::text"
+    },
+    {
+     "name": "message",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "details",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "order_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "event_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "event_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "source",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "is_resolved",
+     "pg": "bool",
+     "nullable": true,
+     "default": "false"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "tracking_event_logs": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "event_name",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "event_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "platform",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "source",
+     "pg": "text",
+     "nullable": true,
+     "default": "'browser'::text"
+    },
+    {
+     "name": "status",
+     "pg": "text",
+     "nullable": true,
+     "default": "'pending'::text"
+    },
+    {
+     "name": "payload_preview",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "response_preview",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "error_message",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "order_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "request_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "attempt",
+     "pg": "int",
+     "nullable": true,
+     "default": "1"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "tracking_event_queue": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "event_name",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "event_id",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "platform",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "payload",
+     "pg": "json",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "attempts",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "max_attempts",
+     "pg": "int",
+     "nullable": true,
+     "default": "5"
+    },
+    {
+     "name": "status",
+     "pg": "text",
+     "nullable": true,
+     "default": "'pending'::text"
+    },
+    {
+     "name": "last_error",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "last_response",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "next_retry_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "order_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "actor",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "visitor_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "session_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "locked_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "tracking_retry_queue": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "event_type",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "payload",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "attempts",
+     "pg": "int",
+     "nullable": true,
+     "default": "0"
+    },
+    {
+     "name": "last_error",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "status",
+     "pg": "text",
+     "nullable": true,
+     "default": "'pending'::text"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "tracking_sessions": {
+   "columns": [
+    {
+     "name": "session_id",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "visitor_id",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "started_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "last_activity_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "landing_page",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "referrer",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_source",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_medium",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_campaign",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_content",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_term",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "fbclid",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "ttclid",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "gclid",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "fbp",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "fbc",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "ttp",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "channel",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "user_agent",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "device_type",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "ip_address",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "event_count",
+     "pg": "int",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "session_id"
+   ],
+   "unique": []
+  },
+  "tracking_settings": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "tracking_enabled",
+     "pg": "bool",
+     "nullable": true,
+     "default": "true"
+    },
+    {
+     "name": "browser_tracking_enabled",
+     "pg": "bool",
+     "nullable": true,
+     "default": "true"
+    },
+    {
+     "name": "server_tracking_enabled",
+     "pg": "bool",
+     "nullable": true,
+     "default": "true"
+    },
+    {
+     "name": "consent_mode_enabled",
+     "pg": "bool",
+     "nullable": true,
+     "default": "false"
+    },
+    {
+     "name": "debug_mode_enabled",
+     "pg": "bool",
+     "nullable": true,
+     "default": "false"
+    },
+    {
+     "name": "event_logging_enabled",
+     "pg": "bool",
+     "nullable": true,
+     "default": "true"
+    },
+    {
+     "name": "exclude_admin_users",
+     "pg": "bool",
+     "nullable": true,
+     "default": "true"
+    },
+    {
+     "name": "exclude_localhost",
+     "pg": "bool",
+     "nullable": true,
+     "default": "true"
+    },
+    {
+     "name": "fire_once_per_session",
+     "pg": "bool",
+     "nullable": true,
+     "default": "false"
+    },
+    {
+     "name": "scroll_depth_threshold",
+     "pg": "int",
+     "nullable": true,
+     "default": "50"
+    },
+    {
+     "name": "time_on_page_threshold",
+     "pg": "int",
+     "nullable": true,
+     "default": "30"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "tracking_touchpoints": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "visitor_id",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "session_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "event_name",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "event_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "channel",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "source",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "medium",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "campaign",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "content",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "term",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "click_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "click_id_type",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "page_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "properties",
+     "pg": "json",
+     "nullable": false,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "occurred_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "tracking_visitors": {
+   "columns": [
+    {
+     "name": "visitor_id",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "device_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "phone",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "customer_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "first_seen_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "last_seen_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "first_touch",
+     "pg": "json",
+     "nullable": false,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "last_touch",
+     "pg": "json",
+     "nullable": false,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "session_count",
+     "pg": "int",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "traits",
+     "pg": "json",
+     "nullable": false,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "visitor_id"
+   ],
+   "unique": []
+  },
+  "user_permissions": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "user_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "permission_key",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "override_type",
+     "pg": "enum",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "user_id",
+     "permission_key"
+    ]
+   ]
+  },
+  "user_roles": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "user_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "role",
+     "pg": "enum",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "user_id",
+     "role"
+    ]
+   ]
+  },
+  "users": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "email",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "email_verified_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "password",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "remember_token",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "email"
+    ]
+   ],
+   "internal": true
+  },
+  "video_funnel_comments": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "funnel_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "name",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "body",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "avatar",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "avatar_mime",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "status",
+     "pg": "text",
+     "nullable": false,
+     "default": "'pending'::text"
+    },
+    {
+     "name": "ip_hash",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "device_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "reviewed_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "reviewed_by",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "video_funnel_reactions": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "funnel_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "kind",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "device_id",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "ip_hash",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "video_funnel_reviews": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "customer_name",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "comment",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "avatar_path",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "avatar_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "source",
+     "pg": "text",
+     "nullable": false,
+     "default": "'facebook'::text"
+    },
+    {
+     "name": "is_active",
+     "pg": "bool",
+     "nullable": false,
+     "default": "true"
+    },
+    {
+     "name": "display_order",
+     "pg": "int",
+     "nullable": false,
+     "default": "0"
+    },
+    {
+     "name": "created_by",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "video_funnels": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "slug",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "title",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "product_id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "status",
+     "pg": "text",
+     "nullable": false,
+     "default": "'draft'::text"
+    },
+    {
+     "name": "is_active",
+     "pg": "bool",
+     "nullable": false,
+     "default": "false"
+    },
+    {
+     "name": "youtube_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "youtube_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "content",
+     "pg": "json",
+     "nullable": false,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "created_by",
+     "pg": "uuid",
+     "nullable": true,
+     "default": "auth.uid()"
+    },
+    {
+     "name": "updated_by",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "slug"
+    ]
+   ]
+  },
+  "visitor_attributions": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "visitor_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_source",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_medium",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_campaign",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_content",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_term",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "fbclid",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "gclid",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "referring_domain",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "landing_page",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "session_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "customer_phone",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "fbp",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "fbc",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "landing_page_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "landing_page_slug",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "event_source_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "product_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "product_slug",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "product_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "campaign_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "adset_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "ad_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "referrer",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "ip_address",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "user_agent",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "device_type",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "call_clicked",
+     "pg": "bool",
+     "nullable": false,
+     "default": "false"
+    },
+    {
+     "name": "call_clicked_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "clicked_phone_number",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "call_button_location",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "last_call_button_location",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "whatsapp_clicked",
+     "pg": "bool",
+     "nullable": false,
+     "default": "false"
+    },
+    {
+     "name": "whatsapp_clicked_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "clicked_whatsapp_number",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "whatsapp_button_location",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "last_whatsapp_button_location",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "first_seen_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "last_seen_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "visitor_id"
+    ]
+   ]
+  },
+  "visitor_events": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "visitor_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "event_name",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "page_path",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "metadata",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "webhook_logs": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "source",
+     "pg": "text",
+     "nullable": true,
+     "default": "'courier'::text"
+    },
+    {
+     "name": "event_type",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "payload",
+     "pg": "json",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "headers",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "status",
+     "pg": "text",
+     "nullable": false,
+     "default": "'pending'::text"
+    },
+    {
+     "name": "response",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "processing_result",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "courier_code",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "order_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "order_number",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "status_received",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "status_mapped",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "error_message",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "request_headers",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "request_payload",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "response_body",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "processed_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "ip_address",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "response_sent",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "whatsapp_click_events": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "visitor_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "phone",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "page_path",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    },
+    {
+     "name": "session_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "event_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "phone_number",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "normalized_phone",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "landing_page_slug",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "product_slug",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "product_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "product_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "button_location",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "message_preview",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "fbclid",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "fbc",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "fbp",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "ttclid",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "ttp",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_source",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_medium",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_campaign",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_content",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "utm_term",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "campaign_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "adset_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "ad_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "referrer",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "event_source_url",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "user_agent",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "ip_address",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "device_type",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "meta_contact_sent",
+     "pg": "bool",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "meta_response",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "error_message",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "clicked_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "write_guard_config": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "int",
+     "nullable": false,
+     "default": "1"
+    },
+    {
+     "name": "enabled",
+     "pg": "bool",
+     "nullable": false,
+     "default": "false"
+    },
+    {
+     "name": "updated_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    },
+    {
+     "name": "updated_by",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "write_guard_history": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "enabled",
+     "pg": "bool",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "actor_id",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  }
+ },
+ "fks": [
+  {
+   "name": "activity_logs_user_id_fkey",
+   "table": "activity_logs",
+   "columns": [
+    "user_id"
+   ],
+   "ref_table": "users",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "NO ACTION"
+  },
+  {
+   "name": "categories_parent_id_fkey",
+   "table": "categories",
+   "columns": [
+    "parent_id"
+   ],
+   "ref_table": "categories",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "SET NULL"
+  },
+  {
+   "name": "courier_logs_courier_id_fkey",
+   "table": "courier_logs",
+   "columns": [
+    "courier_id"
+   ],
+   "ref_table": "couriers",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "NO ACTION"
+  },
+  {
+   "name": "courier_logs_order_id_fkey",
+   "table": "courier_logs",
+   "columns": [
+    "order_id"
+   ],
+   "ref_table": "orders",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "NO ACTION"
+  },
+  {
+   "name": "customer_review_placements_landing_page_id_fkey",
+   "table": "customer_review_placements",
+   "columns": [
+    "landing_page_id"
+   ],
+   "ref_table": "landing_pages",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "customer_review_placements_review_id_fkey",
+   "table": "customer_review_placements",
+   "columns": [
+    "review_id"
+   ],
+   "ref_table": "customer_reviews",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "expenses_category_id_fkey",
+   "table": "expenses",
+   "columns": [
+    "category_id"
+   ],
+   "ref_table": "expense_categories",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "NO ACTION"
+  },
+  {
+   "name": "expenses_created_by_fkey",
+   "table": "expenses",
+   "columns": [
+    "created_by"
+   ],
+   "ref_table": "users",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "NO ACTION"
+  },
+  {
+   "name": "incomes_category_id_fkey",
+   "table": "incomes",
+   "columns": [
+    "category_id"
+   ],
+   "ref_table": "income_categories",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "NO ACTION"
+  },
+  {
+   "name": "incomplete_checkout_audit_checkout_id_fkey",
+   "table": "incomplete_checkout_audit",
+   "columns": [
+    "checkout_id"
+   ],
+   "ref_table": "abandoned_checkouts",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "landing_page_sections_product_id_fkey",
+   "table": "landing_page_sections",
+   "columns": [
+    "product_id"
+   ],
+   "ref_table": "products",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "landing_pages_product_id_fkey",
+   "table": "landing_pages",
+   "columns": [
+    "product_id"
+   ],
+   "ref_table": "products",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "NO ACTION"
+  },
+  {
+   "name": "meta_status_events_order_id_fkey",
+   "table": "meta_status_events",
+   "columns": [
+    "order_id"
+   ],
+   "ref_table": "orders",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "order_access_tokens_order_id_fkey",
+   "table": "order_access_tokens",
+   "columns": [
+    "order_id"
+   ],
+   "ref_table": "orders",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "order_audit_history_order_id_fkey",
+   "table": "order_audit_history",
+   "columns": [
+    "order_id"
+   ],
+   "ref_table": "orders",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "order_items_order_id_fkey",
+   "table": "order_items",
+   "columns": [
+    "order_id"
+   ],
+   "ref_table": "orders",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "order_items_product_id_fkey",
+   "table": "order_items",
+   "columns": [
+    "product_id"
+   ],
+   "ref_table": "products",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "SET NULL"
+  },
+  {
+   "name": "order_notes_order_id_fkey",
+   "table": "order_notes",
+   "columns": [
+    "order_id"
+   ],
+   "ref_table": "orders",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "orders_customer_id_fkey",
+   "table": "orders",
+   "columns": [
+    "customer_id"
+   ],
+   "ref_table": "customers",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "NO ACTION"
+  },
+  {
+   "name": "pathao_areas_zone_id_fkey",
+   "table": "pathao_areas",
+   "columns": [
+    "zone_id"
+   ],
+   "ref_table": "pathao_zones",
+   "ref_columns": [
+    "zone_id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "pathao_shipments_order_id_fkey",
+   "table": "pathao_shipments",
+   "columns": [
+    "order_id"
+   ],
+   "ref_table": "orders",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "pathao_zones_city_id_fkey",
+   "table": "pathao_zones",
+   "columns": [
+    "city_id"
+   ],
+   "ref_table": "pathao_cities",
+   "ref_columns": [
+    "city_id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "payments_order_id_fkey",
+   "table": "payments",
+   "columns": [
+    "order_id"
+   ],
+   "ref_table": "orders",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "product_categories_category_id_fkey",
+   "table": "product_categories",
+   "columns": [
+    "category_id"
+   ],
+   "ref_table": "categories",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "product_categories_product_id_fkey",
+   "table": "product_categories",
+   "columns": [
+    "product_id"
+   ],
+   "ref_table": "products",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "product_images_product_id_fkey",
+   "table": "product_images",
+   "columns": [
+    "product_id"
+   ],
+   "ref_table": "products",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "product_reviews_product_id_fkey",
+   "table": "product_reviews",
+   "columns": [
+    "product_id"
+   ],
+   "ref_table": "products",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "product_specifications_product_id_fkey",
+   "table": "product_specifications",
+   "columns": [
+    "product_id"
+   ],
+   "ref_table": "products",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "product_variants_color_id_fkey",
+   "table": "product_variants",
+   "columns": [
+    "color_id"
+   ],
+   "ref_table": "colors",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "NO ACTION"
+  },
+  {
+   "name": "product_variants_product_id_fkey",
+   "table": "product_variants",
+   "columns": [
+    "product_id"
+   ],
+   "ref_table": "products",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "role_permissions_permission_key_fkey",
+   "table": "role_permissions",
+   "columns": [
+    "permission_key"
+   ],
+   "ref_table": "permissions",
+   "ref_columns": [
+    "key"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "sms_dedupe_order_id_fkey",
+   "table": "sms_dedupe",
+   "columns": [
+    "order_id"
+   ],
+   "ref_table": "orders",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "sms_logs_order_id_fkey",
+   "table": "sms_logs",
+   "columns": [
+    "order_id"
+   ],
+   "ref_table": "orders",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "SET NULL"
+  },
+  {
+   "name": "spin_funnel_results_funnel_id_fkey",
+   "table": "spin_funnel_results",
+   "columns": [
+    "funnel_id"
+   ],
+   "ref_table": "spin_funnels",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "RESTRICT"
+  },
+  {
+   "name": "spin_funnel_results_product_id_fkey",
+   "table": "spin_funnel_results",
+   "columns": [
+    "product_id"
+   ],
+   "ref_table": "products",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "NO ACTION"
+  },
+  {
+   "name": "spin_funnels_product_id_fkey",
+   "table": "spin_funnels",
+   "columns": [
+    "product_id"
+   ],
+   "ref_table": "products",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "NO ACTION"
+  },
+  {
+   "name": "staff_profiles_user_id_fkey",
+   "table": "staff_profiles",
+   "columns": [
+    "user_id"
+   ],
+   "ref_table": "users",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "tiktok_status_events_order_id_fkey",
+   "table": "tiktok_status_events",
+   "columns": [
+    "order_id"
+   ],
+   "ref_table": "orders",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "tracking_alerts_order_id_fkey",
+   "table": "tracking_alerts",
+   "columns": [
+    "order_id"
+   ],
+   "ref_table": "orders",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "SET NULL"
+  },
+  {
+   "name": "tracking_event_logs_order_id_fkey",
+   "table": "tracking_event_logs",
+   "columns": [
+    "order_id"
+   ],
+   "ref_table": "orders",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "SET NULL"
+  },
+  {
+   "name": "tracking_sessions_visitor_id_fkey",
+   "table": "tracking_sessions",
+   "columns": [
+    "visitor_id"
+   ],
+   "ref_table": "tracking_visitors",
+   "ref_columns": [
+    "visitor_id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "tracking_touchpoints_session_id_fkey",
+   "table": "tracking_touchpoints",
+   "columns": [
+    "session_id"
+   ],
+   "ref_table": "tracking_sessions",
+   "ref_columns": [
+    "session_id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "tracking_touchpoints_visitor_id_fkey",
+   "table": "tracking_touchpoints",
+   "columns": [
+    "visitor_id"
+   ],
+   "ref_table": "tracking_visitors",
+   "ref_columns": [
+    "visitor_id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "user_permissions_permission_key_fkey",
+   "table": "user_permissions",
+   "columns": [
+    "permission_key"
+   ],
+   "ref_table": "permissions",
+   "ref_columns": [
+    "key"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "video_funnel_comments_funnel_id_fkey",
+   "table": "video_funnel_comments",
+   "columns": [
+    "funnel_id"
+   ],
+   "ref_table": "video_funnels",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "video_funnel_reactions_funnel_id_fkey",
+   "table": "video_funnel_reactions",
+   "columns": [
+    "funnel_id"
+   ],
+   "ref_table": "video_funnels",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "CASCADE"
+  },
+  {
+   "name": "video_funnels_product_id_fkey",
+   "table": "video_funnels",
+   "columns": [
+    "product_id"
+   ],
+   "ref_table": "products",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "RESTRICT"
+  },
+  {
+   "name": "webhook_logs_order_id_fkey",
+   "table": "webhook_logs",
+   "columns": [
+    "order_id"
+   ],
+   "ref_table": "orders",
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": "NO ACTION"
+  }
+ ]
+}

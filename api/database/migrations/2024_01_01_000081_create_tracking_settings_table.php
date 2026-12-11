@@ -24,7 +24,8 @@ return new class extends Migration
             $table->boolean('fire_once_per_session')->nullable()->default(false);
             $table->integer('scroll_depth_threshold')->nullable()->default(50);
             $table->integer('time_on_page_threshold')->nullable()->default(30);
-            $table->timestamps(6);
+            $table->dateTime('created_at', 6)->nullable();
+            $table->dateTime('updated_at', 6)->nullable();
         });
     }
 

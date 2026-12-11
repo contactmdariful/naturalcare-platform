@@ -16,8 +16,8 @@ return new class extends Migration
             $table->string('type', 50);
             $table->string('value', 255); // empty table at migration time; bounded for the (type,value) unique index
             $table->text('reason')->nullable();
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
-            $table->timestamp('expires_at', 6)->nullable();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('expires_at', 6)->nullable();
             $table->uuid('order_id')->nullable();
             $table->uuid('created_by')->nullable();
             $table->unique(['type', 'value']);

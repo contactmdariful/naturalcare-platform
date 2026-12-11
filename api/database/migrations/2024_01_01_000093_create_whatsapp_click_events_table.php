@@ -16,7 +16,7 @@ return new class extends Migration
             $table->uuid('visitor_id')->nullable();
             $table->text('phone')->nullable();
             $table->text('page_path')->nullable();
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
             $table->text('session_id')->nullable();
             $table->string('event_id', 150)->nullable(); // actual data has values up to 70 chars (verified against live Supabase); 150 gives headroom
             $table->text('phone_number')->nullable();
@@ -49,7 +49,7 @@ return new class extends Migration
             $table->boolean('meta_contact_sent')->nullable();
             $table->json('meta_response')->nullable();
             $table->longText('error_message')->nullable();
-            $table->timestamp('clicked_at', 6)->useCurrent();
+            $table->dateTime('clicked_at', 6)->useCurrent();
             $table->index(['normalized_phone', 'clicked_at']);
             $table->unique(['event_id']);
         });

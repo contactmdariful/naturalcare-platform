@@ -102,6 +102,17 @@ class ImportSupabaseData extends Command
                 $summary[] = [$table, $inserted, "{$elapsed}s {$note}"];
                 $this->line(sprintf('%-30s rows=%-8d %s', $table, $inserted, "{$elapsed}s {$note}"));
             }
+            $seqFile = $importDir.'/_sequences.txt';
+            if (is_file($seqFile)) {
+                foreach (file($seqFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+                    [$seq, $last, $called] = explode("\t", $line);
+                    if (! preg_match('/^[a-z_]+$/', $seq) || ! ctype_digit($last)) {
+                        throw new \RuntimeException("bad sequence line: $line");
+                    }
+                    DB::statement("SELECT SETVAL($seq, $last, ".($called === 't' ? 1 : 0).')');
+                    $this->line(sprintf('%-30s setval=%s is_called=%s', $seq, $last, $called));
+                }
+            }
         } finally {
             DB::statement('SET FOREIGN_KEY_CHECKS=1');
         }

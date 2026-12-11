@@ -29,7 +29,7 @@ return new class extends Migration
             $table->text('ip_address')->nullable();
             $table->text('user_agent')->nullable();
             $table->json('metadata')->nullable()->default('{}');
-            $table->timestamp('created_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
         });
     }
 

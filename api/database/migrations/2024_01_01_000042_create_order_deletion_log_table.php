@@ -20,7 +20,7 @@ return new class extends Migration
             $table->uuid('actor_id');
             $table->text('actor_name')->nullable();
             $table->json('snapshot');
-            $table->timestamp('created_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
         });
     }
 

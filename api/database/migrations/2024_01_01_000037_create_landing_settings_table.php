@@ -15,7 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('key', 150);
             $table->json('value')->nullable();
-            $table->timestamp('updated_at', 6)->useCurrent();
+            $table->dateTime('updated_at', 6)->useCurrent();
             $table->unique(['key']);
         });
     }

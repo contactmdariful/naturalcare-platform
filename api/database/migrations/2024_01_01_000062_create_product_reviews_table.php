@@ -21,7 +21,8 @@ return new class extends Migration
             $table->text('customer_name')->nullable();
             $table->text('customer_phone')->nullable();
             $table->longText('review_text')->nullable();
-            $table->timestamps(6);
+            $table->dateTime('created_at', 6)->nullable();
+            $table->dateTime('updated_at', 6)->nullable();
         });
     }
 

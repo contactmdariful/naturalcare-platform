@@ -18,7 +18,7 @@ return new class extends Migration
             $table->text('logo_url')->nullable();
             $table->boolean('is_active')->nullable()->default(true);
             $table->integer('sort_order')->nullable()->default(0);
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
             $table->unique(['slug']);
         });
     }

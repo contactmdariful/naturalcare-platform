@@ -27,7 +27,8 @@ return new class extends Migration
             $table->text('zone_id')->nullable();
             $table->text('area_id')->nullable();
             $table->text('thana_upazila_name')->nullable();
-            $table->timestamps(6);
+            $table->dateTime('created_at', 6)->nullable();
+            $table->dateTime('updated_at', 6)->nullable();
         });
     }
 

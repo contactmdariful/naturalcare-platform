@@ -20,7 +20,8 @@ return new class extends Migration
             $table->date('income_date')->nullable()->useCurrent();
             $table->text('reference')->nullable();
             $table->uuid('created_by')->nullable();
-            $table->timestamps(6);
+            $table->dateTime('created_at', 6)->nullable();
+            $table->dateTime('updated_at', 6)->nullable();
         });
     }
 

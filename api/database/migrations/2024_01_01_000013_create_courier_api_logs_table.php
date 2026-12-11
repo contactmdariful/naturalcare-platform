@@ -20,7 +20,7 @@ return new class extends Migration
             $table->longText('error_message')->nullable();
             $table->json('request_payload')->nullable();
             $table->json('response_payload')->nullable();
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
         });
     }
 

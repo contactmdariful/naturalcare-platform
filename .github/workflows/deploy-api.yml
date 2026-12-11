@@ -17,6 +17,10 @@ on:
         description: migrate চালাবে?
         type: boolean
         default: true
+      fresh:
+        description: "শুধু staging: সব table মুছে নতুন করে migrate (migrate:fresh). Production-এ কখনো চলবে না।"
+        type: boolean
+        default: false
 
 run-name: "api → ${{ inputs.target }}"
 
@@ -38,6 +42,8 @@ jobs:
         run: |
           if [ "${{ inputs.target }}" = production ] && [ "${{ inputs.confirm }}" != DEPLOY-PRODUCTION ]; then
             echo "Production-এর জন্য confirm ঘরে DEPLOY-PRODUCTION লিখতে হবে।"; exit 1; fi
+          if [ "${{ inputs.target }}" = production ] && [ "${{ inputs.fresh }}" = true ]; then
+            echo "migrate:fresh production-এ নিষিদ্ধ (সব data মুছে যাবে)।"; exit 1; fi
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -101,6 +107,14 @@ jobs:
             $S "umask 077 && printf '%s' '$APP_KEY' > ~/$DEPLOY_PATH/.env.key"
           fi
 
+          echo "== ধাপ ২খ: SUPA_JWT_SECRET (login token সই করার key; আগে থেকে থাকলে সেটাই) =="
+          JWT_SECRET=$($S "test -f ~/$DEPLOY_PATH/.env.jwt && cat ~/$DEPLOY_PATH/.env.jwt || true")
+          if [ -z "$JWT_SECRET" ]; then
+            JWT_SECRET="$(openssl rand -hex 32)"
+            $S "umask 077 && printf '%s' '$JWT_SECRET' > ~/$DEPLOY_PATH/.env.jwt"
+          fi
+          echo "::add-mask::$JWT_SECRET"
+
           echo "== ধাপ ৩: .env বানানো (শুধু server-এ লেখা হয়, git-এ কখনো না) =="
           cat > /tmp/env.$TARGET <<ENV
           APP_NAME="Natural Care API"
@@ -132,6 +146,7 @@ jobs:
 
           SUPABASE_URL=$SUPABASE_URL
           SUPABASE_SERVICE_ROLE_KEY=$SUPABASE_SERVICE_ROLE_KEY
+          SUPA_JWT_SECRET=$JWT_SECRET
           ENV
           $S "cat > ~/$DEPLOY_PATH/.env.new" < /tmp/env.$TARGET
 
@@ -188,11 +203,13 @@ jobs:
           KEYPASS: ${{ secrets.SSH_KEY_PASSPHRASE }}
           PORT: ${{ vars.SSH_PORT || secrets.SSH_PORT || '22' }}
           DEPLOY_PATH: ${{ inputs.target == 'production' && (vars.PROD_DEPLOY_PATH || secrets.PROD_DEPLOY_PATH) || (vars.STAGING_DEPLOY_PATH || secrets.STAGING_DEPLOY_PATH) }}
+          TARGET: ${{ inputs.target }}
+          FRESH: ${{ inputs.fresh }}
         run: |
           mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/k && chmod 600 ~/.ssh/k
           [ -n "$KEYPASS" ] && ssh-keygen -p -P "$KEYPASS" -N '' -f ~/.ssh/k >/dev/null 2>&1
           S="ssh -i $HOME/.ssh/k -p $PORT -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o LogLevel=ERROR $USER_@$HOST"
-          $S "DEPLOY_PATH=$DEPLOY_PATH bash -s" <<'R'
+          $S "DEPLOY_PATH=$DEPLOY_PATH TARGET=$TARGET FRESH=$FRESH bash -s" <<'R'
           set -euo pipefail
           cd "$HOME/$DEPLOY_PATH"
           # Match whatever PHP version cPanel actually binds to this vhost
@@ -204,7 +221,12 @@ jobs:
           done
           [ -n "$PHP" ] || { echo "no php binary found"; exit 1; }
           echo "using $PHP ($($PHP -r 'echo PHP_VERSION;'))"
-          $PHP artisan migrate --force
+          if [ "$FRESH" = true ] && [ "$TARGET" = staging ]; then
+            echo "migrate:fresh (staging only)"
+            $PHP artisan migrate:fresh --force
+          else
+            $PHP artisan migrate --force
+          fi
           $PHP artisan storage:link --force >/dev/null 2>&1 || true
           $PHP artisan config:cache
           $PHP artisan route:cache

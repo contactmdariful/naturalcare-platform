@@ -15,7 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->uuid('review_id');
             $table->uuid('landing_page_id');
-            $table->timestamp('created_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
             $table->unique(['review_id', 'landing_page_id']);
             $table->index(['landing_page_id']);
         });

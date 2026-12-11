@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('device_id', 64)->nullable(); // verified against live data: max 36 chars
             $table->string('ip_address', 45)->nullable();
             $table->text('outcome')->default('attempt');
-            $table->timestamp('created_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
             $table->index(['device_id', 'created_at']);
             $table->index(['phone', 'created_at']);
         });

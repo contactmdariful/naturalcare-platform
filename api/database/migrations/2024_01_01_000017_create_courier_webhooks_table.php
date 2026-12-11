@@ -17,7 +17,7 @@ return new class extends Migration
             $table->text('event_type')->nullable();
             $table->json('payload')->nullable();
             $table->text('status')->nullable()->default('received');
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
         });
     }
 

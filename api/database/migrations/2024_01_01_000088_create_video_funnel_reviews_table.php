@@ -21,8 +21,8 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->integer('display_order')->default(0);
             $table->uuid('created_by')->nullable();
-            $table->timestamp('created_at', 6)->useCurrent();
-            $table->timestamp('updated_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
+            $table->dateTime('updated_at', 6)->useCurrent();
             $table->index(['is_active', 'display_order', 'created_at']);
         });
     }

@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('order_access_tokens', function (Blueprint $table) {
             $table->string('token_hash', 64)->primary();
             $table->uuid('order_id');
-            $table->timestamp('expires_at', 6);
-            $table->timestamp('created_at', 6)->useCurrent();
+            $table->dateTime('expires_at', 6);
+            $table->dateTime('created_at', 6)->useCurrent();
         });
     }
 

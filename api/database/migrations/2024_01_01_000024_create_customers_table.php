@@ -16,8 +16,8 @@ return new class extends Migration
             $table->text('name');
             $table->string('phone', 20);
             $table->text('address')->nullable();
-            $table->timestamp('created_at', 6)->useCurrent();
-            $table->timestamp('updated_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
+            $table->dateTime('updated_at', 6)->useCurrent();
             $table->integer('total_deliveries')->nullable()->default(0);
             $table->integer('successful_deliveries')->nullable()->default(0);
             $table->integer('failed_deliveries')->nullable()->default(0);
@@ -29,11 +29,11 @@ return new class extends Migration
             $table->integer('total_orders')->nullable()->default(0);
             $table->boolean('is_blocked')->default(false);
             $table->text('blocked_reason')->nullable();
-            $table->timestamp('blocked_at', 6)->nullable();
+            $table->dateTime('blocked_at', 6)->nullable();
             $table->integer('risk_score')->default(0);
             $table->text('last_device_id')->nullable();
             $table->boolean('is_deleted')->default(false);
-            $table->timestamp('deleted_at', 6)->nullable();
+            $table->dateTime('deleted_at', 6)->nullable();
             $table->unique(['phone']);
             $table->index(['is_deleted']);
         });

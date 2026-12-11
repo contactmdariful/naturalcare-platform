@@ -18,8 +18,8 @@ return new class extends Migration
             $table->text('phone')->nullable();
             $table->text('avatar_url')->nullable();
             $table->boolean('is_active')->default(true);
-            $table->timestamp('created_at', 6)->useCurrent();
-            $table->timestamp('updated_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
+            $table->dateTime('updated_at', 6)->useCurrent();
             $table->unique(['user_id']);
         });
     }

@@ -16,7 +16,7 @@ return new class extends Migration
             $table->text('name');
             $table->string('slug', 150);
             $table->longText('description')->nullable();
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
             $table->text('name_en')->nullable();
             $table->boolean('is_active')->nullable()->default(true);
             $table->boolean('is_recurring')->nullable()->default(false);

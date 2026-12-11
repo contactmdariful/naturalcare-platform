@@ -18,9 +18,9 @@ return new class extends Migration
             $table->uuid('customer_id')->nullable();
             $table->integer('order_count')->default(0);
             $table->boolean('is_blocked')->default(false);
-            $table->timestamp('first_seen_at', 6)->useCurrent();
-            $table->timestamp('last_seen_at', 6)->useCurrent();
-            $table->timestamp('last_order_at', 6)->nullable();
+            $table->dateTime('first_seen_at', 6)->useCurrent();
+            $table->dateTime('last_seen_at', 6)->useCurrent();
+            $table->dateTime('last_order_at', 6)->nullable();
             $table->index(['device_id']);
             $table->unique(['device_id', 'phone']);
             $table->index(['phone']);

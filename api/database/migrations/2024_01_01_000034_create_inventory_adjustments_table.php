@@ -24,7 +24,7 @@ return new class extends Migration
             $table->longText('notes')->nullable();
             $table->uuid('actor_id');
             $table->text('actor_name')->nullable();
-            $table->timestamp('created_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
         });
     }
 

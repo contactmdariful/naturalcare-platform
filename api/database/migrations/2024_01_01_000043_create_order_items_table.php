@@ -20,7 +20,7 @@ return new class extends Migration
             $table->decimal('product_price', 12, 2)->default(0);
             $table->integer('quantity')->default(1);
             $table->decimal('total', 12, 2)->default(0);
-            $table->timestamp('created_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
             $table->uuid('variant_id')->nullable();
             $table->decimal('cost_price', 12, 2)->nullable()->default(0);
             $table->json('metadata')->nullable()->default('{}');

@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('kind', 20);
             $table->text('device_id');
             $table->string('ip_hash', 64)->nullable();
-            $table->timestamp('created_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
             $table->index(['funnel_id', 'kind']);
             $table->index(['ip_hash', 'kind', 'created_at']);
         });

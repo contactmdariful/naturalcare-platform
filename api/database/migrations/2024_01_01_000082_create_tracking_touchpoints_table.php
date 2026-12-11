@@ -27,8 +27,8 @@ return new class extends Migration
             $table->text('click_id_type')->nullable();
             $table->text('page_url')->nullable();
             $table->json('properties')->default('{}');
-            $table->timestamp('occurred_at', 6)->useCurrent();
-            $table->timestamp('created_at', 6)->useCurrent();
+            $table->dateTime('occurred_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
             $table->unique(['event_id']);
             $table->index(['visitor_id', 'occurred_at']);
         });

@@ -22,8 +22,8 @@ return new class extends Migration
             $table->text('image_url')->nullable();
             $table->integer('display_order')->default(0);
             $table->boolean('is_active')->default(true);
-            $table->timestamp('created_at', 6)->useCurrent();
-            $table->timestamp('updated_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
+            $table->dateTime('updated_at', 6)->useCurrent();
             $table->uuid('color_id')->nullable();
             $table->integer('stock')->nullable()->default(0);
             $table->text('sku_suffix')->nullable();

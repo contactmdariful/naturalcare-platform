@@ -17,7 +17,7 @@ return new class extends Migration
             $table->text('copyright_text')->nullable();
             $table->json('payment_icons')->nullable()->default('[]');
             $table->json('social_links')->nullable()->default('{}');
-            $table->timestamp('updated_at', 6)->useCurrent();
+            $table->dateTime('updated_at', 6)->useCurrent();
             $table->longText('about_text_en')->nullable();
             $table->text('copyright_text_en')->nullable();
             $table->text('facebook_url')->nullable();

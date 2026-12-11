@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('key', 150)->nullable();
             $table->json('value')->nullable();
             $table->longText('description')->nullable();
-            $table->timestamp('updated_at', 6)->useCurrent();
+            $table->dateTime('updated_at', 6)->useCurrent();
             $table->text('site_name')->nullable();
             $table->text('site_url')->nullable();
             $table->text('email')->nullable();

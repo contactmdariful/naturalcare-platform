@@ -20,8 +20,8 @@ return new class extends Migration
             $table->text('api_secret')->nullable();
             $table->boolean('is_active')->default(true);
             $table->integer('display_order')->default(0);
-            $table->timestamp('created_at', 6)->useCurrent();
-            $table->timestamp('updated_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
+            $table->dateTime('updated_at', 6)->useCurrent();
             $table->text('code')->nullable();
             $table->unique(['slug']);
         });

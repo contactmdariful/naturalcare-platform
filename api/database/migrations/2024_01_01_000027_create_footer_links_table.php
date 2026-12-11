@@ -18,7 +18,7 @@ return new class extends Migration
             $table->text('category')->nullable();
             $table->integer('sort_order')->default(0);
             $table->boolean('is_active')->default(true);
-            $table->timestamp('created_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
             $table->text('title_en')->nullable();
             $table->text('group_name_en')->nullable();
         });

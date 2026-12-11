@@ -22,8 +22,8 @@ return new class extends Migration
             $table->integer('stock_quantity')->default(0);
             $table->text('image_url')->nullable();
             $table->boolean('is_active')->default(true);
-            $table->timestamp('created_at', 6)->useCurrent();
-            $table->timestamp('updated_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
+            $table->dateTime('updated_at', 6)->useCurrent();
             $table->longText('description_bn')->nullable();
             $table->text('short_description')->nullable();
             $table->decimal('compare_price', 12, 2)->nullable();

@@ -18,7 +18,7 @@ return new class extends Migration
             $table->text('entity_type')->nullable();
             $table->uuid('entity_id')->nullable();
             $table->json('details')->nullable();
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
             $table->text('ip_address')->nullable();
             $table->text('user_agent')->nullable();
         });

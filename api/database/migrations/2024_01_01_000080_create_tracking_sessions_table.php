@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('tracking_sessions', function (Blueprint $table) {
             $table->string('session_id', 64)->primary();
             $table->string('visitor_id', 64);
-            $table->timestamp('started_at', 6)->useCurrent();
-            $table->timestamp('last_activity_at', 6)->useCurrent();
+            $table->dateTime('started_at', 6)->useCurrent();
+            $table->dateTime('last_activity_at', 6)->useCurrent();
             $table->text('landing_page')->nullable();
             $table->text('referrer')->nullable();
             $table->text('utm_source')->nullable();
@@ -35,8 +35,8 @@ return new class extends Migration
             $table->text('device_type')->nullable();
             $table->text('ip_address')->nullable();
             $table->integer('event_count')->default(0);
-            $table->timestamp('created_at', 6)->useCurrent();
-            $table->timestamp('updated_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
+            $table->dateTime('updated_at', 6)->useCurrent();
             $table->index(['visitor_id', 'started_at']);
         });
     }

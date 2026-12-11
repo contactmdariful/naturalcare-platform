@@ -18,7 +18,7 @@ return new class extends Migration
             $table->integer('attempts')->nullable()->default(0);
             $table->longText('last_error')->nullable();
             $table->text('status')->nullable()->default('pending');
-            $table->timestamp('created_at', 6)->nullable()->useCurrent();
+            $table->dateTime('created_at', 6)->nullable()->useCurrent();
         });
     }
 

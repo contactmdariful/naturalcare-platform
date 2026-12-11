@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('checkout_locks', function (Blueprint $table) {
             $table->string('lock_key', 255)->primary();
-            $table->timestamp('created_at', 6)->useCurrent();
+            $table->dateTime('created_at', 6)->useCurrent();
         });
     }
 
