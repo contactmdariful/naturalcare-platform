@@ -86,6 +86,8 @@ jobs:
             tail -n "$LINES" "$f"
           done
           echo
+          echo "== users table definition (read-only) =="
+          cd "$T" && $PHP artisan tinker --execute="foreach (['users','auth_sessions'] as \$t) { try { echo collect(\Illuminate\Support\Facades\DB::select('SHOW CREATE TABLE '.\$t))->first()->{'Create Table'}.\"\n\"; } catch (\Throwable \$e) { echo \$t.': '.\$e->getMessage().\"\n\"; } }" 2>&1 | head -60
           echo "== DB spot-check (read-only, via artisan tinker) =="
           cd "$T" && $PHP artisan tinker --execute="
             foreach (['footer_settings','blocked_entries','branding','customers','orders','users'] as \$t) {
