@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Points the (otherwise unchanged) frontend at the Laravel backend served from the site's own /api.
-Usage: apply.py <frontend-src-dir>. Idempotent. Touches exactly: client.ts, backendConfig.ts, abandonedCheckoutDraft.ts (+ adds pollingRealtime.ts)."""
+Usage: apply.py <frontend-src-dir>. Idempotent. Touches exactly: client.ts, backendConfig.ts, abandonedCheckoutDraft.ts, index.html preconnect (+ adds pollingRealtime.ts)."""
 import pathlib, shutil, sys
 
 root = pathlib.Path(sys.argv[1])
@@ -11,7 +11,9 @@ def edit(rel, pairs):
     p = root / rel
     s = p.read_text()
     for old, new in pairs:
-        if new in s:
+        if new and new in s:
+            continue
+        if not new and old not in s:
             continue
         if old not in s:
             sys.exit(f"{rel}: expected text not found: {old[:60]}")
@@ -31,4 +33,5 @@ edit('src/lib/backendConfig.ts', [
 edit('src/lib/abandonedCheckoutDraft.ts', [
     ("const url = `https://${projectRef}.supabase.co/functions/v1/abandoned-checkout`;", "const url = `${BACKEND_URL}/functions/v1/abandoned-checkout`;"),
 ])
+edit('index.html', [('    <link rel="preconnect" href="https://jwudzxastqtmigrymovr.supabase.co" />\n', '')])
 print('patched', root)

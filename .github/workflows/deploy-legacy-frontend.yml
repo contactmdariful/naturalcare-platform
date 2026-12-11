@@ -12,12 +12,17 @@ on:
         type: choice
         options: [staging, production]
         default: staging
+      source:
+        description: "legacy-frontend = Supabase backend (এখন live), laravel-frontend = Laravel backend"
+        type: choice
+        options: [legacy-frontend, laravel-frontend]
+        default: legacy-frontend
       confirm:
         description: production-এর জন্য লিখুন DEPLOY-PRODUCTION
         required: false
         default: ''
 
-run-name: "frontend → ${{ inputs.target }}"
+run-name: "frontend (${{ inputs.source }}) → ${{ inputs.target }}"
 
 permissions:
   contents: read
@@ -39,7 +44,7 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
-          ref: legacy-frontend
+          ref: ${{ inputs.source }}
           path: site
 
       - name: Package
