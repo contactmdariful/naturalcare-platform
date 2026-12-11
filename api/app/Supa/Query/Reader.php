@@ -381,7 +381,12 @@ class Reader
                 $c = $this->alias();
                 $expr = "(SELECT $c.`{$m[2]}` FROM `{$child['table']}` $c WHERE $c.`{$child['rel']['remote'][0]}` = $a.`{$child['rel']['local'][0]}` LIMIT 1)";
             } else {
-                [$expr] = $this->colExpr($node['table'], $a, $o['col']);
+                [$expr, $pg] = $this->colExpr($node['table'], $a, $o['col']);
+                if (in_array($pg, ['text', 'enum'], true)) {
+                    // Supabase sorts text with en_US.UTF-8 (case-insensitive first level);
+                    // the columns are utf8mb4_bin for equality, so sort with a linguistic collation.
+                    $expr = "$expr COLLATE utf8mb4_unicode_ci";
+                }
             }
             // Postgres: ASC => NULLS LAST, DESC => NULLS FIRST (MySQL is the opposite)
             $nullsFirst = $o['nulls'] === null ? $o['desc'] : $o['nulls'] === 'first';

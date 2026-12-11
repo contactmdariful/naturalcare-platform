@@ -43,8 +43,8 @@ for (const t of tables) {
 add('orders + order_items(*)', 'service', (sb) => sb.from('orders').select('*, order_items(*)').order('created_at', { ascending: false }).limit(20));
 add('orders + order_items(cols)', 'service', (sb) => sb.from('orders').select('total, shipping_cost, discount_amount, order_items(quantity, product_price, cost_price, product_id)').order('created_at').limit(30));
 add('order_items + nested alias embeds', 'service', (sb) => sb.from('order_items').select('order_id, product_name, quantity, products:product_id(product_images(image_url:url))').order('id').limit(30));
-add('products + images', 'anon', (sb) => sb.from('products').select('id, name, name_en, price, product_images(url, is_primary, sort_order)').order('name_en'));
-add('products + variants + color alias', 'service', (sb) => sb.from('products').select('id, name_en, sku, price, cost_price, is_active, product_variants(stock, color:colors(name))').order('name_en'));
+add('products + images', 'anon', (sb) => sb.from('products').select('id, name, name_en, price, product_images(url, is_primary, sort_order)').order('name_en').order('id'));
+add('products + variants + color alias', 'service', (sb) => sb.from('products').select('id, name_en, sku, price, cost_price, is_active, product_variants(stock, color:colors(name))').order('name_en').order('id'));
 add('customer_reviews + placements alias', 'anon', (sb) => sb.from('customer_reviews').select('*, placements:customer_review_placements(landing_page_id)').order('id'));
 add('placements + review !inner', 'anon', (sb) => sb.from('customer_review_placements').select('review:customer_reviews!inner(*)').order('id'));
 add('expenses + category', 'service', (sb) => sb.from('expenses').select('*, expense_categories(name_en)').order('id'));
