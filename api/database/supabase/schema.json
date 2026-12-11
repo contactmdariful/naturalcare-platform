@@ -4377,6 +4377,18 @@
      "pg": "timestamptz",
      "nullable": false,
      "default": "now()"
+    },
+    {
+     "name": "ip_address",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "user_agent",
+     "pg": "text",
+     "nullable": true,
+     "default": null
     }
    ],
    "pk": [

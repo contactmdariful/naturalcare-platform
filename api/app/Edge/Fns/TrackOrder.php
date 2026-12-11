@@ -11,9 +11,11 @@ use Illuminate\Http\Response;
 /** Port of track-order: public order lookup by order number, whitelisted fields only. */
 class TrackOrder extends EdgeFn
 {
-    private const SAFE_ORDER_FIELDS = 'id, order_number, status, payment_status, payment_method, tracking_code, tracking_url, courier, courier_id, '
-        .'consignment_id, shipped_at, delivered_at, subtotal, shipping_charge, discount, total, customer_name, customer_city, shipping_district, '
-        .'shipping_thana, created_at, updated_at';
+    /** The original selected columns that do not exist in the live schema (courier, discount, customer_city, shipping_thana) so it always failed;
+     *  this list is the same whitelist mapped onto the real columns. */
+    private const SAFE_ORDER_FIELDS = 'id, order_number, status, payment_status, payment_method, tracking_code, tracking_url, courier_name, courier_id, '
+        .'consignment_id, shipped_at, delivered_at, subtotal, shipping_cost, shipping_charge, discount_amount, total, customer_name, shipping_district, '
+        .'shipping_area, created_at, updated_at';
 
     public function handle(Req $req): Response
     {
