@@ -1,0 +1,37 @@
+name: Diagnose server runtimes (read-only)
+
+# শুধু পড়ে: Node.js / PHP-limit উপস্থিতি। কিছু লেখে/বদলায় না, অন্য কোনো প্রজেক্টের ফোল্ডার ছোঁয় না।
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read-only runtime probe over SSH
+        env:
+          HOST: ${{ secrets.CPANEL_HOST }}
+          USER_: ${{ secrets.CPANEL_USER }}
+          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KEYPASS: ${{ secrets.SSH_KEY_PASSPHRASE }}
+          PORT: ${{ vars.SSH_PORT || secrets.SSH_PORT || '22' }}
+        run: |
+          mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/k && chmod 600 ~/.ssh/k
+          [ -n "$KEYPASS" ] && ssh-keygen -p -P "$KEYPASS" -N '' -f ~/.ssh/k >/dev/null 2>&1
+          S="ssh -i $HOME/.ssh/k -p $PORT -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o LogLevel=ERROR $USER_@$HOST"
+          $S 'bash -s' <<'R'
+          set -uo pipefail
+          echo "== node on PATH =="; command -v node && node -v || echo "no node on PATH"
+          echo "== CloudLinux alt-nodejs =="; ls -d /opt/alt/alt-nodejs*/root/usr/bin/node 2>&1 | head
+          echo "== nodevenv (own account) =="; ls -d "$HOME"/nodevenv 2>&1 | head -3
+          echo "== cPanel Application Manager / Passenger =="; command -v whmapi1 uapi cloudlinux-selector 2>&1 | head
+          echo "== PHP limits (ea-php82) =="
+          P=/opt/cpanel/ea-php82/root/usr/bin/php
+          $P -r 'foreach (["memory_limit","max_execution_time","disable_functions","allow_url_fopen","default_socket_timeout"] as $k) echo $k,"=",ini_get($k),"\n";'
+          echo "== cron binary =="; command -v crontab
+          R
