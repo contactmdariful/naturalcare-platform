@@ -99,7 +99,7 @@ class SupaRpcTest extends TestCase
     public function test_create_manual_order_end_to_end(): void
     {
         // sequences are non-transactional (like Postgres): read where it is instead of resetting it
-        $next = (string) (DB::selectOne('SELECT NEXTVAL(order_number_seq) AS n')->n + 1);
+        $next = str_pad((string) (DB::selectOne('SELECT NEXTVAL(order_number_seq) AS n')->n + 1), 2, '0', STR_PAD_LEFT); // next_order_number() pads 1-9
         $r = $this->ok($this->rpc('create_manual_order', [
             '_customer' => ['name' => 'Salma', 'phone' => '01812345678', 'address' => 'House 1, Road 2, Mirpur', 'shipping_zone' => 'inside_dhaka'],
             '_items' => [['product_id' => $this->product, 'quantity' => 2]],
