@@ -1,0 +1,112 @@
+name: Deploy current frontend (unchanged, Supabase backend)
+
+# legacy-frontend branch-এর build হুবহু domain-এর ফোল্ডারে বসায়।
+# - public_html (zabely.com) কখনো ছোঁয় না
+# - আগের ফাইলের backup নেয় (~/nc-backups)
+# - কিছু মুছে না, শুধু নতুন ফাইল বসায়; index.html সবার শেষে
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: staging or production
+        type: choice
+        options: [staging, production]
+        default: staging
+      confirm:
+        description: production-এর জন্য লিখুন DEPLOY-PRODUCTION
+        required: false
+        default: ''
+
+run-name: "frontend → ${{ inputs.target }}"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Guard
+        run: |
+          if [ "${{ inputs.target }}" = production ] && [ "${{ inputs.confirm }}" != DEPLOY-PRODUCTION ]; then
+            echo "Production-এর জন্য confirm ঘরে DEPLOY-PRODUCTION লিখতে হবে। কিছু করা হয়নি."; exit 1; fi
+          if [ "${{ github.ref }}" != refs/heads/main ]; then echo "শুধু main থেকে চালানো যায়"; exit 1; fi
+
+      - uses: actions/checkout@v4
+        with:
+          ref: legacy-frontend
+          path: site
+
+      - name: Package
+        run: |
+          rm -rf site/.git && mv site/BUILD_INFO.txt build-info.txt
+          tar czf site.tgz -C site .
+          echo "files: $(find site -type f | wc -l), size: $(du -sh site | cut -f1)"
+
+      - name: Upload & install
+        env:
+          HOST: ${{ secrets.CPANEL_HOST }}
+          USER_: ${{ secrets.CPANEL_USER }}
+          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KEYPASS: ${{ secrets.SSH_KEY_PASSPHRASE }}
+          PORT: ${{ vars.SSH_PORT || secrets.SSH_PORT || '22' }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/k && chmod 600 ~/.ssh/k
+          [ -n "$KEYPASS" ] && ssh-keygen -p -P "$KEYPASS" -N '' -f ~/.ssh/k >/dev/null 2>&1
+          S="ssh -i $HOME/.ssh/k -p $PORT -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o LogLevel=ERROR $USER_@$HOST"
+          TS=$(date -u +%Y%m%d-%H%M%S)
+          $S "mkdir -p ~/nc-deploy && cat > ~/nc-deploy/site-$TS.tgz" < site.tgz
+          $S "TARGET=$TARGET TS=$TS bash -s" <<'R'
+          set -euo pipefail
+          case "$TARGET" in
+            staging)    T="$HOME/staging.naturalcareltd.com" ;;
+            production) T="$HOME/naturalcareltd.com" ;;
+            *) echo "bad target"; exit 1 ;;
+          esac
+          real=$(readlink -f "$T")
+          case "$real" in "$HOME/public_html"|"$HOME/public_html/"*|"$HOME") echo "REFUSE: target resolves to public_html/home"; exit 1;; esac
+          [ -d "$T" ] || { echo "target folder missing"; exit 1; }
+          mkdir -p ~/nc-backups
+          n=$(ls -A "$T" | wc -l)
+          tar czf ~/nc-backups/$TARGET-before-$TS.tgz -C "$T" . && echo "backup: nc-backups/$TARGET-before-$TS.tgz ($n top-level entries)"
+          N=~/nc-deploy/$TS; mkdir -p "$N"; tar xzf ~/nc-deploy/site-$TS.tgz -C "$N"
+          if [ "$TARGET" = staging ]; then
+            printf 'User-agent: *\nDisallow: /\n' > "$N/robots.txt"
+            printf '\n# staging: never index\n<IfModule mod_headers.c>\n  Header always set X-Robots-Tag "noindex, nofollow"\n</IfModule>\n' >> "$N/.htaccess"
+            echo "staging: noindex added"
+          fi
+          # সব কিছু আগে, index.html সবার শেষে
+          (cd "$N" && find . -type d -exec mkdir -p "$T/{}" \;)
+          (cd "$N" && find . -type f ! -path ./index.html -exec cp -p {} "$T/{}" \;)
+          cp -p "$N/index.html" "$T/index.html"
+          echo "installed: $(find "$N" -type f | wc -l) files"
+          rm -rf "$N" ~/nc-deploy/site-$TS.tgz
+          ls -t ~/nc-backups/$TARGET-before-* 2>/dev/null | tail -n +11 | xargs -r rm -f
+          R
+          rm -f ~/.ssh/k
+
+      - name: Verify from outside
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          [ "$TARGET" = staging ] && D=staging.naturalcareltd.com || D=naturalcareltd.com
+          sleep 3
+          fail=0
+          html=$(curl -s --max-time 20 "https://$D/")
+          echo "$html" | grep -o '<title>[^<]*</title>' || { echo "FAIL no title"; fail=1; }
+          for a in $(echo "$html" | grep -oE '(src|href)="/assets/[^"]+"' | cut -d'"' -f2 | sort -u); do
+            c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://$D$a"); echo "asset $c $a"; [ "$c" = 200 ] || fail=1
+          done
+          for p in / /products /checkout /admin /this-route-does-not-exist; do
+            c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://$D$p"); echo "route $c $p"; [ "$c" = 200 ] || fail=1
+          done
+          c=$(curl -s -o /dev/null -w '%{http_code}' "https://$D/.htaccess"); echo "dotfile blocked: $c"; [ "$c" = 403 ] || [ "$c" = 404 ] || fail=1
+          c=$(curl -s -o /dev/null -w '%{http_code}' "http://$D/"); echo "http->https: $c"
+          curl -sI "https://$D/" | grep -iE 'x-robots-tag|cache-control' || true
+          exit $fail
