@@ -4757,6 +4757,18 @@
      "pg": "timestamptz",
      "nullable": true,
      "default": "now()"
+    },
+    {
+     "name": "webhook_auto_update",
+     "pg": "bool",
+     "nullable": true,
+     "default": "true"
+    },
+    {
+     "name": "webhook_respect_lock",
+     "pg": "bool",
+     "nullable": true,
+     "default": "true"
     }
    ],
    "pk": [
@@ -4825,6 +4837,30 @@
      "pg": "timestamptz",
      "nullable": true,
      "default": "now()"
+    },
+    {
+     "name": "merchant_order_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "amount_to_collect",
+     "pg": "numeric",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "raw_request",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "raw_response",
+     "pg": "json",
+     "nullable": true,
+     "default": null
     }
    ],
    "pk": [
@@ -4879,6 +4915,60 @@
      "pg": "timestamptz",
      "nullable": true,
      "default": "now()"
+    },
+    {
+     "name": "client_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "client_id_hash",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "city_id",
+     "pg": "int",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "zone_id",
+     "pg": "int",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "hub_id",
+     "pg": "int",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "is_default_store",
+     "pg": "bool",
+     "nullable": true,
+     "default": "false"
+    },
+    {
+     "name": "is_default_return_store",
+     "pg": "bool",
+     "nullable": true,
+     "default": "false"
+    },
+    {
+     "name": "raw_data",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "synced_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
     }
    ],
    "pk": [

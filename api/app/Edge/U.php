@@ -87,4 +87,30 @@ class U
     {
         return mb_substr($s, 0, $n);
     }
+
+    /** JS truthiness (differs from PHP for "0"/"0.0"/[]). */
+    public static function t(mixed $v): bool
+    {
+        if ($v === null || $v === false || $v === '' || $v === 0 || $v === 0.0) {
+            return false;
+        }
+
+        return ! (is_float($v) && is_nan($v));
+    }
+
+    /** String(a || b || ... || "") for scalar inputs. */
+    public static function s(mixed ...$vals): string
+    {
+        foreach ($vals as $v) {
+            if (self::t($v)) {
+                if (is_float($v)) {
+                    return \App\Edge\Lib\CheckoutRestrictions::jsNum($v);
+                }
+
+                return is_bool($v) ? 'true' : (is_array($v) ? '[object Object]' : (string) $v);
+            }
+        }
+
+        return '';
+    }
 }

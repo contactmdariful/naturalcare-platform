@@ -18,5 +18,11 @@ return [
         'meta-capi' => \App\Edge\Fns\MetaCapi::class,
         'tiktok-events-api' => \App\Edge\Fns\TiktokEventsApi::class,
         'order-status-notification' => \App\Edge\Fns\OrderStatusNotification::class,
+        'courier' => \App\Edge\Fns\Courier::class,
+        'ga4-mp' => \App\Edge\Fns\Ga4Mp::class,
+        'courier-webhook' => \App\Edge\Fns\CourierWebhook::class,
+        'pathao-webhook' => \App\Edge\Fns\PathaoWebhook::class,
+        'sync-courier-status' => \App\Edge\Fns\SyncCourierStatus::class,
+        'pathao-admin' => \App\Edge\Fns\PathaoAdmin::class,
     ],
 ];
