@@ -1,0 +1,81 @@
+name: Scaffold Laravel app (one-time)
+
+# শুধু Laravel-এর কাঠামো বানায় api/ ফোল্ডারে (composer এখানকার GitHub runner-এ চলে,
+# আমাদের নিজের sandbox-এ composer internet পায় না)। server-এ কিছু deploy করে না।
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scaffold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Already scaffolded?
+        id: check
+        run: echo "exists=$( [ -f api/composer.json ] && echo yes || echo no )" >> "$GITHUB_OUTPUT"
+
+      - uses: shivammathur/setup-php@v2
+        if: steps.check.outputs.exists == 'no'
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring, bcmath, intl, gd, zip, sodium, curl, fileinfo
+          coverage: none
+
+      - name: Create Laravel 12 app
+        if: steps.check.outputs.exists == 'no'
+        run: |
+          composer create-project laravel/laravel api "^12.0" --no-interaction --prefer-dist
+          cd api
+          composer require laravel/sanctum --no-interaction
+
+      - name: Configure for MySQL + Sanctum + cPanel
+        if: steps.check.outputs.exists == 'no'
+        run: |
+          cd api
+          python3 - <<'PY'
+          import json, re
+          cj = json.load(open('composer.json'))
+          cj['name'] = 'naturalcare/api'
+          cj['description'] = 'Natural Care backend API (Laravel), migrated from Supabase'
+          json.dump(cj, open('composer.json','w'), indent=4)
+
+          env = open('.env.example').read()
+          env = re.sub(r'^APP_NAME=.*$', 'APP_NAME="Natural Care API"', env, flags=re.M)
+          env = re.sub(r'^DB_CONNECTION=.*$', 'DB_CONNECTION=mysql', env, flags=re.M)
+          env = re.sub(r'^# DB_HOST=.*$', 'DB_HOST=127.0.0.1', env, flags=re.M)
+          env = re.sub(r'^# DB_PORT=.*$', 'DB_PORT=3306', env, flags=re.M)
+          env = re.sub(r'^# DB_DATABASE=.*$', 'DB_DATABASE=naturalcare', env, flags=re.M)
+          env = re.sub(r'^# DB_USERNAME=.*$', 'DB_USERNAME=root', env, flags=re.M)
+          env = re.sub(r'^# DB_PASSWORD=.*$', 'DB_PASSWORD=', env, flags=re.M)
+          env = re.sub(r'^SESSION_DRIVER=.*$', 'SESSION_DRIVER=database', env, flags=re.M)
+          env = re.sub(r'^QUEUE_CONNECTION=.*$', 'QUEUE_CONNECTION=database', env, flags=re.M)
+          if 'SANCTUM_STATEFUL_DOMAINS' not in env:
+              env += '\nSANCTUM_STATEFUL_DOMAINS=naturalcareltd.com,staging.naturalcareltd.com\nSESSION_DOMAIN=.naturalcareltd.com\n'
+          open('.env.example','w').write(env)
+          PY
+          rm -f database/database.sqlite
+          php artisan sanctum:install --no-interaction || true
+
+      - name: Lint
+        if: steps.check.outputs.exists == 'no'
+        run: |
+          cd api
+          php -l artisan >/dev/null
+          echo "files: $(find . -name '*.php' -not -path './vendor/*' | wc -l)"
+
+      - name: Commit
+        if: steps.check.outputs.exists == 'no'
+        run: |
+          git config user.name "Claude"
+          git config user.email "noreply@anthropic.com"
+          git add api
+          git commit -m "Scaffold Laravel 12 app with Sanctum (api/)
+
+Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Lk4dEk7tNmqSLUUzRjUCkk"
+          git push
