@@ -39,7 +39,6 @@ class SupaRpcTest extends TestCase
             'reship_count' => 0, 'previous_consignments' => '[]', 'is_deleted' => 0]);
         DB::table('order_items')->insert(['id' => 'f6666666-6666-4666-8666-666666666666', 'order_id' => $this->order, 'product_id' => $this->product,
             'product_name' => 'Joint Fix', 'product_price' => '1500.00', 'quantity' => 1, 'total' => '1500.00']);
-        DB::statement('ALTER SEQUENCE order_number_seq RESTART WITH 495');
     }
 
     private function rpc(string $fn, array $args, ?string $uid, string $role = 'authenticated')
@@ -99,6 +98,8 @@ class SupaRpcTest extends TestCase
 
     public function test_create_manual_order_end_to_end(): void
     {
+        // sequences are non-transactional (like Postgres): read where it is instead of resetting it
+        $next = (string) (DB::selectOne('SELECT NEXTVAL(order_number_seq) AS n')->n + 1);
         $r = $this->ok($this->rpc('create_manual_order', [
             '_customer' => ['name' => 'Salma', 'phone' => '01812345678', 'address' => 'House 1, Road 2, Mirpur', 'shipping_zone' => 'inside_dhaka'],
             '_items' => [['product_id' => $this->product, 'quantity' => 2]],
@@ -106,7 +107,7 @@ class SupaRpcTest extends TestCase
             '_client_ref' => 'ref-1',
         ], $this->staff));
         $this->assertTrue($r['ok']);
-        $this->assertSame('495', $r['order_number']);
+        $this->assertSame($next, $r['order_number']);
         $this->assertTrue($r['new_customer']);
         $this->assertSame(3060, $r['total']);              // 2 × 1500 + 60 inside Dhaka
         $o = DB::table('orders')->where('id', $r['order_id'])->first();
@@ -114,7 +115,7 @@ class SupaRpcTest extends TestCase
         $this->assertSame(8, (int) DB::table('products')->where('id', $this->product)->value('stock_quantity'));
         // same client_ref again -> duplicate, no second order
         $d = $this->rpc('create_manual_order', ['_customer' => ['name' => 'Salma'], '_items' => [], '_client_ref' => 'ref-1'], $this->staff)->json();
-        $this->assertSame(['ok' => true, 'order_id' => $r['order_id'], 'duplicate' => true, 'order_number' => '495'], $d);
+        $this->assertSame(['ok' => true, 'order_id' => $r['order_id'], 'duplicate' => true, 'order_number' => $next], $d);
     }
 
     public function test_trash_then_permanent_delete_by_super_admin_only(): void

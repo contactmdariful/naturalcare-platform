@@ -147,11 +147,11 @@ class SupaRestTest extends TestCase
 
     public function test_order_insert_by_service_assigns_number_from_sequence(): void
     {
-        DB::statement('ALTER SEQUENCE order_number_seq RESTART WITH 495');
+        $next = (string) (DB::selectOne('SELECT NEXTVAL(order_number_seq) AS n')->n + 1);
         $r = $this->postJson('/rest/v1/orders?select=order_number,legacy_order_number,status,payment_status', ['customer_name' => 'B', 'customer_phone' => '018', 'order_number' => 'NC-1'],
             $this->as('service_role') + ['Prefer' => 'return=representation']);
         $r->assertStatus(201);
-        $this->assertSame(['order_number' => '495', 'legacy_order_number' => 'NC-1', 'status' => 'pending', 'payment_status' => 'unpaid'], $r->json()[0]);
+        $this->assertSame(['order_number' => $next, 'legacy_order_number' => 'NC-1', 'status' => 'pending', 'payment_status' => 'unpaid'], $r->json()[0]);
     }
 
     public function test_client_cannot_delete_orders_no_grant(): void
