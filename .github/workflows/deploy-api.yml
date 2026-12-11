@@ -91,7 +91,7 @@ jobs:
           else
             echo "first deploy, nothing to back up"
           fi
-          ls -t ~/nc-backups/api-$TARGET-before-* 2>/dev/null | tail -n +11 | xargs -r rm -f
+          ( ls -t ~/nc-backups/api-$TARGET-before-* 2>/dev/null || true ) | tail -n +11 | xargs -r rm -f
           R
 
           echo "== ধাপ ২: APP_KEY (আগে থেকে থাকলে সেটাই, নইলে নতুন) =="
