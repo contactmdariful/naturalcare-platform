@@ -39,44 +39,44 @@ class StorageTest extends TestCase
         $up('a.png', ['x-upsert' => 'true'])->assertOk();
 
         // anonymous cannot write
-        $this->withHeaders(['apikey' => 'x'])->post("/storage/v1/object/{$this->bk}/t-test/evil.png", ['' => UploadedFile::fake()->createWithContent('e.png', $png)])
+        $this->flushHeaders()->withHeaders(['apikey' => 'x'])->post("/storage/v1/object/{$this->bk}/t-test/evil.png", ['' => UploadedFile::fake()->createWithContent('e.png', $png)])
             ->assertStatus(403)->assertSee('row-level security');
         // path traversal refused
-        $this->withHeaders($this->h())->call('POST', "/storage/v1/object/{$this->bk}/t-test/..%2Fx.png", [], [], [], [], 'abc')->assertStatus(400);
+        $this->flushHeaders()->withHeaders($this->h())->call('POST', "/storage/v1/object/{$this->bk}/t-test/..%2Fx.png", [], [], [], [], 'abc')->assertStatus(400);
 
         // list
-        $l = $this->withHeaders($this->h())->postJson("/storage/v1/object/list/{$this->bk}", ['prefix' => 't-test', 'limit' => 10, 'sortBy' => ['column' => 'created_at', 'order' => 'desc']])->assertOk()->json();
+        $l = $this->flushHeaders()->withHeaders($this->h())->postJson("/storage/v1/object/list/{$this->bk}", ['prefix' => 't-test', 'limit' => 10, 'sortBy' => ['column' => 'created_at', 'order' => 'desc']])->assertOk()->json();
         $this->assertSame('a.png', $l[0]['name']);
         $this->assertSame(strlen($png), $l[0]['metadata']['size']);
         $this->assertSame('image/png', $l[0]['metadata']['mimetype']);
-        $this->withHeaders(['apikey' => 'x'])->postJson("/storage/v1/object/list/{$this->bk}", ['prefix' => 't-test'])->assertOk()->assertExactJson([]);
+        $this->flushHeaders()->withHeaders(['apikey' => 'x'])->postJson("/storage/v1/object/list/{$this->bk}", ['prefix' => 't-test'])->assertOk()->assertExactJson([]);
 
         // sign -> anonymous GET via token
-        $s = $this->withHeaders($this->h())->postJson("/storage/v1/object/sign/{$this->bk}/t-test/a.png", ['expiresIn' => 600])->assertOk()->json('signedURL');
+        $s = $this->flushHeaders()->withHeaders($this->h())->postJson("/storage/v1/object/sign/{$this->bk}/t-test/a.png", ['expiresIn' => 600])->assertOk()->json('signedURL');
         $this->assertStringStartsWith("/object/sign/{$this->bk}/t-test/a.png?token=", $s);
-        $r = $this->get('/storage/v1'.$s)->assertOk();
+        $r = $this->flushHeaders()->get('/storage/v1'.$s)->assertOk();
         $this->assertSame('image/png', $r->headers->get('Content-Type'));
         $this->assertSame($png, file_get_contents($r->baseResponse->getFile()->getPathname()));
-        $this->get("/storage/v1/object/sign/{$this->bk}/t-test/a.png?token=".Jwt::encode(['iss' => 'storage', 'url' => "{$this->bk}/t-test/other.png", 'exp' => time() + 60]))->assertStatus(400);
-        $this->get("/storage/v1/object/sign/{$this->bk}/t-test/a.png?token=".Jwt::encode(['iss' => 'storage', 'url' => "{$this->bk}/t-test/a.png", 'exp' => time() - 5]))->assertStatus(400);
-        $this->withHeaders($this->h())->postJson("/storage/v1/object/sign/{$this->bk}/t-test/missing.png", ['expiresIn' => 60])->assertStatus(400);
-        $many = $this->withHeaders($this->h())->postJson("/storage/v1/object/sign/{$this->bk}", ['expiresIn' => 60, 'paths' => ['t-test/a.png', 't-test/nope.png']])->assertOk()->json();
+        $this->flushHeaders()->get("/storage/v1/object/sign/{$this->bk}/t-test/a.png?token=".Jwt::encode(['iss' => 'storage', 'url' => "{$this->bk}/t-test/other.png", 'exp' => time() + 60]))->assertStatus(400);
+        $this->flushHeaders()->get("/storage/v1/object/sign/{$this->bk}/t-test/a.png?token=".Jwt::encode(['iss' => 'storage', 'url' => "{$this->bk}/t-test/a.png", 'exp' => time() - 5]))->assertStatus(400);
+        $this->flushHeaders()->withHeaders($this->h())->postJson("/storage/v1/object/sign/{$this->bk}/t-test/missing.png", ['expiresIn' => 60])->assertStatus(400);
+        $many = $this->flushHeaders()->withHeaders($this->h())->postJson("/storage/v1/object/sign/{$this->bk}", ['expiresIn' => 60, 'paths' => ['t-test/a.png', 't-test/nope.png']])->assertOk()->json();
         $this->assertNull($many[0]['error']);
         $this->assertNotNull($many[1]['error']);
 
         // public read, authenticated read
-        $this->get("/storage/v1/object/public/{$this->bk}/t-test/a.png")->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
-        $this->get("/storage/v1/object/public/{$this->bk}/t-test/missing.png")->assertStatus(400);
-        $this->get("/storage/v1/object/public/nope/t-test/a.png")->assertStatus(400);
-        $this->withHeaders($this->h())->get("/storage/v1/object/authenticated/{$this->bk}/t-test/a.png")->assertOk();
-        $this->withHeaders(['apikey' => 'x'])->get("/storage/v1/object/authenticated/{$this->bk}/t-test/a.png")->assertStatus(400);
+        $this->flushHeaders()->get("/storage/v1/object/public/{$this->bk}/t-test/a.png")->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->flushHeaders()->get("/storage/v1/object/public/{$this->bk}/t-test/missing.png")->assertStatus(400);
+        $this->flushHeaders()->get("/storage/v1/object/public/nope/t-test/a.png")->assertStatus(400);
+        $this->flushHeaders()->withHeaders($this->h())->get("/storage/v1/object/authenticated/{$this->bk}/t-test/a.png")->assertOk();
+        $this->flushHeaders()->withHeaders(['apikey' => 'x'])->get("/storage/v1/object/authenticated/{$this->bk}/t-test/a.png")->assertStatus(400);
 
         // move + copy + remove
-        $this->withHeaders($this->h())->postJson('/storage/v1/object/move', ['bucketId' => $this->bk, 'sourceKey' => 't-test/a.png', 'destinationKey' => 't-test/b.png'])->assertOk();
-        $this->withHeaders($this->h())->postJson('/storage/v1/object/copy', ['bucketId' => $this->bk, 'sourceKey' => 't-test/b.png', 'destinationKey' => 't-test/c.png'])->assertOk();
-        $rm = $this->withHeaders($this->h())->deleteJson("/storage/v1/object/{$this->bk}", ['prefixes' => ['t-test/b.png', 't-test/c.png', 't-test/ghost.png']])->assertOk()->json();
+        $this->flushHeaders()->withHeaders($this->h())->postJson('/storage/v1/object/move', ['bucketId' => $this->bk, 'sourceKey' => 't-test/a.png', 'destinationKey' => 't-test/b.png'])->assertOk();
+        $this->flushHeaders()->withHeaders($this->h())->postJson('/storage/v1/object/copy', ['bucketId' => $this->bk, 'sourceKey' => 't-test/b.png', 'destinationKey' => 't-test/c.png'])->assertOk();
+        $rm = $this->flushHeaders()->withHeaders($this->h())->deleteJson("/storage/v1/object/{$this->bk}", ['prefixes' => ['t-test/b.png', 't-test/c.png', 't-test/ghost.png']])->assertOk()->json();
         $this->assertCount(2, $rm);
-        $this->get("/storage/v1/object/public/{$this->bk}/t-test/b.png")->assertStatus(400);
+        $this->flushHeaders()->get("/storage/v1/object/public/{$this->bk}/t-test/b.png")->assertStatus(400);
     }
 
     public function test_raw_body_upload_and_size_limit(): void
