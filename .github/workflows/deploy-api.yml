@@ -116,6 +116,7 @@ jobs:
           echo "::add-mask::$JWT_SECRET"
 
           echo "== ধাপ ৩: .env বানানো (শুধু server-এ লেখা হয়, git-এ কখনো না) =="
+          esc() { printf '%s' "$1" | sed 's/[\\"$]/\\&/g'; }
           cat > /tmp/env.$TARGET <<ENV
           APP_NAME="Natural Care API"
           APP_ENV=$([ "$TARGET" = production ] && echo production || echo staging)
@@ -132,7 +133,7 @@ jobs:
           DB_PORT=3306
           DB_DATABASE=$DB_DATABASE
           DB_USERNAME=$DB_USERNAME
-          DB_PASSWORD=$DB_PASSWORD
+          DB_PASSWORD="$(esc "$DB_PASSWORD")"
 
           SESSION_DRIVER=database
           SESSION_LIFETIME=120
