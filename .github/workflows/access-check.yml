@@ -91,7 +91,7 @@ jobs:
           fi
           ok=""
           for P in ${PORT:-22 2222 21098}; do
-            S="ssh -i $HOME/.ssh/k -p $P -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o BatchMode=yes $USER_@$HOST"
+            S="ssh -i $HOME/.ssh/k -p $P -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o BatchMode=yes -o LogLevel=ERROR $USER_@$HOST"
             if $S 'echo ok' >/dev/null 2>/tmp/e; then ok=1; break; fi
             echo "FAIL     SSH connect (port $P): $(grep -oiE 'Permission denied|Connection refused|timed out|No route|Could not resolve|Too many authentication' /tmp/e | head -1)"
           done
