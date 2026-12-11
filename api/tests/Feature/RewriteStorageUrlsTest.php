@@ -22,7 +22,9 @@ class RewriteStorageUrlsTest extends TestCase
         $this->assertStringContainsString('supabase.co', DB::table('orders')->where('id', $id)->value('metadata'));
 
         $this->artisan('storage:rewrite-urls', ['--base' => 'https://naturalcareltd.com/api'])->assertSuccessful();
-        $m = json_decode(DB::table('orders')->where('id', $id)->value('metadata'), true);
+        $raw = DB::table('orders')->where('id', $id)->value('metadata');
+        $this->assertStringNotContainsString('supabase.co', $raw);
+        $m = json_decode($raw, true);
         $this->assertSame('https://naturalcareltd.com/api/storage/v1/object/public/product-images/a-1.webp', $m['a']);
         $this->assertSame('https://naturalcareltd.com/api/storage/v1/object/public/branding/logo.png', $m['b']);
         $this->assertSame('https://example.com/x.png', $m['keep']);

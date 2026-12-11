@@ -35,9 +35,15 @@ class RewriteStorageUrls extends Command
             "SELECT TABLE_NAME t, COLUMN_NAME c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND DATA_TYPE IN ('varchar','text','mediumtext','longtext','json') ORDER BY 1,2",
             [$db]
         );
-        $like = '%.supabase.co/storage/v1/%';
-        $re = 'https://[A-Za-z0-9]+\\.supabase\\.co/storage/v1/object/(?:sign|public|authenticated)/([^"\\s?\\\\]+)(?:\\?token=[A-Za-z0-9._~-]+)?';
-        $repl = $base.'/storage/v1/object/public/\\1';
+        // Plain form (text columns, jsonb exported from Postgres) and the JSON-escaped form (\/ inside JSON written by PHP).
+        $passes = [
+            ['like' => '%.supabase.co/storage/v1/%',
+                're' => 'https://[A-Za-z0-9]+\\.supabase\\.co/storage/v1/object/(?:sign|public|authenticated)/([^"\\s?\\\\]+)(?:\\?token=[A-Za-z0-9._~-]+)?',
+                'repl' => $base.'/storage/v1/object/public/\\1'],
+            ['like' => '%.supabase.co\\\\/storage\\\\/v1\\\\/%',
+                're' => 'https:\\\\/\\\\/[A-Za-z0-9]+\\.supabase\\.co\\\\/storage\\\\/v1\\\\/object\\\\/(?:sign|public|authenticated)\\\\/((?:[^"\\s?\\\\]|\\\\/)+)(?:\\?token=[A-Za-z0-9._~-]+)?',
+                'repl' => str_replace('/', '\\\\/', $base).'\\\\/storage\\\\/v1\\\\/object\\\\/public\\\\/\\1'],
+        ];
         $total = 0;
         foreach ($cols as $x) {
             if (in_array($x->t, self::SKIP_TABLES, true) || str_starts_with($x->t, 'auth_') || $x->t === 'users') {
@@ -45,17 +51,19 @@ class RewriteStorageUrls extends Command
             }
             $t = str_replace('`', '', $x->t);
             $c = str_replace('`', '', $x->c);
-            $n = (int) DB::table($t)->where($c, 'like', $like)->count();
-            if ($n === 0) {
-                continue;
-            }
-            $total += $n;
-            $this->line(($dry ? 'would rewrite ' : 'rewriting ')."$t.$c: $n row(s)");
-            if (! $dry) {
-                DB::update("UPDATE `$t` SET `$c` = REGEXP_REPLACE(`$c`, ?, ?) WHERE `$c` LIKE ?", [$re, $repl, $like]);
-                $left = (int) DB::table($t)->where($c, 'like', $like)->count();
-                if ($left > 0) {
-                    $this->warn("  $left row(s) still contain a Supabase storage URL (different shape) in $t.$c");
+            foreach ($passes as $ps) {
+                $n = (int) DB::table($t)->where($c, 'like', $ps['like'])->count();
+                if ($n === 0) {
+                    continue;
+                }
+                $total += $n;
+                $this->line(($dry ? 'would rewrite ' : 'rewriting ')."$t.$c: $n row(s)");
+                if (! $dry) {
+                    DB::update("UPDATE `$t` SET `$c` = REGEXP_REPLACE(`$c`, ?, ?) WHERE `$c` LIKE ?", [$ps['re'], $ps['repl'], $ps['like']]);
+                    $left = (int) DB::table($t)->where($c, 'like', $ps['like'])->count();
+                    if ($left > 0) {
+                        $this->warn("  $left row(s) still contain a Supabase storage URL (different shape) in $t.$c");
+                    }
                 }
             }
         }
