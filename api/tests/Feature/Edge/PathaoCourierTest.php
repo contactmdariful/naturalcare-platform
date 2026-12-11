@@ -62,10 +62,13 @@ class PathaoCourierTest extends EdgeTestCase
 
         $this->pathaoSettings(['client_id' => '7N1aMJQbWm']);
         $this->fn('pathao-admin', ['action' => 'test_connection'], $adm)->assertStatus(400);
+    }
 
+    public function test_pathao_admin_test_connection_reports_auth_failure(): void
+    {
         Http::fake(['api-hermes.pathao.com/*' => Http::response(['message' => 'invalid'], 400)]);
-        DB::table('pathao_settings')->update(['client_id' => 'cid']);
-        $e = $this->fn('pathao-admin', ['action' => 'test_connection'], $adm)->assertStatus(400)->json();
+        $this->pathaoSettings();
+        $e = $this->fn('pathao-admin', ['action' => 'test_connection'], $this->admin())->assertStatus(400)->json();
         $this->assertStringContainsString('Pathao auth failed (HTTP 400)', $e['error']);
     }
 
