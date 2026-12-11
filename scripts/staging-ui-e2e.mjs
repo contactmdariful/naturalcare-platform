@@ -21,9 +21,10 @@ try {
     pg.on('response', async (r) => { const u = r.url(); if (u.includes('/functions/v1/')) calls.push(`${u.split('/functions/v1/')[1].split('?')[0]}:${r.status()}`); if (r.status() >= 500) errs.push(`${r.status()} ${u.slice(-70)}`); });
     pg.on('pageerror', (e) => errs.push('js: ' + e.message.slice(0, 120)));
     await pg.goto(BASE + p, { waitUntil: 'networkidle', timeout: 60000 }).catch(() => {});
+    for (let y = 0; y < 30; y++) { await pg.evaluate((n) => window.scrollTo(0, n * 600), y); await pg.waitForTimeout(250); }
     const form = pg.locator('form:has(input[type=tel]), form:has(input[inputmode=tel]), form:has(input[inputmode=numeric])').first();
     const visible = await form.count();
-    if (!visible) { ok(`${p}: checkout form present`, false, 'no form with phone input'); await ctx.close(); continue; }
+    if (!visible) { console.log('info  inputs on page:', JSON.stringify(await pg.evaluate(() => [...document.querySelectorAll('input,textarea,form')].slice(0, 12).map((e) => e.tagName + ':' + (e.type || '') + ':' + (e.placeholder || e.id || ''))))); ok(`${p}: checkout form present`, false, 'no form with phone input'); await ctx.close(); continue; }
     await form.scrollIntoViewIfNeeded();
     await form.locator('input[type=text], input:not([type])').first().fill('E2E Test (staging)').catch(() => {});
     await form.locator('input[type=tel], input[inputmode=tel], input[inputmode=numeric]').first().fill(phone);
