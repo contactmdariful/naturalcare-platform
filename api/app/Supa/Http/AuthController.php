@@ -63,12 +63,18 @@ class AuthController
 
     private function issueSession(object $u, Request $r, ?string $sessionId = null, string $amrMethod = 'password'): array
     {
+        return self::createSession($u, (string) $r->server('REMOTE_ADDR'), (string) $r->userAgent(), $sessionId, $amrMethod);
+    }
+
+    /** Creates (or refreshes) a session row and returns the GoTrue-shaped session payload. */
+    public static function createSession(object $u, ?string $ip, ?string $userAgent, ?string $sessionId = null, string $amrMethod = 'password'): array
+    {
         $now = time();
         $exp = $now + (int) config('supa.jwt_exp', 3600);
         if ($sessionId === null) {
             $sessionId = Casts::uuid();
-            DB::table('auth_sessions')->insert(['id' => $sessionId, 'user_id' => $u->id, 'user_agent' => mb_substr((string) $r->userAgent(), 0, 500),
-                'ip' => $r->server('REMOTE_ADDR'), 'created_at' => Casts::nowUtc(), 'refreshed_at' => Casts::nowUtc()]);
+            DB::table('auth_sessions')->insert(['id' => $sessionId, 'user_id' => $u->id, 'user_agent' => mb_substr((string) $userAgent, 0, 500),
+                'ip' => $ip, 'created_at' => Casts::nowUtc(), 'refreshed_at' => Casts::nowUtc()]);
         } else {
             DB::table('auth_sessions')->where('id', $sessionId)->update(['refreshed_at' => Casts::nowUtc()]);
         }

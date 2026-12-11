@@ -22,6 +22,12 @@ abstract class EdgeTestCase extends TestCase
         DB::table('site_settings')->insert(['id' => (string) \Illuminate\Support\Str::uuid(), 'key' => 'shipping_rates', 'value' => json_encode(['inside_dhaka' => 60, 'outside_dhaka' => 120])]);
     }
 
+    protected function setting(string $key, array $value): void
+    {
+        DB::table('site_settings')->where('key', $key)->delete();
+        DB::table('site_settings')->insert(['id' => (string) \Illuminate\Support\Str::uuid(), 'key' => $key, 'value' => json_encode($value)]);
+    }
+
     protected function fn(string $name, array $body, array $headers = [], string $method = 'POST')
     {
         return $this->call($method, "/functions/v1/$name", [], [], [], $this->transformHeadersToServerVars($headers + ['Content-Type' => 'application/json', 'Accept' => 'application/json']), json_encode($body));
