@@ -73,7 +73,7 @@ jobs:
           case "$T" in "$HOME/public_html"*|"$HOME") echo REFUSE; exit 1;; esac
           [ -d "$T/storage" ] || { echo "REFUSE: $T/storage missing"; exit 1; }
           mkdir -p "$T/storage/app/objects"
-          tar xzf "$T/objects.tgz" -C "$T/storage/app/objects" -m --touch 2>/dev/null || tar xzf "$T/objects.tgz" -C "$T/storage/app/objects"
+          tar xzf "$T/objects.tgz" -C "$T/storage/app/objects"
           rm -f "$T/objects.tgz"
           GOT=$(find "$T/storage/app/objects" -type f | wc -l)
           echo "files on server: $GOT (exported: $EXPECT)"
