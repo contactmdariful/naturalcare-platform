@@ -79,7 +79,7 @@ const svc = { authorization: `Bearer ${SVC}` };
   fd.append('', new Blob([Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64')], { type: 'image/gif' }), '_smoke.gif');
   x = await st('object/product-images/_smoke/probe.gif', { method: 'POST', headers: { ...svc, 'x-upsert': 'true' }, body: fd });
   const up = x.status === 200;
-  check('storage: multipart upload (storage-js shape)', up, `${x.status} ${(await x.text()).slice(0, 120)}`);
+  check('storage: multipart upload (storage-js shape)', up, `${x.status} ${(await x.text()).slice(0, 700)}`);
   if (up) {
     const pub = await fetch(`${API}/storage/v1/object/public/product-images/_smoke/probe.gif`);
     check('storage: uploaded file readable', pub.status === 200 && pub.headers.get('content-type') === 'image/gif', String(pub.status));
