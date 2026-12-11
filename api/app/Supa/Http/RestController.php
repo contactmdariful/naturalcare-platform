@@ -70,6 +70,13 @@ class RestController
 
     private function read(Request $r, Ctx $ctx, string $table)
     {
+        if ($table === 'tracking_config_public') {
+            // The only view in the public schema: `SELECT get_public_tracking_config() AS config` (security_invoker).
+            // The browser reads it for the Meta / TikTok / Google pixel settings.
+            $cfg = json_decode(json_encode(Rpc::call('get_public_tracking_config', [], $ctx)), true);
+
+            return $this->rowsResponse($r, [['config' => $cfg]], 1, 0, $r->isMethod('HEAD'), 200);
+        }
         $reader = new Reader($ctx);
         $plan = $reader->plan($table, Respond::pairs($r));
         $prefer = Respond::prefer($r);
