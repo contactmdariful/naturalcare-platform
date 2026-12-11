@@ -77,7 +77,7 @@ class AttributionAndPurchaseTest extends EdgeTestCase
         $this->assertSame('repeat_customer', $o->source_type);
         $this->assertSame('facebook', $o->source_platform);
         $this->assertSame(1, (int) $o->recovered_attribution);
-        $this->assertSame('already_high_confidence', $this->fn('attribution-recovery', ['order_id' => $this->orderId], $this->service())->json()['skipped_reason'] ?? 'already_high_confidence');
+        $this->assertSame('confidence_not_recoverable', $this->fn('attribution-recovery', ['order_id' => $this->orderId], $this->service())->json()['skipped_reason'] ?? null);
 
         $b = $this->fn('attribution-recovery', ['batch' => true, 'limit' => 5], $this->service())->assertOk()->json();
         $this->assertArrayHasKey('scanned', $b);
