@@ -147,7 +147,7 @@ class SupaRestTest extends TestCase
 
     public function test_order_insert_by_service_assigns_number_from_sequence(): void
     {
-        DB::statement('SELECT SETVAL(order_number_seq, 494)');
+        DB::statement('ALTER SEQUENCE order_number_seq RESTART WITH 495');
         $r = $this->postJson('/rest/v1/orders?select=order_number,legacy_order_number,status,payment_status', ['customer_name' => 'B', 'customer_phone' => '018', 'order_number' => 'NC-1'],
             $this->as('service_role') + ['Prefer' => 'return=representation']);
         $r->assertStatus(201);

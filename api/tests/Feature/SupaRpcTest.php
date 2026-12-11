@@ -39,7 +39,7 @@ class SupaRpcTest extends TestCase
             'reship_count' => 0, 'previous_consignments' => '[]', 'is_deleted' => 0]);
         DB::table('order_items')->insert(['id' => 'f6666666-6666-4666-8666-666666666666', 'order_id' => $this->order, 'product_id' => $this->product,
             'product_name' => 'Joint Fix', 'product_price' => '1500.00', 'quantity' => 1, 'total' => '1500.00']);
-        DB::statement('SELECT SETVAL(order_number_seq, 494)');
+        DB::statement('ALTER SEQUENCE order_number_seq RESTART WITH 495');
     }
 
     private function rpc(string $fn, array $args, ?string $uid, string $role = 'authenticated')
@@ -138,7 +138,7 @@ class SupaRpcTest extends TestCase
         $r = $this->ok($this->rpc('confirm_advance_payment', ['_order_id' => $this->order, '_amount' => 200, '_method' => 'bKash'], $this->staff));
         $this->assertSame(['ok' => true, 'cod' => 1360, 'amount' => 200, 'status' => 'confirmed', 'old_status' => 'pending', 'already_paid' => false], $r);
         $a = DB::table('order_audit_history')->where('order_id', $this->order)->where('field', 'advance_payment')->first();
-        $this->assertSame(['none', 'paid 200 via bKash', 'payment_staff'], [$a->old_value, $a->new_value, $a->source]);
+        $this->assertSame(['not_required', 'paid 200 via bKash', 'payment_staff'], [$a->old_value, $a->new_value, $a->source]); // column default
         $st = DB::table('order_audit_history')->where('order_id', $this->order)->where('field', 'status')->first();
         $this->assertSame(['payment_staff', 'Advance payment confirmed'], [$st->source, $st->reason]);
     }

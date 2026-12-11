@@ -109,7 +109,10 @@ class ImportSupabaseData extends Command
                     if (! preg_match('/^[a-z_]+$/', $seq) || ! ctype_digit($last)) {
                         throw new \RuntimeException("bad sequence line: $line");
                     }
-                    DB::statement("SELECT SETVAL($seq, $last, ".($called === 't' ? 1 : 0).')');
+                    // Postgres setval(v, is_called) => next value v+1 (or v). MariaDB's SETVAL
+                    // never moves a sequence backwards, so RESTART to set it exactly.
+                    $next = $called === 't' ? ((int) $last) + 1 : (int) $last;
+                    DB::statement("ALTER SEQUENCE $seq RESTART WITH $next");
                     $this->line(sprintf('%-30s setval=%s is_called=%s', $seq, $last, $called));
                 }
             }
