@@ -1,0 +1,136 @@
+name: Migrate data (Supabase -> MySQL)
+
+# Export: psql (runner) থেকে প্রতিটা table Postgres COPY TEXT format-এ বের করে।
+# Import: server-এ আগে থেকে deploy করা Laravel app-এর নিজের artisan command
+#   (import:supabase) চালিয়ে সেগুলো MySQL-এ ঢোকানো হয়। কোনো raw SQL হাতে
+#   বানানো হয় না — Laravel-এর নিজের query builder দিয়ে, তাই NULL/JSON/boolean/
+#   timestamp সব সঠিকভাবে cast হয়।
+# Production-এ এটা চালাতে IMPORT-PRODUCTION লিখে confirm করতে হবে।
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        type: choice
+        options: [staging, production]
+        default: staging
+      tables:
+        description: "কমা দিয়ে আলাদা table list, খালি রাখলে সব ৯৬টা"
+        default: ''
+      truncate:
+        description: import-এর আগে target table(গুলো) খালি করবে?
+        type: boolean
+        default: false
+      confirm:
+        description: production-এর জন্য IMPORT-PRODUCTION লিখুন
+        default: ''
+
+run-name: "data → ${{ inputs.target }}"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migrate-data-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Guard
+        run: |
+          if [ "${{ inputs.target }}" = production ] && [ "${{ inputs.confirm }}" != IMPORT-PRODUCTION ]; then
+            echo "Production-এর জন্য confirm ঘরে IMPORT-PRODUCTION লিখতে হবে।"; exit 1; fi
+
+      - name: Install postgresql client
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: Export tables from Supabase (Postgres COPY text format)
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          TABLES: ${{ inputs.tables }}
+        run: |
+          set -euo pipefail
+          mkdir -p export
+          cp api/database/supabase/columns-manifest.json export/columns-manifest.json
+
+          # Builds one psql script with a \copy per table, each timestamptz
+          # column converted with AT TIME ZONE 'UTC' right in the SELECT list
+          # (not a separate SET, which a pooled/transaction-mode connection
+          # isn't guaranteed to carry between statements). See the script's
+          # own docstring for why.
+          python3 scripts/build_export_sql.py export/columns-manifest.json export export.sql "$TABLES" > /tmp/tables.txt
+          echo "== export.sql (first 3 lines) =="; head -3 export.sql
+
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f export.sql
+
+          echo "{" > export/counts.json
+          first=1
+          while IFS= read -r t; do
+            cnt=$(wc -l < "export/$t.txt" | tr -d ' ')
+            [ "$first" = 1 ] || echo "," >> export/counts.json
+            printf '"%s": %s' "$t" "$cnt" >> export/counts.json
+            first=0
+            echo "exported $t: $cnt rows"
+          done < /tmp/tables.txt
+          echo "}" >> export/counts.json
+          python3 -c "import json; json.load(open('export/counts.json'))"  # validate
+          tar czf export.tgz -C export .
+          echo "archive size: $(du -sh export.tgz | cut -f1)"
+
+      - name: Upload & import
+        env:
+          HOST: ${{ secrets.CPANEL_HOST }}
+          USER_: ${{ secrets.CPANEL_USER }}
+          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KEYPASS: ${{ secrets.SSH_KEY_PASSPHRASE }}
+          PORT: ${{ vars.SSH_PORT || secrets.SSH_PORT || '22' }}
+          TARGET: ${{ inputs.target }}
+          TRUNCATE: ${{ inputs.truncate }}
+          TABLES: ${{ inputs.tables }}
+          DEPLOY_PATH: ${{ inputs.target == 'production' && (vars.PROD_DEPLOY_PATH || secrets.PROD_DEPLOY_PATH) || (vars.STAGING_DEPLOY_PATH || secrets.STAGING_DEPLOY_PATH) }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/k && chmod 600 ~/.ssh/k
+          [ -n "$KEYPASS" ] && ssh-keygen -p -P "$KEYPASS" -N '' -f ~/.ssh/k >/dev/null 2>&1
+          S="ssh -i $HOME/.ssh/k -p $PORT -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o LogLevel=ERROR $USER_@$HOST"
+
+          $S "DEPLOY_PATH=$DEPLOY_PATH bash -s" <<'R'
+          set -euo pipefail
+          T="$HOME/$DEPLOY_PATH"
+          [ -d "$T" ] || { echo "REFUSE: $T doesn't exist, deploy the API first"; exit 1; }
+          mkdir -p "$T/storage/app/supabase-import"
+          R
+
+          echo "== আপলোড =="
+          $S "cat > ~/$DEPLOY_PATH/supabase-export.tgz" < export.tgz
+          $S "DEPLOY_PATH=$DEPLOY_PATH bash -s" <<'R'
+          set -euo pipefail
+          T="$HOME/$DEPLOY_PATH"
+          rm -rf "$T/storage/app/supabase-import"
+          mkdir -p "$T/storage/app/supabase-import"
+          tar xzf "$T/supabase-export.tgz" -C "$T/storage/app/supabase-import"
+          rm -f "$T/supabase-export.tgz"
+          cp "$T/storage/app/supabase-import/columns-manifest.json" "$T/database/supabase/columns-manifest.json"
+          echo "uploaded: $(ls "$T/storage/app/supabase-import" | wc -l) files"
+          R
+
+          echo "== import চালানো =="
+          FLAGS=""
+          [ -n "$TABLES" ] && FLAGS="--tables=$TABLES"
+          [ "$TRUNCATE" = true ] && FLAGS="$FLAGS --truncate"
+          $S "DEPLOY_PATH=$DEPLOY_PATH FLAGS=\"$FLAGS\" bash -s" <<'R'
+          set -euo pipefail
+          cd "$HOME/$DEPLOY_PATH"
+          PHP=""
+          for p in /opt/cpanel/ea-php82/root/usr/bin/php /opt/cpanel/ea-php83/root/usr/bin/php /opt/cpanel/ea-php84/root/usr/bin/php php; do
+            command -v "$p" >/dev/null 2>&1 && { PHP="$p"; break; }
+          done
+          [ -n "$PHP" ] || { echo "no php binary found"; exit 1; }
+          eval "$PHP artisan import:supabase $FLAGS"
+          R
+        working-directory: .

@@ -1,0 +1,5138 @@
+{
+ "abandoned_checkouts": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "visitor_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "cart_data",
+   "pg": "json"
+  },
+  {
+   "name": "customer_info",
+   "pg": "json"
+  },
+  {
+   "name": "status",
+   "pg": "text"
+  },
+  {
+   "name": "is_deleted",
+   "pg": "bool"
+  },
+  {
+   "name": "recovered_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "call_attempt_count",
+   "pg": "int"
+  },
+  {
+   "name": "recovery_notes",
+   "pg": "text"
+  },
+  {
+   "name": "admin_user_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "items_json",
+   "pg": "json"
+  },
+  {
+   "name": "subtotal",
+   "pg": "numeric"
+  },
+  {
+   "name": "shipping_cost",
+   "pg": "numeric"
+  },
+  {
+   "name": "total",
+   "pg": "numeric"
+  },
+  {
+   "name": "customer_name",
+   "pg": "text"
+  },
+  {
+   "name": "customer_phone",
+   "pg": "text"
+  },
+  {
+   "name": "cart_json",
+   "pg": "json"
+  },
+  {
+   "name": "recovery_status",
+   "pg": "text"
+  },
+  {
+   "name": "session_id",
+   "pg": "text"
+  },
+  {
+   "name": "phone",
+   "pg": "text"
+  },
+  {
+   "name": "name",
+   "pg": "text"
+  },
+  {
+   "name": "address",
+   "pg": "text"
+  },
+  {
+   "name": "district",
+   "pg": "text"
+  },
+  {
+   "name": "city",
+   "pg": "text"
+  },
+  {
+   "name": "product_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "quantity",
+   "pg": "int"
+  },
+  {
+   "name": "landing_page_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "landing_page_slug",
+   "pg": "text"
+  },
+  {
+   "name": "partial_payload",
+   "pg": "json"
+  },
+  {
+   "name": "completion_percent",
+   "pg": "int"
+  },
+  {
+   "name": "admin_status",
+   "pg": "text"
+  },
+  {
+   "name": "admin_notes",
+   "pg": "text"
+  },
+  {
+   "name": "converted_order_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "last_activity_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "abandoned_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "lead_called_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "contacted_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "contacted_by",
+   "pg": "uuid"
+  },
+  {
+   "name": "priority",
+   "pg": "text"
+  },
+  {
+   "name": "attribution",
+   "pg": "json"
+  },
+  {
+   "name": "device_id",
+   "pg": "text"
+  },
+  {
+   "name": "user_agent",
+   "pg": "text"
+  },
+  {
+   "name": "ip_address",
+   "pg": "text"
+  },
+  {
+   "name": "deleted_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "deleted_by",
+   "pg": "uuid"
+  },
+  {
+   "name": "archived_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "locked_by",
+   "pg": "uuid"
+  },
+  {
+   "name": "locked_by_name",
+   "pg": "text"
+  },
+  {
+   "name": "locked_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "lock_started_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "assigned_to",
+   "pg": "uuid"
+  },
+  {
+   "name": "assigned_to_name",
+   "pg": "text"
+  },
+  {
+   "name": "hold_until",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "hold_reason",
+   "pg": "text"
+  },
+  {
+   "name": "hold_by_name",
+   "pg": "text"
+  },
+  {
+   "name": "thana",
+   "pg": "text"
+  },
+  {
+   "name": "unit_price",
+   "pg": "numeric"
+  },
+  {
+   "name": "discount_amount",
+   "pg": "numeric"
+  },
+  {
+   "name": "discount_reason",
+   "pg": "text"
+  },
+  {
+   "name": "customer_note",
+   "pg": "text"
+  },
+  {
+   "name": "follow_up_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "requested_delivery_date",
+   "pg": "date"
+  }
+ ],
+ "activity_logs": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "user_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "action",
+   "pg": "text"
+  },
+  {
+   "name": "entity_type",
+   "pg": "text"
+  },
+  {
+   "name": "entity_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "details",
+   "pg": "json"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "ip_address",
+   "pg": "text"
+  },
+  {
+   "name": "user_agent",
+   "pg": "text"
+  }
+ ],
+ "banners": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "title",
+   "pg": "text"
+  },
+  {
+   "name": "image_url",
+   "pg": "text"
+  },
+  {
+   "name": "link_url",
+   "pg": "text"
+  },
+  {
+   "name": "position",
+   "pg": "text"
+  },
+  {
+   "name": "display_order",
+   "pg": "int"
+  },
+  {
+   "name": "is_active",
+   "pg": "bool"
+  },
+  {
+   "name": "starts_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "expires_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "title_en",
+   "pg": "text"
+  },
+  {
+   "name": "subtitle_en",
+   "pg": "text"
+  },
+  {
+   "name": "sort_order",
+   "pg": "int"
+  }
+ ],
+ "blocked_entries": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "type",
+   "pg": "text"
+  },
+  {
+   "name": "value",
+   "pg": "text"
+  },
+  {
+   "name": "reason",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "expires_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "order_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "created_by",
+   "pg": "uuid"
+  }
+ ],
+ "branding": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "site_name",
+   "pg": "text"
+  },
+  {
+   "name": "site_name_bn",
+   "pg": "text"
+  },
+  {
+   "name": "logo_url",
+   "pg": "text"
+  },
+  {
+   "name": "favicon_url",
+   "pg": "text"
+  },
+  {
+   "name": "primary_color",
+   "pg": "text"
+  },
+  {
+   "name": "secondary_color",
+   "pg": "text"
+  },
+  {
+   "name": "accent_color",
+   "pg": "text"
+  },
+  {
+   "name": "contact_phone",
+   "pg": "text"
+  },
+  {
+   "name": "contact_email",
+   "pg": "text"
+  },
+  {
+   "name": "whatsapp_number",
+   "pg": "text"
+  },
+  {
+   "name": "facebook_url",
+   "pg": "text"
+  },
+  {
+   "name": "address",
+   "pg": "text"
+  },
+  {
+   "name": "meta_title",
+   "pg": "text"
+  },
+  {
+   "name": "meta_description",
+   "pg": "text"
+  },
+  {
+   "name": "meta_keywords",
+   "pg": "text"
+  },
+  {
+   "name": "og_image_url",
+   "pg": "text"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "site_title",
+   "pg": "text"
+  }
+ ],
+ "brands": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "name",
+   "pg": "text"
+  },
+  {
+   "name": "slug",
+   "pg": "text"
+  },
+  {
+   "name": "logo_url",
+   "pg": "text"
+  },
+  {
+   "name": "is_active",
+   "pg": "bool"
+  },
+  {
+   "name": "sort_order",
+   "pg": "int"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "call_click_events": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "visitor_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "phone",
+   "pg": "text"
+  },
+  {
+   "name": "page_path",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "session_id",
+   "pg": "text"
+  },
+  {
+   "name": "event_id",
+   "pg": "text"
+  },
+  {
+   "name": "phone_number",
+   "pg": "text"
+  },
+  {
+   "name": "normalized_phone",
+   "pg": "text"
+  },
+  {
+   "name": "landing_page_slug",
+   "pg": "text"
+  },
+  {
+   "name": "product_slug",
+   "pg": "text"
+  },
+  {
+   "name": "product_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "button_location",
+   "pg": "text"
+  },
+  {
+   "name": "fbclid",
+   "pg": "text"
+  },
+  {
+   "name": "fbc",
+   "pg": "text"
+  },
+  {
+   "name": "fbp",
+   "pg": "text"
+  },
+  {
+   "name": "utm_source",
+   "pg": "text"
+  },
+  {
+   "name": "utm_medium",
+   "pg": "text"
+  },
+  {
+   "name": "utm_campaign",
+   "pg": "text"
+  },
+  {
+   "name": "utm_content",
+   "pg": "text"
+  },
+  {
+   "name": "utm_term",
+   "pg": "text"
+  },
+  {
+   "name": "campaign_id",
+   "pg": "text"
+  },
+  {
+   "name": "adset_id",
+   "pg": "text"
+  },
+  {
+   "name": "ad_id",
+   "pg": "text"
+  },
+  {
+   "name": "event_source_url",
+   "pg": "text"
+  },
+  {
+   "name": "user_agent",
+   "pg": "text"
+  },
+  {
+   "name": "ip_address",
+   "pg": "text"
+  },
+  {
+   "name": "meta_contact_sent",
+   "pg": "bool"
+  },
+  {
+   "name": "meta_response",
+   "pg": "json"
+  },
+  {
+   "name": "error_message",
+   "pg": "text"
+  },
+  {
+   "name": "clicked_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "capi_dedupe": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "order_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "event_name",
+   "pg": "text"
+  },
+  {
+   "name": "action_source",
+   "pg": "text"
+  },
+  {
+   "name": "provider",
+   "pg": "text"
+  },
+  {
+   "name": "sent_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "categories": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "name_en",
+   "pg": "text"
+  },
+  {
+   "name": "name_bn",
+   "pg": "text"
+  },
+  {
+   "name": "slug",
+   "pg": "text"
+  },
+  {
+   "name": "description",
+   "pg": "text"
+  },
+  {
+   "name": "image_url",
+   "pg": "text"
+  },
+  {
+   "name": "parent_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "display_order",
+   "pg": "int"
+  },
+  {
+   "name": "is_active",
+   "pg": "bool"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "sort_order",
+   "pg": "int"
+  },
+  {
+   "name": "type",
+   "pg": "text"
+  }
+ ],
+ "checkout_locks": [
+  {
+   "name": "lock_key",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "colors": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "name",
+   "pg": "text"
+  },
+  {
+   "name": "hex_code",
+   "pg": "text"
+  },
+  {
+   "name": "is_active",
+   "pg": "bool"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "coupons": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "code",
+   "pg": "text"
+  },
+  {
+   "name": "discount_type",
+   "pg": "text"
+  },
+  {
+   "name": "discount_value",
+   "pg": "numeric"
+  },
+  {
+   "name": "min_order_amount",
+   "pg": "numeric"
+  },
+  {
+   "name": "max_discount",
+   "pg": "numeric"
+  },
+  {
+   "name": "usage_limit",
+   "pg": "int"
+  },
+  {
+   "name": "usage_count",
+   "pg": "int"
+  },
+  {
+   "name": "per_customer_limit",
+   "pg": "int"
+  },
+  {
+   "name": "starts_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "expires_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "is_active",
+   "pg": "bool"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "courier_api_logs": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "provider",
+   "pg": "text"
+  },
+  {
+   "name": "action",
+   "pg": "text"
+  },
+  {
+   "name": "status_code",
+   "pg": "int"
+  },
+  {
+   "name": "success",
+   "pg": "bool"
+  },
+  {
+   "name": "error_message",
+   "pg": "text"
+  },
+  {
+   "name": "request_payload",
+   "pg": "json"
+  },
+  {
+   "name": "response_payload",
+   "pg": "json"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "courier_logs": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "courier_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "order_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "action",
+   "pg": "text"
+  },
+  {
+   "name": "status",
+   "pg": "text"
+  },
+  {
+   "name": "request_payload",
+   "pg": "json"
+  },
+  {
+   "name": "response_payload",
+   "pg": "json"
+  },
+  {
+   "name": "error_message",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "provider",
+   "pg": "text"
+  },
+  {
+   "name": "success",
+   "pg": "bool"
+  },
+  {
+   "name": "status_code",
+   "pg": "int"
+  }
+ ],
+ "courier_provider_settings": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "provider",
+   "pg": "text"
+  },
+  {
+   "name": "enabled",
+   "pg": "bool"
+  },
+  {
+   "name": "mode",
+   "pg": "text"
+  },
+  {
+   "name": "base_url",
+   "pg": "text"
+  },
+  {
+   "name": "settings",
+   "pg": "json"
+  },
+  {
+   "name": "credentials",
+   "pg": "json"
+  },
+  {
+   "name": "status",
+   "pg": "text"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "courier_settings": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "enabled",
+   "pg": "bool"
+  },
+  {
+   "name": "default_provider",
+   "pg": "text"
+  },
+  {
+   "name": "auto_create_on_confirm",
+   "pg": "bool"
+  },
+  {
+   "name": "manual_create_enabled",
+   "pg": "bool"
+  },
+  {
+   "name": "default_weight",
+   "pg": "numeric"
+  },
+  {
+   "name": "default_item_type",
+   "pg": "int"
+  },
+  {
+   "name": "default_delivery_type",
+   "pg": "int"
+  },
+  {
+   "name": "default_special_instruction",
+   "pg": "text"
+  },
+  {
+   "name": "sender_name",
+   "pg": "text"
+  },
+  {
+   "name": "sender_phone",
+   "pg": "text"
+  },
+  {
+   "name": "pickup_address",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "courier_webhooks": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "courier_code",
+   "pg": "text"
+  },
+  {
+   "name": "event_type",
+   "pg": "text"
+  },
+  {
+   "name": "payload",
+   "pg": "json"
+  },
+  {
+   "name": "status",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "couriers": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "name",
+   "pg": "text"
+  },
+  {
+   "name": "slug",
+   "pg": "text"
+  },
+  {
+   "name": "api_provider",
+   "pg": "text"
+  },
+  {
+   "name": "api_key",
+   "pg": "text"
+  },
+  {
+   "name": "api_secret",
+   "pg": "text"
+  },
+  {
+   "name": "is_active",
+   "pg": "bool"
+  },
+  {
+   "name": "display_order",
+   "pg": "int"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "code",
+   "pg": "text"
+  }
+ ],
+ "customer_audit_history": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "customer_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "field",
+   "pg": "text"
+  },
+  {
+   "name": "old_value",
+   "pg": "text"
+  },
+  {
+   "name": "new_value",
+   "pg": "text"
+  },
+  {
+   "name": "reason",
+   "pg": "text"
+  },
+  {
+   "name": "details",
+   "pg": "json"
+  },
+  {
+   "name": "actor_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "actor_name",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "customer_devices": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "device_id",
+   "pg": "text"
+  },
+  {
+   "name": "phone",
+   "pg": "text"
+  },
+  {
+   "name": "customer_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "order_count",
+   "pg": "int"
+  },
+  {
+   "name": "is_blocked",
+   "pg": "bool"
+  },
+  {
+   "name": "first_seen_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "last_seen_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "last_order_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "customer_otps": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "phone",
+   "pg": "text"
+  },
+  {
+   "name": "otp_code",
+   "pg": "text"
+  },
+  {
+   "name": "expires_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "verified_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "attempts",
+   "pg": "int"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "customer_review_placements": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "review_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "landing_page_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "customer_reviews": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "image_path",
+   "pg": "text"
+  },
+  {
+   "name": "image_url",
+   "pg": "text"
+  },
+  {
+   "name": "title",
+   "pg": "text"
+  },
+  {
+   "name": "caption",
+   "pg": "text"
+  },
+  {
+   "name": "display_order",
+   "pg": "int"
+  },
+  {
+   "name": "is_active",
+   "pg": "bool"
+  },
+  {
+   "name": "is_featured",
+   "pg": "bool"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "customers": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "name",
+   "pg": "text"
+  },
+  {
+   "name": "phone",
+   "pg": "text"
+  },
+  {
+   "name": "address",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "total_deliveries",
+   "pg": "int"
+  },
+  {
+   "name": "successful_deliveries",
+   "pg": "int"
+  },
+  {
+   "name": "failed_deliveries",
+   "pg": "int"
+  },
+  {
+   "name": "cancelled_orders",
+   "pg": "int"
+  },
+  {
+   "name": "successful_orders",
+   "pg": "int"
+  },
+  {
+   "name": "notes",
+   "pg": "text"
+  },
+  {
+   "name": "ip_address",
+   "pg": "text"
+  },
+  {
+   "name": "returned_orders",
+   "pg": "int"
+  },
+  {
+   "name": "total_orders",
+   "pg": "int"
+  },
+  {
+   "name": "is_blocked",
+   "pg": "bool"
+  },
+  {
+   "name": "blocked_reason",
+   "pg": "text"
+  },
+  {
+   "name": "blocked_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "risk_score",
+   "pg": "int"
+  },
+  {
+   "name": "last_device_id",
+   "pg": "text"
+  },
+  {
+   "name": "is_deleted",
+   "pg": "bool"
+  },
+  {
+   "name": "deleted_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "expense_categories": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "name",
+   "pg": "text"
+  },
+  {
+   "name": "slug",
+   "pg": "text"
+  },
+  {
+   "name": "description",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "name_en",
+   "pg": "text"
+  },
+  {
+   "name": "is_active",
+   "pg": "bool"
+  },
+  {
+   "name": "is_recurring",
+   "pg": "bool"
+  }
+ ],
+ "expenses": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "category_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "amount",
+   "pg": "numeric"
+  },
+  {
+   "name": "description",
+   "pg": "text"
+  },
+  {
+   "name": "expense_date",
+   "pg": "date"
+  },
+  {
+   "name": "created_by",
+   "pg": "uuid"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "reference",
+   "pg": "text"
+  },
+  {
+   "name": "payment_method",
+   "pg": "text"
+  },
+  {
+   "name": "is_paid",
+   "pg": "bool"
+  }
+ ],
+ "footer_links": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "title",
+   "pg": "text"
+  },
+  {
+   "name": "url",
+   "pg": "text"
+  },
+  {
+   "name": "category",
+   "pg": "text"
+  },
+  {
+   "name": "sort_order",
+   "pg": "int"
+  },
+  {
+   "name": "is_active",
+   "pg": "bool"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "title_en",
+   "pg": "text"
+  },
+  {
+   "name": "group_name_en",
+   "pg": "text"
+  }
+ ],
+ "footer_settings": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "about_text",
+   "pg": "text"
+  },
+  {
+   "name": "copyright_text",
+   "pg": "text"
+  },
+  {
+   "name": "payment_icons",
+   "pg": "array_text"
+  },
+  {
+   "name": "social_links",
+   "pg": "json"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "about_text_en",
+   "pg": "text"
+  },
+  {
+   "name": "copyright_text_en",
+   "pg": "text"
+  },
+  {
+   "name": "facebook_url",
+   "pg": "text"
+  },
+  {
+   "name": "instagram_url",
+   "pg": "text"
+  },
+  {
+   "name": "tiktok_url",
+   "pg": "text"
+  },
+  {
+   "name": "youtube_url",
+   "pg": "text"
+  },
+  {
+   "name": "whatsapp_number",
+   "pg": "text"
+  },
+  {
+   "name": "whatsapp_message",
+   "pg": "text"
+  },
+  {
+   "name": "payment_methods",
+   "pg": "text"
+  },
+  {
+   "name": "contact_phone",
+   "pg": "text"
+  },
+  {
+   "name": "contact_email",
+   "pg": "text"
+  },
+  {
+   "name": "contact_address",
+   "pg": "text"
+  }
+ ],
+ "fraud_check_cache": [
+  {
+   "name": "phone",
+   "pg": "text"
+  },
+  {
+   "name": "rating",
+   "pg": "int"
+  },
+  {
+   "name": "total_deliveries",
+   "pg": "int"
+  },
+  {
+   "name": "successful_deliveries",
+   "pg": "int"
+  },
+  {
+   "name": "failed_deliveries",
+   "pg": "int"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "fraud_check_logs": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "phone",
+   "pg": "text"
+  },
+  {
+   "name": "customer_type",
+   "pg": "text"
+  },
+  {
+   "name": "success_rate",
+   "pg": "numeric"
+  },
+  {
+   "name": "threshold",
+   "pg": "numeric"
+  },
+  {
+   "name": "total_orders",
+   "pg": "int"
+  },
+  {
+   "name": "delivered_orders",
+   "pg": "int"
+  },
+  {
+   "name": "action_taken",
+   "pg": "text"
+  },
+  {
+   "name": "blocked_reason",
+   "pg": "text"
+  },
+  {
+   "name": "advance_required",
+   "pg": "bool"
+  },
+  {
+   "name": "advance_amount",
+   "pg": "numeric"
+  },
+  {
+   "name": "otp_required",
+   "pg": "bool"
+  },
+  {
+   "name": "otp_satisfied",
+   "pg": "bool"
+  },
+  {
+   "name": "order_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "ip_address",
+   "pg": "text"
+  },
+  {
+   "name": "user_agent",
+   "pg": "text"
+  },
+  {
+   "name": "metadata",
+   "pg": "json"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "income_categories": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "name",
+   "pg": "text"
+  },
+  {
+   "name": "description",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "name_en",
+   "pg": "text"
+  },
+  {
+   "name": "is_active",
+   "pg": "bool"
+  },
+  {
+   "name": "is_recurring",
+   "pg": "bool"
+  },
+  {
+   "name": "slug",
+   "pg": "text"
+  }
+ ],
+ "incomes": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "category_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "amount",
+   "pg": "numeric"
+  },
+  {
+   "name": "date",
+   "pg": "date"
+  },
+  {
+   "name": "description",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "income_date",
+   "pg": "date"
+  },
+  {
+   "name": "reference",
+   "pg": "text"
+  },
+  {
+   "name": "created_by",
+   "pg": "uuid"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "incomplete_checkout_audit": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "checkout_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "field",
+   "pg": "text"
+  },
+  {
+   "name": "old_value",
+   "pg": "text"
+  },
+  {
+   "name": "new_value",
+   "pg": "text"
+  },
+  {
+   "name": "reason",
+   "pg": "text"
+  },
+  {
+   "name": "source",
+   "pg": "text"
+  },
+  {
+   "name": "actor_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "actor_name",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "inventory_adjustments": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "product_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "variant_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "source",
+   "pg": "text"
+  },
+  {
+   "name": "mode",
+   "pg": "text"
+  },
+  {
+   "name": "previous_stock",
+   "pg": "int"
+  },
+  {
+   "name": "new_stock",
+   "pg": "int"
+  },
+  {
+   "name": "adjustment",
+   "pg": "int"
+  },
+  {
+   "name": "reason",
+   "pg": "text"
+  },
+  {
+   "name": "notes",
+   "pg": "text"
+  },
+  {
+   "name": "actor_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "actor_name",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "landing_page_sections": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "landing_page_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "product_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "section_type",
+   "pg": "text"
+  },
+  {
+   "name": "display_order",
+   "pg": "int"
+  },
+  {
+   "name": "is_active",
+   "pg": "bool"
+  },
+  {
+   "name": "content",
+   "pg": "json"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "title",
+   "pg": "text"
+  },
+  {
+   "name": "sort_order",
+   "pg": "int"
+  }
+ ],
+ "landing_pages": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "slug",
+   "pg": "text"
+  },
+  {
+   "name": "title",
+   "pg": "text"
+  },
+  {
+   "name": "is_active",
+   "pg": "bool"
+  },
+  {
+   "name": "content",
+   "pg": "json"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "product_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "theme_config",
+   "pg": "json"
+  },
+  {
+   "name": "template",
+   "pg": "text"
+  },
+  {
+   "name": "status",
+   "pg": "text"
+  },
+  {
+   "name": "meta_title",
+   "pg": "text"
+  },
+  {
+   "name": "meta_description",
+   "pg": "text"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "landing_settings": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "key",
+   "pg": "text"
+  },
+  {
+   "name": "value",
+   "pg": "json"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "meta_status_events": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "order_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "event_name",
+   "pg": "text"
+  },
+  {
+   "name": "event_time",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "status",
+   "pg": "text"
+  },
+  {
+   "name": "payload",
+   "pg": "json"
+  },
+  {
+   "name": "response",
+   "pg": "json"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "order_access_tokens": [
+  {
+   "name": "token_hash",
+   "pg": "text"
+  },
+  {
+   "name": "order_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "expires_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "order_attempts": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "phone",
+   "pg": "text"
+  },
+  {
+   "name": "device_id",
+   "pg": "text"
+  },
+  {
+   "name": "ip_address",
+   "pg": "text"
+  },
+  {
+   "name": "outcome",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "order_audit_history": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "order_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "field",
+   "pg": "text"
+  },
+  {
+   "name": "old_value",
+   "pg": "text"
+  },
+  {
+   "name": "new_value",
+   "pg": "text"
+  },
+  {
+   "name": "reason",
+   "pg": "text"
+  },
+  {
+   "name": "source",
+   "pg": "text"
+  },
+  {
+   "name": "actor_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "actor_name",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "order_deletion_log": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "order_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "order_number",
+   "pg": "text"
+  },
+  {
+   "name": "customer_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "reason",
+   "pg": "text"
+  },
+  {
+   "name": "actor_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "actor_name",
+   "pg": "text"
+  },
+  {
+   "name": "snapshot",
+   "pg": "json"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "order_items": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "order_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "product_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "product_name",
+   "pg": "text"
+  },
+  {
+   "name": "product_image",
+   "pg": "text"
+  },
+  {
+   "name": "product_price",
+   "pg": "numeric"
+  },
+  {
+   "name": "quantity",
+   "pg": "int"
+  },
+  {
+   "name": "total",
+   "pg": "numeric"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "variant_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "cost_price",
+   "pg": "numeric"
+  },
+  {
+   "name": "metadata",
+   "pg": "json"
+  },
+  {
+   "name": "color",
+   "pg": "text"
+  },
+  {
+   "name": "size",
+   "pg": "text"
+  },
+  {
+   "name": "delivered_quantity",
+   "pg": "int"
+  },
+  {
+   "name": "returned_quantity",
+   "pg": "int"
+  }
+ ],
+ "order_lookup_attempts": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "token_hash",
+   "pg": "text"
+  },
+  {
+   "name": "client_ip",
+   "pg": "text"
+  },
+  {
+   "name": "success",
+   "pg": "bool"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "order_notes": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "order_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "note",
+   "pg": "text"
+  },
+  {
+   "name": "created_by",
+   "pg": "uuid"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "author_name",
+   "pg": "text"
+  },
+  {
+   "name": "note_type",
+   "pg": "text"
+  }
+ ],
+ "orders": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "order_number",
+   "pg": "text"
+  },
+  {
+   "name": "customer_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "customer_name",
+   "pg": "text"
+  },
+  {
+   "name": "customer_phone",
+   "pg": "text"
+  },
+  {
+   "name": "total",
+   "pg": "numeric"
+  },
+  {
+   "name": "status",
+   "pg": "enum"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "shipping_district",
+   "pg": "text"
+  },
+  {
+   "name": "shipping_area",
+   "pg": "text"
+  },
+  {
+   "name": "shipping_method",
+   "pg": "text"
+  },
+  {
+   "name": "discount_amount",
+   "pg": "numeric"
+  },
+  {
+   "name": "discount_type",
+   "pg": "text"
+  },
+  {
+   "name": "coupon_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "coupon_code",
+   "pg": "text"
+  },
+  {
+   "name": "advance_payment",
+   "pg": "numeric"
+  },
+  {
+   "name": "paid_amount",
+   "pg": "numeric"
+  },
+  {
+   "name": "due_amount",
+   "pg": "numeric"
+  },
+  {
+   "name": "payment_method",
+   "pg": "text"
+  },
+  {
+   "name": "payment_status",
+   "pg": "enum"
+  },
+  {
+   "name": "notes",
+   "pg": "text"
+  },
+  {
+   "name": "admin_notes",
+   "pg": "text"
+  },
+  {
+   "name": "courier_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "courier_name",
+   "pg": "text"
+  },
+  {
+   "name": "consignment_id",
+   "pg": "text"
+  },
+  {
+   "name": "tracking_number",
+   "pg": "text"
+  },
+  {
+   "name": "tracking_url",
+   "pg": "text"
+  },
+  {
+   "name": "delivery_status",
+   "pg": "text"
+  },
+  {
+   "name": "landing_page_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "source",
+   "pg": "text"
+  },
+  {
+   "name": "utm_source",
+   "pg": "text"
+  },
+  {
+   "name": "utm_medium",
+   "pg": "text"
+  },
+  {
+   "name": "utm_campaign",
+   "pg": "text"
+  },
+  {
+   "name": "ip_address",
+   "pg": "text"
+  },
+  {
+   "name": "user_agent",
+   "pg": "text"
+  },
+  {
+   "name": "device_id",
+   "pg": "text"
+  },
+  {
+   "name": "fbp",
+   "pg": "text"
+  },
+  {
+   "name": "fbc",
+   "pg": "text"
+  },
+  {
+   "name": "external_id",
+   "pg": "text"
+  },
+  {
+   "name": "is_deleted",
+   "pg": "bool"
+  },
+  {
+   "name": "deleted_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "shipped_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "delivered_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "cancelled_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "metadata",
+   "pg": "json"
+  },
+  {
+   "name": "subtotal",
+   "pg": "numeric"
+  },
+  {
+   "name": "shipping_cost",
+   "pg": "numeric"
+  },
+  {
+   "name": "shipping_zone",
+   "pg": "text"
+  },
+  {
+   "name": "customer_address",
+   "pg": "text"
+  },
+  {
+   "name": "risk_score",
+   "pg": "int"
+  },
+  {
+   "name": "is_flagged",
+   "pg": "bool"
+  },
+  {
+   "name": "tracking_code",
+   "pg": "text"
+  },
+  {
+   "name": "requires_advance_payment",
+   "pg": "bool"
+  },
+  {
+   "name": "advance_payment_status",
+   "pg": "text"
+  },
+  {
+   "name": "advance_payment_amount",
+   "pg": "numeric"
+  },
+  {
+   "name": "payment_transaction_id",
+   "pg": "text"
+  },
+  {
+   "name": "discount_note",
+   "pg": "text"
+  },
+  {
+   "name": "traffic_source",
+   "pg": "text"
+  },
+  {
+   "name": "traffic_medium",
+   "pg": "text"
+  },
+  {
+   "name": "campaign_name",
+   "pg": "text"
+  },
+  {
+   "name": "order_source",
+   "pg": "text"
+  },
+  {
+   "name": "risk_level",
+   "pg": "text"
+  },
+  {
+   "name": "manual_review_status",
+   "pg": "text"
+  },
+  {
+   "name": "customer_rating",
+   "pg": "numeric"
+  },
+  {
+   "name": "admin_review_notes",
+   "pg": "text"
+  },
+  {
+   "name": "pathao_consignment_id",
+   "pg": "text"
+  },
+  {
+   "name": "pathao_status",
+   "pg": "text"
+  },
+  {
+   "name": "last_error",
+   "pg": "text"
+  },
+  {
+   "name": "purchase_event_status",
+   "pg": "text"
+  },
+  {
+   "name": "order_type",
+   "pg": "text"
+  },
+  {
+   "name": "facebook_event_id",
+   "pg": "text"
+  },
+  {
+   "name": "sub_total",
+   "pg": "numeric"
+  },
+  {
+   "name": "shipping_charge",
+   "pg": "numeric"
+  },
+  {
+   "name": "browser_ip",
+   "pg": "text"
+  },
+  {
+   "name": "attribution_source",
+   "pg": "text"
+  },
+  {
+   "name": "fb_event_id",
+   "pg": "text"
+  },
+  {
+   "name": "customer_email",
+   "pg": "text"
+  },
+  {
+   "name": "attribution_data",
+   "pg": "json"
+  },
+  {
+   "name": "purchase_event_id",
+   "pg": "text"
+  },
+  {
+   "name": "source_type",
+   "pg": "text"
+  },
+  {
+   "name": "source_platform",
+   "pg": "text"
+  },
+  {
+   "name": "source_campaign",
+   "pg": "text"
+  },
+  {
+   "name": "source_adset",
+   "pg": "text"
+  },
+  {
+   "name": "source_ad",
+   "pg": "text"
+  },
+  {
+   "name": "source_session_id",
+   "pg": "text"
+  },
+  {
+   "name": "attribution_confidence",
+   "pg": "text"
+  },
+  {
+   "name": "attribution_match_method",
+   "pg": "text"
+  },
+  {
+   "name": "purchase_event_sent_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "purchase_event_error",
+   "pg": "text"
+  },
+  {
+   "name": "tiktok_purchase_event_id",
+   "pg": "text"
+  },
+  {
+   "name": "tiktok_purchase_status",
+   "pg": "text"
+  },
+  {
+   "name": "tiktok_purchase_sent_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "tiktok_purchase_error",
+   "pg": "text"
+  },
+  {
+   "name": "assigned_to",
+   "pg": "uuid"
+  },
+  {
+   "name": "assigned_to_name",
+   "pg": "text"
+  },
+  {
+   "name": "locked_by",
+   "pg": "uuid"
+  },
+  {
+   "name": "locked_by_name",
+   "pg": "text"
+  },
+  {
+   "name": "locked_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "legacy_order_number",
+   "pg": "text"
+  },
+  {
+   "name": "status_reason",
+   "pg": "text"
+  },
+  {
+   "name": "follow_up_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "hold_previous_status",
+   "pg": "text"
+  },
+  {
+   "name": "cancel_source",
+   "pg": "text"
+  },
+  {
+   "name": "cod_manual",
+   "pg": "bool"
+  },
+  {
+   "name": "cod_manual_amount",
+   "pg": "numeric"
+  },
+  {
+   "name": "cod_manual_reason",
+   "pg": "text"
+  },
+  {
+   "name": "reship_count",
+   "pg": "int"
+  },
+  {
+   "name": "previous_consignments",
+   "pg": "json"
+  },
+  {
+   "name": "shipping_city_id",
+   "pg": "int"
+  },
+  {
+   "name": "shipping_zone_id",
+   "pg": "int"
+  },
+  {
+   "name": "shipping_thana",
+   "pg": "text"
+  },
+  {
+   "name": "status_changed_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "courier_provider",
+   "pg": "text"
+  },
+  {
+   "name": "courier_status",
+   "pg": "text"
+  },
+  {
+   "name": "courier_status_raw",
+   "pg": "text"
+  },
+  {
+   "name": "courier_last_webhook_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "courier_synced_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "customer_gender",
+   "pg": "text"
+  },
+  {
+   "name": "advance_payment_method",
+   "pg": "text"
+  },
+  {
+   "name": "advance_payment_notes",
+   "pg": "text"
+  },
+  {
+   "name": "advance_payment_collected_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "advance_payment_collected_by",
+   "pg": "uuid"
+  },
+  {
+   "name": "lock_started_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "otp_audit_logs": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "phone",
+   "pg": "text"
+  },
+  {
+   "name": "action",
+   "pg": "text"
+  },
+  {
+   "name": "outcome",
+   "pg": "text"
+  },
+  {
+   "name": "ip_address",
+   "pg": "text"
+  },
+  {
+   "name": "user_agent",
+   "pg": "text"
+  },
+  {
+   "name": "error_message",
+   "pg": "text"
+  },
+  {
+   "name": "metadata",
+   "pg": "json"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "otp_verifications": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "phone",
+   "pg": "text"
+  },
+  {
+   "name": "token_hash",
+   "pg": "text"
+  },
+  {
+   "name": "code",
+   "pg": "text"
+  },
+  {
+   "name": "expires_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "consumed_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "pathao_areas": [
+  {
+   "name": "area_id",
+   "pg": "int"
+  },
+  {
+   "name": "zone_id",
+   "pg": "int"
+  },
+  {
+   "name": "area_name",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "pathao_area_id",
+   "pg": "int"
+  },
+  {
+   "name": "home_delivery_available",
+   "pg": "bool"
+  },
+  {
+   "name": "pathao_zone_id",
+   "pg": "int"
+  },
+  {
+   "name": "raw_data",
+   "pg": "json"
+  },
+  {
+   "name": "synced_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "pickup_available",
+   "pg": "bool"
+  }
+ ],
+ "pathao_cities": [
+  {
+   "name": "city_id",
+   "pg": "int"
+  },
+  {
+   "name": "city_name",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "pathao_city_id",
+   "pg": "int"
+  },
+  {
+   "name": "is_active",
+   "pg": "bool"
+  },
+  {
+   "name": "raw_data",
+   "pg": "json"
+  },
+  {
+   "name": "synced_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "pathao_location_mappings": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "district_name",
+   "pg": "text"
+  },
+  {
+   "name": "area_name",
+   "pg": "text"
+  },
+  {
+   "name": "pathao_city_id",
+   "pg": "int"
+  },
+  {
+   "name": "pathao_zone_id",
+   "pg": "int"
+  },
+  {
+   "name": "pathao_area_id",
+   "pg": "int"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "city_name",
+   "pg": "text"
+  },
+  {
+   "name": "zone_name",
+   "pg": "text"
+  },
+  {
+   "name": "pathao_city_name",
+   "pg": "text"
+  },
+  {
+   "name": "pathao_zone_name",
+   "pg": "text"
+  },
+  {
+   "name": "pathao_area_name",
+   "pg": "text"
+  },
+  {
+   "name": "district_id",
+   "pg": "text"
+  },
+  {
+   "name": "zone_id",
+   "pg": "text"
+  },
+  {
+   "name": "area_id",
+   "pg": "text"
+  },
+  {
+   "name": "thana_upazila_name",
+   "pg": "text"
+  }
+ ],
+ "pathao_settings": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "enabled",
+   "pg": "bool"
+  },
+  {
+   "name": "mode",
+   "pg": "text"
+  },
+  {
+   "name": "client_id",
+   "pg": "text"
+  },
+  {
+   "name": "client_secret",
+   "pg": "text"
+  },
+  {
+   "name": "username",
+   "pg": "text"
+  },
+  {
+   "name": "password",
+   "pg": "text"
+  },
+  {
+   "name": "store_id",
+   "pg": "text"
+  },
+  {
+   "name": "manual_store_id",
+   "pg": "text"
+  },
+  {
+   "name": "webhook_secret",
+   "pg": "text"
+  },
+  {
+   "name": "sender_name",
+   "pg": "text"
+  },
+  {
+   "name": "sender_phone",
+   "pg": "text"
+  },
+  {
+   "name": "pickup_address",
+   "pg": "text"
+  },
+  {
+   "name": "default_item_weight",
+   "pg": "numeric"
+  },
+  {
+   "name": "default_item_type",
+   "pg": "int"
+  },
+  {
+   "name": "default_delivery_type",
+   "pg": "int"
+  },
+  {
+   "name": "default_special_instruction",
+   "pg": "text"
+  },
+  {
+   "name": "access_token",
+   "pg": "text"
+  },
+  {
+   "name": "refresh_token",
+   "pg": "text"
+  },
+  {
+   "name": "token_expires_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "pathao_shipments": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "order_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "pathao_consignment_id",
+   "pg": "text"
+  },
+  {
+   "name": "pathao_status",
+   "pg": "text"
+  },
+  {
+   "name": "delivery_status",
+   "pg": "text"
+  },
+  {
+   "name": "tracking_code",
+   "pg": "text"
+  },
+  {
+   "name": "last_error",
+   "pg": "text"
+  },
+  {
+   "name": "mode",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "pathao_stores": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "store_id",
+   "pg": "int"
+  },
+  {
+   "name": "store_name",
+   "pg": "text"
+  },
+  {
+   "name": "store_address",
+   "pg": "text"
+  },
+  {
+   "name": "is_active",
+   "pg": "bool"
+  },
+  {
+   "name": "mode",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "pathao_tokens": [
+  {
+   "name": "mode",
+   "pg": "text"
+  },
+  {
+   "name": "access_token",
+   "pg": "text"
+  },
+  {
+   "name": "refresh_token",
+   "pg": "text"
+  },
+  {
+   "name": "expires_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "pathao_webhook_logs": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "payload",
+   "pg": "json"
+  },
+  {
+   "name": "status",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "event",
+   "pg": "text"
+  },
+  {
+   "name": "verified",
+   "pg": "bool"
+  },
+  {
+   "name": "processed",
+   "pg": "bool"
+  },
+  {
+   "name": "headers",
+   "pg": "json"
+  },
+  {
+   "name": "consignment_id",
+   "pg": "text"
+  },
+  {
+   "name": "error",
+   "pg": "text"
+  }
+ ],
+ "pathao_zones": [
+  {
+   "name": "zone_id",
+   "pg": "int"
+  },
+  {
+   "name": "city_id",
+   "pg": "int"
+  },
+  {
+   "name": "zone_name",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "pathao_zone_id",
+   "pg": "int"
+  },
+  {
+   "name": "is_active",
+   "pg": "bool"
+  },
+  {
+   "name": "pathao_city_id",
+   "pg": "int"
+  },
+  {
+   "name": "raw_data",
+   "pg": "json"
+  },
+  {
+   "name": "synced_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "payments": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "order_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "amount",
+   "pg": "numeric"
+  },
+  {
+   "name": "payment_method",
+   "pg": "text"
+  },
+  {
+   "name": "transaction_id",
+   "pg": "text"
+  },
+  {
+   "name": "status",
+   "pg": "text"
+  },
+  {
+   "name": "gateway_response",
+   "pg": "json"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "permissions": [
+  {
+   "name": "key",
+   "pg": "text"
+  },
+  {
+   "name": "description",
+   "pg": "text"
+  },
+  {
+   "name": "category",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "label",
+   "pg": "text"
+  },
+  {
+   "name": "group_name",
+   "pg": "text"
+  }
+ ],
+ "product_categories": [
+  {
+   "name": "product_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "category_id",
+   "pg": "uuid"
+  }
+ ],
+ "product_images": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "product_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "image_url",
+   "pg": "text"
+  },
+  {
+   "name": "alt_text",
+   "pg": "text"
+  },
+  {
+   "name": "sort_order",
+   "pg": "int"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "url",
+   "pg": "text"
+  }
+ ],
+ "product_reviews": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "product_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "user_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "rating",
+   "pg": "int"
+  },
+  {
+   "name": "comment",
+   "pg": "text"
+  },
+  {
+   "name": "is_approved",
+   "pg": "bool"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "customer_name",
+   "pg": "text"
+  },
+  {
+   "name": "customer_phone",
+   "pg": "text"
+  },
+  {
+   "name": "review_text",
+   "pg": "text"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "product_specifications": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "product_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "spec_key",
+   "pg": "text"
+  },
+  {
+   "name": "spec_value",
+   "pg": "text"
+  },
+  {
+   "name": "sort_order",
+   "pg": "int"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "product_variants": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "product_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "name",
+   "pg": "text"
+  },
+  {
+   "name": "sku",
+   "pg": "text"
+  },
+  {
+   "name": "price",
+   "pg": "numeric"
+  },
+  {
+   "name": "compare_price",
+   "pg": "numeric"
+  },
+  {
+   "name": "stock_quantity",
+   "pg": "int"
+  },
+  {
+   "name": "image_url",
+   "pg": "text"
+  },
+  {
+   "name": "display_order",
+   "pg": "int"
+  },
+  {
+   "name": "is_active",
+   "pg": "bool"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "color_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "stock",
+   "pg": "int"
+  },
+  {
+   "name": "sku_suffix",
+   "pg": "text"
+  },
+  {
+   "name": "size_id",
+   "pg": "uuid"
+  }
+ ],
+ "products": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "name_en",
+   "pg": "text"
+  },
+  {
+   "name": "name_bn",
+   "pg": "text"
+  },
+  {
+   "name": "slug",
+   "pg": "text"
+  },
+  {
+   "name": "sku",
+   "pg": "text"
+  },
+  {
+   "name": "description_en",
+   "pg": "text"
+  },
+  {
+   "name": "price",
+   "pg": "numeric"
+  },
+  {
+   "name": "stock_quantity",
+   "pg": "int"
+  },
+  {
+   "name": "image_url",
+   "pg": "text"
+  },
+  {
+   "name": "is_active",
+   "pg": "bool"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "description_bn",
+   "pg": "text"
+  },
+  {
+   "name": "short_description",
+   "pg": "text"
+  },
+  {
+   "name": "compare_price",
+   "pg": "numeric"
+  },
+  {
+   "name": "cost_price",
+   "pg": "numeric"
+  },
+  {
+   "name": "low_stock_threshold",
+   "pg": "int"
+  },
+  {
+   "name": "weight",
+   "pg": "numeric"
+  },
+  {
+   "name": "thumbnail_url",
+   "pg": "text"
+  },
+  {
+   "name": "brand",
+   "pg": "text"
+  },
+  {
+   "name": "is_featured",
+   "pg": "bool"
+  },
+  {
+   "name": "display_order",
+   "pg": "int"
+  },
+  {
+   "name": "meta_title",
+   "pg": "text"
+  },
+  {
+   "name": "meta_description",
+   "pg": "text"
+  },
+  {
+   "name": "meta_keywords",
+   "pg": "text"
+  },
+  {
+   "name": "free_shipping",
+   "pg": "bool"
+  },
+  {
+   "name": "metadata",
+   "pg": "json"
+  },
+  {
+   "name": "video_url",
+   "pg": "text"
+  },
+  {
+   "name": "brand_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "name",
+   "pg": "text"
+  },
+  {
+   "name": "title",
+   "pg": "text"
+  },
+  {
+   "name": "content",
+   "pg": "text"
+  },
+  {
+   "name": "is_landing_product",
+   "pg": "bool"
+  }
+ ],
+ "role_permissions": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "role",
+   "pg": "enum"
+  },
+  {
+   "name": "permission_key",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "site_settings": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "key",
+   "pg": "text"
+  },
+  {
+   "name": "value",
+   "pg": "json"
+  },
+  {
+   "name": "description",
+   "pg": "text"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "site_name",
+   "pg": "text"
+  },
+  {
+   "name": "site_url",
+   "pg": "text"
+  },
+  {
+   "name": "email",
+   "pg": "text"
+  },
+  {
+   "name": "phone",
+   "pg": "text"
+  },
+  {
+   "name": "address",
+   "pg": "text"
+  },
+  {
+   "name": "metadata",
+   "pg": "json"
+  }
+ ],
+ "sms_dedupe": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "order_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "event_key",
+   "pg": "text"
+  },
+  {
+   "name": "phone",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "sms_logs": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "phone",
+   "pg": "text"
+  },
+  {
+   "name": "message",
+   "pg": "text"
+  },
+  {
+   "name": "template_name",
+   "pg": "text"
+  },
+  {
+   "name": "provider",
+   "pg": "text"
+  },
+  {
+   "name": "status",
+   "pg": "text"
+  },
+  {
+   "name": "response",
+   "pg": "text"
+  },
+  {
+   "name": "cost",
+   "pg": "numeric"
+  },
+  {
+   "name": "order_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "type",
+   "pg": "text"
+  },
+  {
+   "name": "template",
+   "pg": "text"
+  },
+  {
+   "name": "order_number",
+   "pg": "text"
+  },
+  {
+   "name": "phone_number",
+   "pg": "text"
+  },
+  {
+   "name": "event_key",
+   "pg": "text"
+  },
+  {
+   "name": "retry_count",
+   "pg": "int"
+  },
+  {
+   "name": "error",
+   "pg": "text"
+  },
+  {
+   "name": "last_retry_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "metadata",
+   "pg": "json"
+  },
+  {
+   "name": "error_message",
+   "pg": "text"
+  },
+  {
+   "name": "sent_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "provider_response",
+   "pg": "json"
+  }
+ ],
+ "spin_funnel_results": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "funnel_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "visitor_hash",
+   "pg": "text"
+  },
+  {
+   "name": "original_price",
+   "pg": "numeric"
+  },
+  {
+   "name": "offer_price",
+   "pg": "numeric"
+  },
+  {
+   "name": "wheel_result",
+   "pg": "int"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "product_id",
+   "pg": "uuid"
+  }
+ ],
+ "spin_funnels": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "slug",
+   "pg": "text"
+  },
+  {
+   "name": "title",
+   "pg": "text"
+  },
+  {
+   "name": "product_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "original_price",
+   "pg": "numeric"
+  },
+  {
+   "name": "offer_price",
+   "pg": "numeric"
+  },
+  {
+   "name": "wheel_result",
+   "pg": "int"
+  },
+  {
+   "name": "is_active",
+   "pg": "bool"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "content",
+   "pg": "json"
+  }
+ ],
+ "staff_profiles": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "user_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "full_name",
+   "pg": "text"
+  },
+  {
+   "name": "full_name_en",
+   "pg": "text"
+  },
+  {
+   "name": "email",
+   "pg": "text"
+  },
+  {
+   "name": "phone",
+   "pg": "text"
+  },
+  {
+   "name": "role_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "is_active",
+   "pg": "bool"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "role",
+   "pg": "text"
+  }
+ ],
+ "static_pages": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "slug",
+   "pg": "text"
+  },
+  {
+   "name": "title",
+   "pg": "text"
+  },
+  {
+   "name": "title_bn",
+   "pg": "text"
+  },
+  {
+   "name": "content",
+   "pg": "text"
+  },
+  {
+   "name": "content_bn",
+   "pg": "text"
+  },
+  {
+   "name": "meta_title",
+   "pg": "text"
+  },
+  {
+   "name": "meta_description",
+   "pg": "text"
+  },
+  {
+   "name": "is_published",
+   "pg": "bool"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "team_profiles": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "user_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "full_name",
+   "pg": "text"
+  },
+  {
+   "name": "phone",
+   "pg": "text"
+  },
+  {
+   "name": "avatar_url",
+   "pg": "text"
+  },
+  {
+   "name": "is_active",
+   "pg": "bool"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "tiktok_status_events": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "order_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "event_name",
+   "pg": "text"
+  },
+  {
+   "name": "event_time",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "status",
+   "pg": "text"
+  },
+  {
+   "name": "payload",
+   "pg": "json"
+  },
+  {
+   "name": "response",
+   "pg": "json"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "tracking_alerts": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "kind",
+   "pg": "text"
+  },
+  {
+   "name": "severity",
+   "pg": "text"
+  },
+  {
+   "name": "message",
+   "pg": "text"
+  },
+  {
+   "name": "details",
+   "pg": "json"
+  },
+  {
+   "name": "order_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "event_name",
+   "pg": "text"
+  },
+  {
+   "name": "event_id",
+   "pg": "text"
+  },
+  {
+   "name": "source",
+   "pg": "text"
+  },
+  {
+   "name": "is_resolved",
+   "pg": "bool"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "tracking_event_logs": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "event_name",
+   "pg": "text"
+  },
+  {
+   "name": "event_id",
+   "pg": "text"
+  },
+  {
+   "name": "platform",
+   "pg": "text"
+  },
+  {
+   "name": "source",
+   "pg": "text"
+  },
+  {
+   "name": "status",
+   "pg": "text"
+  },
+  {
+   "name": "payload_preview",
+   "pg": "json"
+  },
+  {
+   "name": "response_preview",
+   "pg": "json"
+  },
+  {
+   "name": "error_message",
+   "pg": "text"
+  },
+  {
+   "name": "order_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "request_id",
+   "pg": "text"
+  },
+  {
+   "name": "attempt",
+   "pg": "int"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "tracking_event_queue": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "event_name",
+   "pg": "text"
+  },
+  {
+   "name": "event_id",
+   "pg": "text"
+  },
+  {
+   "name": "platform",
+   "pg": "text"
+  },
+  {
+   "name": "payload",
+   "pg": "json"
+  },
+  {
+   "name": "attempts",
+   "pg": "int"
+  },
+  {
+   "name": "max_attempts",
+   "pg": "int"
+  },
+  {
+   "name": "status",
+   "pg": "text"
+  },
+  {
+   "name": "last_error",
+   "pg": "text"
+  },
+  {
+   "name": "last_response",
+   "pg": "json"
+  },
+  {
+   "name": "next_retry_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "order_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "actor",
+   "pg": "text"
+  },
+  {
+   "name": "visitor_id",
+   "pg": "text"
+  },
+  {
+   "name": "session_id",
+   "pg": "text"
+  },
+  {
+   "name": "locked_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "tracking_retry_queue": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "event_type",
+   "pg": "text"
+  },
+  {
+   "name": "payload",
+   "pg": "json"
+  },
+  {
+   "name": "attempts",
+   "pg": "int"
+  },
+  {
+   "name": "last_error",
+   "pg": "text"
+  },
+  {
+   "name": "status",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "tracking_sessions": [
+  {
+   "name": "session_id",
+   "pg": "text"
+  },
+  {
+   "name": "visitor_id",
+   "pg": "text"
+  },
+  {
+   "name": "started_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "last_activity_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "landing_page",
+   "pg": "text"
+  },
+  {
+   "name": "referrer",
+   "pg": "text"
+  },
+  {
+   "name": "utm_source",
+   "pg": "text"
+  },
+  {
+   "name": "utm_medium",
+   "pg": "text"
+  },
+  {
+   "name": "utm_campaign",
+   "pg": "text"
+  },
+  {
+   "name": "utm_content",
+   "pg": "text"
+  },
+  {
+   "name": "utm_term",
+   "pg": "text"
+  },
+  {
+   "name": "utm_id",
+   "pg": "text"
+  },
+  {
+   "name": "fbclid",
+   "pg": "text"
+  },
+  {
+   "name": "ttclid",
+   "pg": "text"
+  },
+  {
+   "name": "gclid",
+   "pg": "text"
+  },
+  {
+   "name": "fbp",
+   "pg": "text"
+  },
+  {
+   "name": "fbc",
+   "pg": "text"
+  },
+  {
+   "name": "ttp",
+   "pg": "text"
+  },
+  {
+   "name": "channel",
+   "pg": "text"
+  },
+  {
+   "name": "user_agent",
+   "pg": "text"
+  },
+  {
+   "name": "device_type",
+   "pg": "text"
+  },
+  {
+   "name": "ip_address",
+   "pg": "text"
+  },
+  {
+   "name": "event_count",
+   "pg": "int"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "tracking_settings": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "tracking_enabled",
+   "pg": "bool"
+  },
+  {
+   "name": "browser_tracking_enabled",
+   "pg": "bool"
+  },
+  {
+   "name": "server_tracking_enabled",
+   "pg": "bool"
+  },
+  {
+   "name": "consent_mode_enabled",
+   "pg": "bool"
+  },
+  {
+   "name": "debug_mode_enabled",
+   "pg": "bool"
+  },
+  {
+   "name": "event_logging_enabled",
+   "pg": "bool"
+  },
+  {
+   "name": "exclude_admin_users",
+   "pg": "bool"
+  },
+  {
+   "name": "exclude_localhost",
+   "pg": "bool"
+  },
+  {
+   "name": "fire_once_per_session",
+   "pg": "bool"
+  },
+  {
+   "name": "scroll_depth_threshold",
+   "pg": "int"
+  },
+  {
+   "name": "time_on_page_threshold",
+   "pg": "int"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "tracking_touchpoints": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "visitor_id",
+   "pg": "text"
+  },
+  {
+   "name": "session_id",
+   "pg": "text"
+  },
+  {
+   "name": "event_name",
+   "pg": "text"
+  },
+  {
+   "name": "event_id",
+   "pg": "text"
+  },
+  {
+   "name": "channel",
+   "pg": "text"
+  },
+  {
+   "name": "source",
+   "pg": "text"
+  },
+  {
+   "name": "medium",
+   "pg": "text"
+  },
+  {
+   "name": "campaign",
+   "pg": "text"
+  },
+  {
+   "name": "content",
+   "pg": "text"
+  },
+  {
+   "name": "term",
+   "pg": "text"
+  },
+  {
+   "name": "click_id",
+   "pg": "text"
+  },
+  {
+   "name": "click_id_type",
+   "pg": "text"
+  },
+  {
+   "name": "page_url",
+   "pg": "text"
+  },
+  {
+   "name": "properties",
+   "pg": "json"
+  },
+  {
+   "name": "occurred_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "tracking_visitors": [
+  {
+   "name": "visitor_id",
+   "pg": "text"
+  },
+  {
+   "name": "device_id",
+   "pg": "text"
+  },
+  {
+   "name": "phone",
+   "pg": "text"
+  },
+  {
+   "name": "customer_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "first_seen_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "last_seen_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "first_touch",
+   "pg": "json"
+  },
+  {
+   "name": "last_touch",
+   "pg": "json"
+  },
+  {
+   "name": "session_count",
+   "pg": "int"
+  },
+  {
+   "name": "traits",
+   "pg": "json"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "user_permissions": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "user_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "permission_key",
+   "pg": "text"
+  },
+  {
+   "name": "override_type",
+   "pg": "enum"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "user_roles": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "user_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "role",
+   "pg": "enum"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "video_funnel_comments": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "funnel_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "name",
+   "pg": "text"
+  },
+  {
+   "name": "body",
+   "pg": "text"
+  },
+  {
+   "name": "avatar",
+   "pg": "text"
+  },
+  {
+   "name": "avatar_mime",
+   "pg": "text"
+  },
+  {
+   "name": "status",
+   "pg": "text"
+  },
+  {
+   "name": "ip_hash",
+   "pg": "text"
+  },
+  {
+   "name": "device_id",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "reviewed_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "reviewed_by",
+   "pg": "uuid"
+  }
+ ],
+ "video_funnel_reactions": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "funnel_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "kind",
+   "pg": "text"
+  },
+  {
+   "name": "device_id",
+   "pg": "text"
+  },
+  {
+   "name": "ip_hash",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "video_funnel_reviews": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "customer_name",
+   "pg": "text"
+  },
+  {
+   "name": "comment",
+   "pg": "text"
+  },
+  {
+   "name": "avatar_path",
+   "pg": "text"
+  },
+  {
+   "name": "avatar_url",
+   "pg": "text"
+  },
+  {
+   "name": "source",
+   "pg": "text"
+  },
+  {
+   "name": "is_active",
+   "pg": "bool"
+  },
+  {
+   "name": "display_order",
+   "pg": "int"
+  },
+  {
+   "name": "created_by",
+   "pg": "uuid"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "video_funnels": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "slug",
+   "pg": "text"
+  },
+  {
+   "name": "title",
+   "pg": "text"
+  },
+  {
+   "name": "product_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "status",
+   "pg": "text"
+  },
+  {
+   "name": "is_active",
+   "pg": "bool"
+  },
+  {
+   "name": "youtube_url",
+   "pg": "text"
+  },
+  {
+   "name": "youtube_id",
+   "pg": "text"
+  },
+  {
+   "name": "content",
+   "pg": "json"
+  },
+  {
+   "name": "created_by",
+   "pg": "uuid"
+  },
+  {
+   "name": "updated_by",
+   "pg": "uuid"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "visitor_attributions": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "visitor_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "utm_source",
+   "pg": "text"
+  },
+  {
+   "name": "utm_medium",
+   "pg": "text"
+  },
+  {
+   "name": "utm_campaign",
+   "pg": "text"
+  },
+  {
+   "name": "utm_content",
+   "pg": "text"
+  },
+  {
+   "name": "utm_term",
+   "pg": "text"
+  },
+  {
+   "name": "fbclid",
+   "pg": "text"
+  },
+  {
+   "name": "gclid",
+   "pg": "text"
+  },
+  {
+   "name": "referring_domain",
+   "pg": "text"
+  },
+  {
+   "name": "landing_page",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "session_id",
+   "pg": "text"
+  },
+  {
+   "name": "customer_phone",
+   "pg": "text"
+  },
+  {
+   "name": "fbp",
+   "pg": "text"
+  },
+  {
+   "name": "fbc",
+   "pg": "text"
+  },
+  {
+   "name": "landing_page_url",
+   "pg": "text"
+  },
+  {
+   "name": "landing_page_slug",
+   "pg": "text"
+  },
+  {
+   "name": "event_source_url",
+   "pg": "text"
+  },
+  {
+   "name": "product_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "product_slug",
+   "pg": "text"
+  },
+  {
+   "name": "product_name",
+   "pg": "text"
+  },
+  {
+   "name": "campaign_id",
+   "pg": "text"
+  },
+  {
+   "name": "adset_id",
+   "pg": "text"
+  },
+  {
+   "name": "ad_id",
+   "pg": "text"
+  },
+  {
+   "name": "referrer",
+   "pg": "text"
+  },
+  {
+   "name": "ip_address",
+   "pg": "text"
+  },
+  {
+   "name": "user_agent",
+   "pg": "text"
+  },
+  {
+   "name": "device_type",
+   "pg": "text"
+  },
+  {
+   "name": "call_clicked",
+   "pg": "bool"
+  },
+  {
+   "name": "call_clicked_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "clicked_phone_number",
+   "pg": "text"
+  },
+  {
+   "name": "call_button_location",
+   "pg": "text"
+  },
+  {
+   "name": "last_call_button_location",
+   "pg": "text"
+  },
+  {
+   "name": "whatsapp_clicked",
+   "pg": "bool"
+  },
+  {
+   "name": "whatsapp_clicked_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "clicked_whatsapp_number",
+   "pg": "text"
+  },
+  {
+   "name": "whatsapp_button_location",
+   "pg": "text"
+  },
+  {
+   "name": "last_whatsapp_button_location",
+   "pg": "text"
+  },
+  {
+   "name": "first_seen_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "last_seen_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "visitor_events": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "visitor_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "event_name",
+   "pg": "text"
+  },
+  {
+   "name": "page_path",
+   "pg": "text"
+  },
+  {
+   "name": "metadata",
+   "pg": "json"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "webhook_logs": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "source",
+   "pg": "text"
+  },
+  {
+   "name": "event_type",
+   "pg": "text"
+  },
+  {
+   "name": "payload",
+   "pg": "json"
+  },
+  {
+   "name": "headers",
+   "pg": "json"
+  },
+  {
+   "name": "status",
+   "pg": "text"
+  },
+  {
+   "name": "response",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "processing_result",
+   "pg": "text"
+  },
+  {
+   "name": "courier_code",
+   "pg": "text"
+  },
+  {
+   "name": "order_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "order_number",
+   "pg": "text"
+  },
+  {
+   "name": "status_received",
+   "pg": "text"
+  },
+  {
+   "name": "status_mapped",
+   "pg": "text"
+  },
+  {
+   "name": "error_message",
+   "pg": "text"
+  },
+  {
+   "name": "request_headers",
+   "pg": "json"
+  },
+  {
+   "name": "request_payload",
+   "pg": "json"
+  },
+  {
+   "name": "response_body",
+   "pg": "text"
+  },
+  {
+   "name": "processed_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "ip_address",
+   "pg": "text"
+  },
+  {
+   "name": "response_sent",
+   "pg": "json"
+  }
+ ],
+ "whatsapp_click_events": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "visitor_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "phone",
+   "pg": "text"
+  },
+  {
+   "name": "page_path",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "session_id",
+   "pg": "text"
+  },
+  {
+   "name": "event_id",
+   "pg": "text"
+  },
+  {
+   "name": "phone_number",
+   "pg": "text"
+  },
+  {
+   "name": "normalized_phone",
+   "pg": "text"
+  },
+  {
+   "name": "url",
+   "pg": "text"
+  },
+  {
+   "name": "landing_page_slug",
+   "pg": "text"
+  },
+  {
+   "name": "product_slug",
+   "pg": "text"
+  },
+  {
+   "name": "product_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "product_name",
+   "pg": "text"
+  },
+  {
+   "name": "button_location",
+   "pg": "text"
+  },
+  {
+   "name": "message_preview",
+   "pg": "text"
+  },
+  {
+   "name": "fbclid",
+   "pg": "text"
+  },
+  {
+   "name": "fbc",
+   "pg": "text"
+  },
+  {
+   "name": "fbp",
+   "pg": "text"
+  },
+  {
+   "name": "ttclid",
+   "pg": "text"
+  },
+  {
+   "name": "ttp",
+   "pg": "text"
+  },
+  {
+   "name": "utm_source",
+   "pg": "text"
+  },
+  {
+   "name": "utm_medium",
+   "pg": "text"
+  },
+  {
+   "name": "utm_campaign",
+   "pg": "text"
+  },
+  {
+   "name": "utm_content",
+   "pg": "text"
+  },
+  {
+   "name": "utm_term",
+   "pg": "text"
+  },
+  {
+   "name": "campaign_id",
+   "pg": "text"
+  },
+  {
+   "name": "adset_id",
+   "pg": "text"
+  },
+  {
+   "name": "ad_id",
+   "pg": "text"
+  },
+  {
+   "name": "referrer",
+   "pg": "text"
+  },
+  {
+   "name": "event_source_url",
+   "pg": "text"
+  },
+  {
+   "name": "user_agent",
+   "pg": "text"
+  },
+  {
+   "name": "ip_address",
+   "pg": "text"
+  },
+  {
+   "name": "device_type",
+   "pg": "text"
+  },
+  {
+   "name": "meta_contact_sent",
+   "pg": "bool"
+  },
+  {
+   "name": "meta_response",
+   "pg": "json"
+  },
+  {
+   "name": "error_message",
+   "pg": "text"
+  },
+  {
+   "name": "clicked_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "write_guard_config": [
+  {
+   "name": "id",
+   "pg": "int"
+  },
+  {
+   "name": "enabled",
+   "pg": "bool"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_by",
+   "pg": "uuid"
+  }
+ ],
+ "write_guard_history": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "enabled",
+   "pg": "bool"
+  },
+  {
+   "name": "reason",
+   "pg": "text"
+  },
+  {
+   "name": "actor_id",
+   "pg": "uuid"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  }
+ ],
+ "users": [
+  {
+   "name": "id",
+   "pg": "uuid"
+  },
+  {
+   "name": "name",
+   "pg": "text"
+  },
+  {
+   "name": "email",
+   "pg": "text"
+  },
+  {
+   "name": "email_verified_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "password",
+   "pg": "text"
+  },
+  {
+   "name": "remember_token",
+   "pg": "text"
+  },
+  {
+   "name": "created_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "updated_at",
+   "pg": "timestamptz"
+  }
+ ]
+}
