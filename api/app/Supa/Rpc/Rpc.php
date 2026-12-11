@@ -16,6 +16,9 @@ class Rpc
 {
     public const R = "\0required";
 
+    /** functions whose declared result type is a scalar numeric */
+    private const RETURNS_NUMERIC = ['order_cod_amount'];
+
     /** fn => [class, method, [param => [type, default]], privileges, security] */
     public static function registry(): array
     {
@@ -153,7 +156,10 @@ class Rpc
 
         $saved = $ctx->settings;
         try {
-            return Ctx::as($ctx, fn () => $class::$method($ctx, ...$call));
+            $out = Ctx::as($ctx, fn () => $class::$method($ctx, ...$call));
+
+            // scalar `numeric` results go out as JSON numbers, like PostgREST
+            return in_array($fn, self::RETURNS_NUMERIC, true) ? N::json($out) : $out;
         } finally {
             $ctx->settings = $saved;   // set_config(..., true) is transaction-local
         }
