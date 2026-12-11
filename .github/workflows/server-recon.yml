@@ -1,0 +1,72 @@
+name: Server recon (read-only)
+
+# শুধু দেখে: domain, docroot, DNS, SSL, live site কোথায়। কিছু বদলায় না।
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: DNS ও HTTPS (বাইরে থেকে)
+        env:
+          HOST: ${{ secrets.CPANEL_HOST }}
+        run: |
+          for d in naturalcareltd.com www.naturalcareltd.com staging.naturalcareltd.com; do
+            ips=$(dig +short A "$d" | tr '\n' ' ')
+            same=$(echo " $ips " | grep -c " $HOST ")
+            echo "DNS  $d -> points to this cPanel server: $([ "$same" = 1 ] && echo YES || echo "NO ($ips)")"
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "https://$d/" || echo ERR)
+            cert=$(echo | timeout 15 openssl s_client -connect "$d:443" -servername "$d" 2>/dev/null | openssl x509 -noout -issuer -enddate -ext subjectAltName 2>/dev/null | tr '\n' ' ' | sed 's/  */ /g')
+            echo "HTTPS $d -> HTTP $code | cert: ${cert:-NONE/INVALID}"
+            curl -s --max-time 15 "https://$d/" | grep -oE '<title>[^<]*</title>|supabase\.co' | sort -u | sed "s/^/PAGE  $d: /"
+          done
+
+      - name: cPanel domain, docroot, SSL
+        env:
+          HOST: ${{ secrets.CPANEL_HOST }}
+          USER_: ${{ secrets.CPANEL_USER }}
+          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KEYPASS: ${{ secrets.SSH_KEY_PASSPHRASE }}
+          PORT: ${{ vars.SSH_PORT || secrets.SSH_PORT || '22' }}
+        run: |
+          mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/k && chmod 600 ~/.ssh/k
+          [ -n "$KEYPASS" ] && ssh-keygen -p -P "$KEYPASS" -N '' -f ~/.ssh/k >/dev/null 2>&1
+          ssh -i ~/.ssh/k -p "$PORT" -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o LogLevel=ERROR "$USER_@$HOST" 'bash -s' <<'R'
+          echo "== domains =="
+          uapi --output=json DomainInfo domains_data 2>/dev/null | python3 -c '
+          import json,sys,os
+          d=json.load(sys.stdin)["result"]["data"]; home=os.path.expanduser("~")
+          def show(kind,x):
+              if isinstance(x,dict): x=[x]
+              for i in x or []:
+                  print(kind.ljust(7), i.get("domain"), "-> docroot:", (i.get("documentroot") or "").replace(home,"~"), "| php:", i.get("phpversion",""))
+          show("main",d.get("main_domain")); show("addon",d.get("addon_domains")); show("sub",d.get("sub_domains")); show("parked",d.get("parked_domains"))
+          '
+          echo "== SSL installed =="
+          uapi --output=json SSL installed_hosts 2>/dev/null | python3 -c '
+          import json,sys,datetime
+          for h in json.load(sys.stdin)["result"]["data"] or []:
+              c=h.get("certificate",{})
+              print("ssl", ",".join(h.get("domains") or c.get("domains") or []), "| issuer:", c.get("issuer.organizationName"), "| expires:", datetime.datetime.utcfromtimestamp(int(c.get("not_after",0))).date() if c.get("not_after") else "?")
+          '
+          echo "== AutoSSL problems =="
+          uapi --output=json SSL get_autossl_problems 2>/dev/null | python3 -c '
+          import json,sys
+          for p in json.load(sys.stdin)["result"]["data"] or []: print("problem", p.get("domain"), "|", (p.get("problem") or "")[:160])
+          ' 
+          echo "== public_html top-level (names only) =="
+          ls -A ~/public_html 2>/dev/null | head -40
+          echo "== home top-level (names only) =="
+          ls -A ~ | grep -vE '^\.(ssh|bash|cpanel|cl\.|gnupg|subaccounts|trash|htpasswds|spamassassin|cagefs)' | head -40
+          echo "== php default/cli =="
+          uapi --output=json LangPHP php_get_vhost_versions 2>/dev/null | python3 -c '
+          import json,sys
+          for v in json.load(sys.stdin)["result"]["data"] or []: print("vhost", v.get("vhost"), "->", v.get("version"))
+          '
+          R
+          rm -f ~/.ssh/k
