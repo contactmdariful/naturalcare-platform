@@ -16,7 +16,7 @@ try {
   for (const [i, p] of pages.entries()) {
     const phone = `0179${Math.floor(Math.random() * 9000000) + 1000000}`; phones.push(phone);
     const ctx = await b.newContext({ ...devices['Pixel 7'] });
-    await ctx.route('**/*', (r) => (/(facebook\.(net|com)|tiktok|google-analytics|googletagmanager|doubleclick)/i.test(r.request().url()) ? r.abort() : r.continue()));
+    await ctx.route('**/*', (r) => (/^https?:\/\/([^/]*\.)?(facebook\.(net|com)|tiktok\.com|tiktokcdn\.com|google-analytics\.com|googletagmanager\.com|doubleclick\.net)\//i.test(r.request().url()) ? r.abort() : r.continue()));
     const pg = await ctx.newPage(); const calls = []; const errs = [];
     pg.on('requestfailed', (r) => { if (!/facebook|tiktok|google|doubleclick/i.test(r.url())) errs.push('reqfail ' + r.url().slice(-60)); });
     pg.on('console', (m) => { if (m.type() === 'error') errs.push('console: ' + m.text().slice(0, 140)); });
