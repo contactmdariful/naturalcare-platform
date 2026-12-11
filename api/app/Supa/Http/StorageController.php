@@ -172,7 +172,7 @@ class StorageController
         } else {
             $body = $r->getContent();
             if ($body === '' ) {
-                return self::err('400', 'InvalidRequest', 'No file provided DBG '.json_encode(['ct' => $r->header('content-type'), 'cl' => $r->header('content-length'), 'files' => $_FILES, 'post' => array_keys($_POST), 'php' => PHP_VERSION, 'sapi' => PHP_SAPI, 'umf' => ini_get('upload_max_filesize'), 'fu' => ini_get('file_uploads')]));
+                return self::err('400', 'InvalidRequest', 'No file provided DBG '.json_encode(['ct' => strtok((string) $r->header('content-type'), ';'), 'cl' => $r->header('content-length'), 'files' => $_FILES, 'post' => array_keys($_POST), 'php' => PHP_VERSION, 'sapi' => PHP_SAPI, 'umf' => ini_get('upload_max_filesize'), 'fu' => ini_get('file_uploads')]));
             }
             if ($limit !== null && strlen($body) > $limit) {
                 return self::err('413', 'Payload too large', 'The object exceeded the maximum allowed size', 413);
