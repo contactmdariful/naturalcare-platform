@@ -26,7 +26,11 @@ class SupaAuth
         foreach ($request->headers->all() as $k => $v) {
             $headers[strtolower($k)] = is_array($v) ? implode(', ', $v) : $v;
         }
-        $headers['x-forwarded-for'] ??= $request->ip();
+        // No proxy/CDN sits in front of the cPanel server (direct nameservers), so the
+        // TCP peer address is the client IP. Client-supplied forwarding headers are not
+        // trusted (they'd let anyone dodge the per-IP rate limits the functions apply).
+        $headers['x-forwarded-for'] = (string) $request->server('REMOTE_ADDR');
+        unset($headers['cf-connecting-ip'], $headers['x-real-ip']);
 
         $token = $request->bearerToken() ?: $request->header('apikey');
         $ctx = new Ctx('anon', null, [], $headers);

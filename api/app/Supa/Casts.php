@@ -15,6 +15,31 @@ namespace App\Supa;
  */
 class Casts
 {
+    /** Postgres enum types (stored as plain strings in MySQL) and the columns using them. */
+    public const ENUMS = [
+        'app_role' => ['super_admin', 'admin', 'manager', 'support', 'technical', 'staff'],
+        'order_status' => ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled', 'returned', 'abandoned', 'hold', 'processing', 'waiting', 'partial_delivered', 'spam'],
+        'payment_status' => ['unpaid', 'partial', 'paid', 'refunded'],
+        'permission_override' => ['grant', 'revoke'],
+    ];
+
+    public const ENUM_COLUMNS = [
+        'orders.status' => 'order_status', 'orders.payment_status' => 'payment_status',
+        'user_roles.role' => 'app_role', 'role_permissions.role' => 'app_role',
+        'user_permissions.override_type' => 'permission_override',
+    ];
+
+    /** Postgres rejects values outside the enum (22P02); MySQL wouldn't, so check here. */
+    public static function enumCheck(string $table, array $row): void
+    {
+        foreach ($row as $col => $v) {
+            $type = self::ENUM_COLUMNS["$table.$col"] ?? null;
+            if ($type !== null && $v !== null && ! in_array($v, self::ENUMS[$type], true)) {
+                throw new PgError('22P02', "invalid input value for enum $type: \"$v\"");
+            }
+        }
+    }
+
     public static function toJson(string $pg, mixed $v): mixed
     {
         if ($v === null) {

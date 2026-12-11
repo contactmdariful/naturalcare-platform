@@ -100,6 +100,7 @@ class Writer
             if ($new === null) {
                 continue;
             }
+            Casts::enumCheck($table, $new);
             $this->exec(fn () => DB::table($table)->insert($new), $table);
             Triggers::after('INSERT', $table, null, $this->reload($table, $new), $this->ctx, $this->client());
             $pks[] = self::pkOf($table, $new);
@@ -214,6 +215,7 @@ class Writer
         if ($new === null) {
             return null;
         }
+        Casts::enumCheck($table, $new);
         $diff = [];
         foreach ($new as $k => $v) {
             if (! array_key_exists($k, $old) || $old[$k] !== $v) {
