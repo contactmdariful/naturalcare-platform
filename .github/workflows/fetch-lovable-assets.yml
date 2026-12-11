@@ -1,24 +1,32 @@
-name: Fetch Lovable-hosted assets (read-only download)
+name: Add Lovable-hosted assets to the frontend build branch
+# The app references /__l5e/assets-v1/<id>/<file> (Lovable's own asset hosting). Download those exact files and
+# commit them to branch laravel-frontend under the same path, so the URLs resolve on cPanel unchanged.
 on:
   workflow_dispatch:
     inputs:
       host:
         default: https://id-preview--c8c91dd7-48c2-490f-8297-1ab6f7e1c7b6.lovable.app
 permissions:
-  contents: read
+  contents: write
 jobs:
   fetch:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download
+        with: { path: main }
+      - uses: actions/checkout@v4
+        with: { ref: laravel-frontend, path: fe }
+      - name: Download and verify
         run: |
-          mkdir -p out
+          set -euo pipefail
+          cd fe
           while read -r u; do
             [ -z "$u" ] && continue
-            mkdir -p "out$(dirname "$u")"
-            code=$(curl -sL -o "out$u" -w '%{http_code} %{size_download} %{content_type}' "${{ inputs.host }}$u")
-            echo "$code $u"
-          done < scripts/lovable-assets.txt
-      - uses: actions/upload-artifact@v4
-        with: { name: lovable-assets, path: out, retention-days: 7 }
+            mkdir -p ".$(dirname "$u")"
+            code=$(curl -sL -o ".$u" -w '%{http_code}' "${{ inputs.host }}$u")
+            ct=$(file -b --mime-type ".$u")
+            echo "$code $ct $(stat -c %s ".$u") $u"
+            [ "$code" = 200 ] && case "$ct" in image/*|video/*) ;; *) echo "BAD CONTENT"; exit 1;; esac
+          done < ../main/scripts/lovable-assets.txt
+          git config user.name "deploy-bot"; git config user.email "bot@users.noreply.github.com"
+          git add -A && git commit -qm "Add Lovable-hosted landing assets under /__l5e/assets-v1 (same URLs the app references)" && git push origin HEAD:laravel-frontend || echo "nothing to commit"
