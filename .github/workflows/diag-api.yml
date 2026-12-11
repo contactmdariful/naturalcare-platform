@@ -1,0 +1,68 @@
+name: Diagnose Laravel API (read-only)
+
+# শুধু পড়ে: log tail, .env উপস্থিতি/permission, php artisan about। কিছু লেখে/বদলায় না।
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        type: choice
+        options: [staging, production]
+        default: staging
+      lines:
+        description: log থেকে কত লাইন দেখবে
+        default: '80'
+
+permissions:
+  contents: read
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Read-only diagnostics over SSH
+        env:
+          HOST: ${{ secrets.CPANEL_HOST }}
+          USER_: ${{ secrets.CPANEL_USER }}
+          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KEYPASS: ${{ secrets.SSH_KEY_PASSPHRASE }}
+          PORT: ${{ vars.SSH_PORT || secrets.SSH_PORT || '22' }}
+          TARGET: ${{ inputs.target }}
+          LINES: ${{ inputs.lines }}
+          DEPLOY_PATH: ${{ inputs.target == 'production' && (vars.PROD_DEPLOY_PATH || secrets.PROD_DEPLOY_PATH) || (vars.STAGING_DEPLOY_PATH || secrets.STAGING_DEPLOY_PATH) }}
+        run: |
+          mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/k && chmod 600 ~/.ssh/k
+          [ -n "$KEYPASS" ] && ssh-keygen -p -P "$KEYPASS" -N '' -f ~/.ssh/k >/dev/null 2>&1
+          S="ssh -i $HOME/.ssh/k -p $PORT -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o LogLevel=ERROR $USER_@$HOST"
+          $S "DEPLOY_PATH=$DEPLOY_PATH LINES=$LINES bash -s" <<'R'
+          set -uo pipefail
+          T="$HOME/$DEPLOY_PATH"
+          echo "== path =="; echo "$T"
+          echo
+          echo "== .env present/perm =="
+          ls -la "$T/.env" 2>&1
+          echo
+          echo "== storage/bootstrap perms =="
+          ls -ld "$T/storage" "$T/storage/logs" "$T/storage/framework" "$T/bootstrap/cache" 2>&1
+          echo
+          echo "== whoami / php in use =="
+          whoami
+          PHP=/opt/cpanel/ea-php83/root/usr/bin/php
+          [ -x "$PHP" ] || PHP=php
+          echo "$PHP"
+          $PHP -v
+          echo
+          echo "== php artisan about (--only=environment) =="
+          cd "$T" && $PHP artisan about --only=environment 2>&1 | head -40
+          echo
+          echo "== last $LINES lines of latest laravel log =="
+          LOG=$(ls -t "$T"/storage/logs/laravel-*.log "$T"/storage/logs/laravel.log 2>/dev/null | head -1)
+          if [ -n "${LOG:-}" ]; then
+            echo "file: $LOG"
+            tail -n "$LINES" "$LOG"
+          else
+            echo "no log file found under $T/storage/logs"
+            ls -la "$T/storage/logs" 2>&1
+          fi
+          R
