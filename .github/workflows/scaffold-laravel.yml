@@ -74,8 +74,7 @@ jobs:
           git config user.name "Claude"
           git config user.email "noreply@anthropic.com"
           git add api
-          git commit -m "Scaffold Laravel 12 app with Sanctum (api/)
-
-Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01Lk4dEk7tNmqSLUUzRjUCkk"
+          git commit -m "Scaffold Laravel 12 app with Sanctum (api/)" \
+                     -m "Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>" \
+                     -m "Claude-Session: https://claude.ai/code/session_01Lk4dEk7tNmqSLUUzRjUCkk"
           git push
