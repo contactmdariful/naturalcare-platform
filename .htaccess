@@ -1,0 +1,90 @@
+# ============================================
+# Pracin Care — cPanel / Apache configuration
+# Bundled into dist/ at build time.
+# ============================================
+
+# ----- Default charset -----
+AddDefaultCharset UTF-8
+
+# ----- Disable directory listing -----
+Options -Indexes
+
+# ----- Block access to dotfiles (.env, .git, etc.) -----
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+<FilesMatch "(^\.env|\.env\..*|\.git.*|composer\..*|package(-lock)?\.json|bun\.lockb?|yarn\.lock)$">
+  Require all denied
+</FilesMatch>
+
+# ----- MIME types (just in case) -----
+<IfModule mod_mime.c>
+  AddType application/javascript          .js .mjs
+  AddType text/css                        .css
+  AddType image/svg+xml                   .svg
+  AddType image/webp                      .webp
+  AddType image/avif                      .avif
+  AddType application/manifest+json       .webmanifest
+  AddType font/woff2                      .woff2
+</IfModule>
+
+# ----- Gzip compression -----
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript
+  AddOutputFilterByType DEFLATE application/javascript application/x-javascript application/json
+  AddOutputFilterByType DEFLATE application/xml application/rss+xml application/atom+xml
+  AddOutputFilterByType DEFLATE image/svg+xml font/ttf font/otf application/font-woff application/font-woff2
+</IfModule>
+
+# ----- Brotli (if available) -----
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/css text/javascript
+  AddOutputFilterByType BROTLI_COMPRESS application/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+# ----- Cache-Control -----
+<IfModule mod_headers.c>
+  # Hashed assets: cache forever
+  <FilesMatch "\.(js|mjs|css|woff2|woff|ttf|otf|eot)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(jpg|jpeg|png|gif|webp|avif|svg|ico)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  # HTML must always revalidate so deployments go live immediately
+  <FilesMatch "\.(html)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+  </FilesMatch>
+
+  # ----- Security headers -----
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+  # Strict-Transport-Security: enable once HTTPS is verified working
+  # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>
+
+# ----- Rewrites: HTTPS, www -> root, SPA fallback -----
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Force HTTPS
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Force non-www (www.naturalcareltd.com -> naturalcareltd.com)
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+  # SPA fallback: serve index.html for any non-file, non-directory request
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+# ----- Custom 404 falls back to SPA -----
+ErrorDocument 404 /index.html

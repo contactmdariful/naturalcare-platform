@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; media-src blob:; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow"><title>Natural Care — Facebook Sound & Back Test</title>
+<meta name="description" content="Device-local staging test for video sound and genuine browser Back events.">
+<meta property="og:title" content="Natural Care — Facebook Sound & Back Test"><meta property="og:description" content="Isolated staging experiment. No orders or tracking."><meta property="og:type" content="website"><meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./sound.css"><script type="module" src="./sound.js"></script>
+</head><body>
+<header><span class="eyebrow">ISOLATED STAGING TEST</span><h1>Natural Care · SLADAK</h1></header>
+<main>
+<section class="watch">
+<div class="player"><video id="player" controls playsinline muted preload="auto" aria-label="SLADAK test video"></video><button id="sound-overlay" lang="bn" hidden></button></div>
+<p id="playback-status" role="status">Select a local video to begin. It stays on this device.</p>
+<label class="file-label">Video file <input type="file" id="video-file" accept="video/*"></label>
+<div class="social"><button id="like" aria-pressed="false">♡ Like</button><button id="comment-toggle" aria-expanded="false">☏ Comment</button><button id="share">↗ Share</button></div>
+<div id="comment-panel" hidden><form id="comment-form"><label>Comment <input id="comment-text" maxlength="500" required></label><button type="submit">Post comment</button></form><ul id="comments"></ul></div>
+<p id="social-status" role="status"></p>
+</section>
+<section><h2>Device evidence</h2><dl id="runtime"></dl>
+<p>No added history entries or redirects. A received Back signal is recorded separately from a completed navigation. Existing checkout entry is blocked because it loads backend services; its form and order service are unchanged.</p>
+<p>After selecting a file once, reopen this link in the same browser for the no-interaction autoplay test. Browser storage clearing may remove the video and logs.</p></section>
+<section><h2>Saved device log</h2><div class="actions"><button id="show-report">Show JSON</button><button id="copy-report">Copy JSON</button><button id="download-report">Download JSON</button></div><p id="export-status" role="status"></p><textarea id="report" readonly hidden aria-label="Diagnostic JSON"></textarea><ol id="sound-events"></ol></section>
+</main></body></html>

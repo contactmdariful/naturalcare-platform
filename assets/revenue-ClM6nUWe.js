@@ -1,0 +1,1 @@
+const s=["confirmed","shipped","delivered"],t=e=>Math.max(0,Number(e.total||0)-Number(e.shipping_cost||0)),d=e=>!e.is_deleted&&s.includes(e.status||""),r=e=>!e.is_deleted&&e.status==="delivered",a=e=>e.status==="cancelled"||e.status==="returned";export{r as a,a as b,d as i,t as p};

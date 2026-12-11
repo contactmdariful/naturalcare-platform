@@ -1,0 +1,1 @@
+const n=/[\s().-]/g,a=r=>{const t=(r??"").trim();if(!t)return{clean:"",display:"",valid:!0};const e=t.replace(n,""),l=/^\+?\d{6,20}$/.test(e);return{clean:e,display:t,valid:l}},s=r=>{const{clean:t,valid:e}=a(r);return!t||!e?"":`tel:${t}`};export{a as n,s as t};

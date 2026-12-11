@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src data:; font-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Natural Care — Navigation Diagnostic Lab</title>
+<meta name="description" content="Isolated, device-local navigation experiments for Android Chrome and Facebook in-app browser.">
+<meta property="og:title" content="Natural Care Navigation Diagnostic Lab">
+<meta property="og:description" content="Preview-only navigation testing. No orders or tracking.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./styles.css">
+<script type="module" src="./lab.js"></script>
+</head>
+<body>
+<header><span class="eyebrow">PREVIEW ONLY · DEVICE-LOCAL</span><h1>Natural Care Navigation Lab</h1><p>No store connection. No tracking. No real orders.</p></header>
+<main>
+<section id="chooser">
+<h2>Independent experiments</h2>
+<p>For a fresh Facebook test, copy an experiment link into a post and open it from the Android app. Do not open it through this menu first: tapping changes user activation and history.</p>
+<div id="experiments" class="experiments"></div>
+</section>
+<section id="experiment" hidden>
+<div class="heading"><h2 id="mode-title"></h2><a href="./index.html">All experiments</a></div>
+<p id="mode-description"></p><p id="phase" class="phase"></p>
+<p id="guard-status" role="status"></p>
+<div id="timeline-box" class="timeline" hidden><h3>Previous run of this test (screenshot this)</h3><ol id="timeline"></ol></div>
+<div id="video-stage"><div class="video-signal" aria-label="Video stage marker">VIDEO TEST STAGE</div><p>Press the actual Android Back button without touching this page first. This marker contains no video or external media.</p></div>
+<div id="checkout-stage" hidden>
+<label>Test name <input id="test-name" autocomplete="off" placeholder="Use made-up information only"></label>
+<label>Test mobile <input id="test-mobile" inputmode="tel" autocomplete="off" placeholder="Use made-up information only"></label>
+<button id="simulate" type="button">Simulate completion — no order created</button>
+</div>
+<div id="thanks-stage" hidden><h3>Simulated Thank You</h3><p>No backend confirmation or order exists. The experiment’s guard is released.</p></div>
+<div class="actions"><button id="advance" type="button">Manual next stage</button><button id="mark-back" type="button">Mark upcoming device Back</button></div>
+<p class="note">Manual controls are not native Back evidence. A marker records intent only; no event received does not prove which native action occurred.</p>
+</section>
+<section>
+<h2>Runtime evidence</h2>
+<dl id="runtime"></dl>
+<p class="note">API presence is separate from event delivery. History length cannot reveal Facebook’s private Android activity stack. Keyboard Back may only dismiss the keyboard.</p>
+</section>
+<section>
+<div class="heading"><h2>Saved event log</h2><span id="storage-status" role="status"></span></div>
+<div class="actions"><button id="export" type="button">Download JSON</button><button id="copy" type="button">Copy JSON</button><button id="clear" type="button">Clear local results</button></div>
+<p class="note">Events save synchronously to this origin’s local storage, including pagehide when delivered. Reopen this same link in the same browser to recover them. Private mode, storage clearing, app process termination, or Facebook discarding website storage can prevent recovery. Download a copy when possible. Form values stay local and are excluded from exported logs.</p>
+<ol id="events" aria-label="Diagnostic events"></ol>
+</section>
+</main>
+</body>
+</html>
