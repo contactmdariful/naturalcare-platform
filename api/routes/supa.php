@@ -10,6 +10,8 @@ Route::middleware([SupaAuth::class])->group(function () {
     Route::match(['GET', 'HEAD', 'POST'], 'rest/v1/rpc/{fn}', [RestController::class, 'rpc'])->where('fn', '[A-Za-z0-9_]+');
     Route::match(['GET', 'HEAD', 'POST', 'PATCH', 'DELETE'], 'rest/v1/{table}', [RestController::class, 'table'])->where('table', '[A-Za-z0-9_]+');
 
+    Route::post('realtime/v1/poll', [\App\Supa\Http\RealtimeController::class, 'poll']);
+
     Route::post('auth/v1/token', [AuthController::class, 'token']);
     Route::get('auth/v1/user', [AuthController::class, 'getUser']);
     Route::put('auth/v1/user', [AuthController::class, 'updateUser']);
