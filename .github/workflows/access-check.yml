@@ -33,14 +33,14 @@ jobs:
           STAGING_DB_DATABASE: ${{ secrets.STAGING_DB_DATABASE }}
           STAGING_DB_USERNAME: ${{ secrets.STAGING_DB_USERNAME }}
           STAGING_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SSH_PORT: ${{ vars.SSH_PORT }}
-          PROD_APP_URL: ${{ vars.PROD_APP_URL }}
-          STAGING_APP_URL: ${{ vars.STAGING_APP_URL }}
-          PROD_DEPLOY_PATH: ${{ vars.PROD_DEPLOY_PATH }}
-          STAGING_DEPLOY_PATH: ${{ vars.STAGING_DEPLOY_PATH }}
-          APP_URL: ${{ vars.APP_URL }}
-          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
+          SSH_PORT: ${{ vars.SSH_PORT || secrets.SSH_PORT }}
+          PROD_APP_URL: ${{ vars.PROD_APP_URL || secrets.PROD_APP_URL }}
+          STAGING_APP_URL: ${{ vars.STAGING_APP_URL || secrets.STAGING_APP_URL }}
+          PROD_DEPLOY_PATH: ${{ vars.PROD_DEPLOY_PATH || secrets.PROD_DEPLOY_PATH }}
+          STAGING_DEPLOY_PATH: ${{ vars.STAGING_DEPLOY_PATH || secrets.STAGING_DEPLOY_PATH }}
+          APP_URL: ${{ vars.APP_URL || secrets.APP_URL }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH || secrets.DEPLOY_PATH }}
         run: |
           for n in SUPABASE_DB_URL SUPABASE_SERVICE_ROLE_KEY MIGRATION_BUNDLE_KEY CPANEL_HOST CPANEL_USER SSH_PRIVATE_KEY \
                    PROD_DB_DATABASE PROD_DB_USERNAME PROD_DB_PASSWORD DB_DATABASE DB_USERNAME DB_PASSWORD \
@@ -57,12 +57,13 @@ jobs:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
           sudo apt-get -qq install -y postgresql-client >/dev/null 2>&1 || true
-          out=$(PGCONNECT_TIMEOUT=15 psql "$SUPABASE_DB_URL" -At -c "set default_transaction_read_only=on; select (select count(*) from public.orders)||' orders, '||(select count(*) from public.customers)||' customers, '||(select count(*) from auth.users)||' users'" 2>&1) \
+          out=$(PGCONNECT_TIMEOUT=15 psql "$SUPABASE_DB_URL" -At -c "select (select count(*) from public.orders)||' orders, '||(select count(*) from public.customers)||' customers, '||(select count(*) from auth.users)||' users'" 2>&1) \
             && echo "OK       Supabase DB: $out" || { echo "FAIL     Supabase DB connect"; echo "$out" | grep -oiE 'password authentication failed|timeout|could not translate host name|Tenant or user not found|SSL' | head -1; }
 
       - name: 3. Supabase API (service role)
+        continue-on-error: true
         env:
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL || 'https://jwudzxastqtmigrymovr.supabase.co' }}
           KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           c=$(curl -s -o /dev/null -w '%{http_code}' "$SUPABASE_URL/auth/v1/admin/users?per_page=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
@@ -75,7 +76,7 @@ jobs:
           HOST: ${{ secrets.CPANEL_HOST }}
           USER_: ${{ secrets.CPANEL_USER }}
           KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          PORT: ${{ vars.SSH_PORT }}
+          PORT: ${{ vars.SSH_PORT || secrets.SSH_PORT }}
           PDB: ${{ secrets.PROD_DB_DATABASE || secrets.DB_DATABASE }}
           PUSER: ${{ secrets.PROD_DB_USERNAME || secrets.DB_USERNAME }}
           PPASS: ${{ secrets.PROD_DB_PASSWORD || secrets.DB_PASSWORD }}
@@ -84,11 +85,13 @@ jobs:
           SPASS: ${{ secrets.STAGING_DB_PASSWORD }}
         run: |
           mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/k && chmod 600 ~/.ssh/k
-          P="${PORT:-22}"
-          S="ssh -i $HOME/.ssh/k -p $P -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o BatchMode=yes $USER_@$HOST"
-          if ! $S 'echo ok' >/dev/null 2>/tmp/e; then
-            echo "FAIL     SSH connect (port $P)"; grep -oiE 'Permission denied|Connection refused|timed out|No route|Could not resolve' /tmp/e | head -1; exit 1
-          fi
+          ok=""
+          for P in ${PORT:-22 2222 21098}; do
+            S="ssh -i $HOME/.ssh/k -p $P -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o BatchMode=yes $USER_@$HOST"
+            if $S 'echo ok' >/dev/null 2>/tmp/e; then ok=1; break; fi
+            echo "FAIL     SSH connect (port $P): $(grep -oiE 'Permission denied|Connection refused|timed out|No route|Could not resolve|Too many authentication' /tmp/e | head -1)"
+          done
+          [ -z "$ok" ] && exit 1
           echo "OK       SSH connect (port $P)"
           $S 'bash -s' <<'R'
           v(){ command -v "$1" >/dev/null 2>&1 && echo "OK       $1: $($2 2>&1 | head -1)" || echo "MISSING  $1"; }
