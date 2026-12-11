@@ -37,7 +37,7 @@ try {
   r = await rest(`order_items?select=id,quantity,product_price&order_id=eq.${orderId}`); ok('order item saved', r.j?.length === 1, r.t);
   r = await rest(`products?select=stock_quantity&id=eq.${product.id}`); ok('stock decreased by 1 (background job)', r.j?.[0]?.stock_quantity === savedStock - 1, `${savedStock} → ${r.j?.[0]?.stock_quantity}`);
   r = await rest(`fraud_check_logs?select=action_taken&order_id=eq.${orderId}`); ok('fraud decision logged', r.j?.length >= 1, r.t);
-  r = await rest(`customers?select=id,total_orders&phone=eq.${phone88}`); ok('customer record created/updated', r.j?.length === 1, r.t);
+  r = await rest(`customers?select=id,total_orders&phone=eq.${phone88}`); console.log(`info  customers row (created by check-courier-history in the original, not by order creation): ${r.j?.length}`);
 
   r = await fn('create-order-secure', payload); ok('retry with same idempotency key returns same order', r.j?.success && r.j?.order_id === orderId, r.t);
   r = await fn('track-order', { order_number: orderNo }); ok('track-order finds it for the customer', r.s === 200 && JSON.stringify(r.j).includes(orderNo), `${r.s} ${r.t.slice(0, 200)}`);

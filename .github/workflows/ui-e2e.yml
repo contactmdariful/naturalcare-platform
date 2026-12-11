@@ -1,0 +1,44 @@
+name: Checkout in a real browser (staging only, self-cleaning)
+
+# Places one synthetic order on STAGING through the public functions, verifies the chain, deletes what it created.
+
+on:
+  workflow_dispatch:
+    inputs:
+      paths:
+        default: /lx/ultrahot,/jx/joint-fix,/jc/joint-fix-care,/lx/joint-fix1,/sl/sladak
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm i --no-save playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - name: Run edge smoke checks
+        env:
+          HOST: ${{ secrets.CPANEL_HOST }}
+          USER_: ${{ secrets.CPANEL_USER }}
+          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KEYPASS: ${{ secrets.SSH_KEY_PASSPHRASE }}
+          PORT: ${{ vars.SSH_PORT || secrets.SSH_PORT || '22' }}
+          DEPLOY_PATH: ${{ vars.STAGING_DEPLOY_PATH || secrets.STAGING_DEPLOY_PATH }}
+          BASE: https://staging.naturalcareltd.com
+        run: |
+          mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/k && chmod 600 ~/.ssh/k
+          [ -n "$KEYPASS" ] && ssh-keygen -p -P "$KEYPASS" -N '' -f ~/.ssh/k >/dev/null 2>&1
+          SECRET=$(ssh -i ~/.ssh/k -p $PORT -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o LogLevel=ERROR $USER_@$HOST "cat ~/$DEPLOY_PATH/.env.jwt")
+          echo "::add-mask::$SECRET"
+          TOKEN=$(SECRET="$SECRET" node -e '
+            const c=require("crypto"); const b=(o)=>Buffer.from(JSON.stringify(o)).toString("base64url");
+            const h=b({alg:"HS256",typ:"JWT"}), p=b({role:"service_role",iss:"naturalcare",iat:Math.floor(Date.now()/1e3),exp:Math.floor(Date.now()/1e3)+600});
+            process.stdout.write(h+"."+p+"."+c.createHmac("sha256",process.env.SECRET).update(h+"."+p).digest("base64url"));')
+          echo "::add-mask::$TOKEN"
+          export SVC="$TOKEN"
+          node scripts/staging-ui-e2e.mjs "${{ inputs.paths }}"
