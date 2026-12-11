@@ -1,0 +1,214 @@
+name: Deploy Laravel API
+
+# vendor/ composer install এখানে হয় (server-এ composer নেই)।
+# .env server-এ GitHub secrets থেকে লেখা হয়, কখনো git-এ যায় না।
+# আগের release-এর backup নেয়, কিছু মোছে না। Production-এর জন্য confirm লাগে।
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        type: choice
+        options: [staging, production]
+        default: staging
+      confirm:
+        description: production-এর জন্য DEPLOY-PRODUCTION লিখুন
+        default: ''
+      migrate:
+        description: migrate চালাবে?
+        type: boolean
+        default: true
+
+run-name: "api → ${{ inputs.target }}"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-api-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - name: Guard
+        run: |
+          if [ "${{ inputs.target }}" = production ] && [ "${{ inputs.confirm }}" != DEPLOY-PRODUCTION ]; then
+            echo "Production-এর জন্য confirm ঘরে DEPLOY-PRODUCTION লিখতে হবে।"; exit 1; fi
+
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring, bcmath, intl, gd, zip, sodium, curl, fileinfo
+          coverage: none
+          tools: composer
+
+      - name: Build (prod deps, optimized autoloader)
+        run: |
+          composer install --no-interaction --prefer-dist --no-dev --optimize-autoloader
+          rm -rf tests .git .github node_modules
+          php -l public/index.php
+
+      - name: Package
+        run: |
+          tar czf ../app.tgz --exclude=.env --exclude=storage/logs --exclude='storage/framework/cache/data/*' .
+          cd .. && mkdir -p shim && cp -r ../deploy/public-shim/* shim/
+          echo "app size: $(du -sh app.tgz | cut -f1)"
+
+      - name: Upload & install
+        env:
+          HOST: ${{ secrets.CPANEL_HOST }}
+          USER_: ${{ secrets.CPANEL_USER }}
+          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KEYPASS: ${{ secrets.SSH_KEY_PASSPHRASE }}
+          PORT: ${{ vars.SSH_PORT || secrets.SSH_PORT || '22' }}
+          TARGET: ${{ inputs.target }}
+          APP_URL: ${{ inputs.target == 'production' && (vars.PROD_APP_URL || secrets.PROD_APP_URL) || (vars.STAGING_APP_URL || secrets.STAGING_APP_URL) }}
+          DEPLOY_PATH: ${{ inputs.target == 'production' && (vars.PROD_DEPLOY_PATH || secrets.PROD_DEPLOY_PATH) || (vars.STAGING_DEPLOY_PATH || secrets.STAGING_DEPLOY_PATH) }}
+          DB_DATABASE: ${{ inputs.target == 'production' && (secrets.PROD_DB_DATABASE || secrets.DB_DATABASE) || secrets.STAGING_DB_DATABASE }}
+          DB_USERNAME: ${{ inputs.target == 'production' && (secrets.PROD_DB_USERNAME || secrets.DB_USERNAME) || secrets.STAGING_DB_USERNAME }}
+          DB_PASSWORD: ${{ inputs.target == 'production' && (secrets.PROD_DB_PASSWORD || secrets.DB_PASSWORD) || secrets.STAGING_DB_PASSWORD }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/k && chmod 600 ~/.ssh/k
+          [ -n "$KEYPASS" ] && ssh-keygen -p -P "$KEYPASS" -N '' -f ~/.ssh/k >/dev/null 2>&1
+          S="ssh -i $HOME/.ssh/k -p $PORT -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o LogLevel=ERROR $USER_@$HOST"
+
+          echo "== ধাপ ১: আগের release-এর backup (থাকলে) =="
+          $S "DEPLOY_PATH=$DEPLOY_PATH TARGET=$TARGET bash -s" <<'R'
+          set -euo pipefail
+          T="$HOME/$DEPLOY_PATH"
+          real=$(readlink -f "$T" 2>/dev/null || echo "$T")
+          case "$real" in "$HOME/public_html"|"$HOME/public_html/"*|"$HOME") echo "REFUSE: target resolves to public_html/home"; exit 1;; esac
+          mkdir -p ~/nc-backups "$T"
+          if [ -n "$(ls -A "$T" 2>/dev/null)" ]; then
+            tar czf ~/nc-backups/api-$TARGET-before-$(date -u +%Y%m%d-%H%M%S).tgz -C "$T" . 2>/dev/null && echo backed-up
+          else
+            echo "first deploy, nothing to back up"
+          fi
+          ls -t ~/nc-backups/api-$TARGET-before-* 2>/dev/null | tail -n +11 | xargs -r rm -f
+          R
+
+          echo "== ধাপ ২: APP_KEY (আগে থেকে থাকলে সেটাই, নইলে নতুন) =="
+          APP_KEY=$($S "test -f ~/$DEPLOY_PATH/.env.key && cat ~/$DEPLOY_PATH/.env.key || true")
+          if [ -z "$APP_KEY" ]; then
+            APP_KEY="base64:$(openssl rand -base64 32)"
+            $S "umask 077 && printf '%s' '$APP_KEY' > ~/$DEPLOY_PATH/.env.key"
+          fi
+
+          echo "== ধাপ ৩: .env বানানো (শুধু server-এ লেখা হয়, git-এ কখনো না) =="
+          cat > /tmp/env.$TARGET <<ENV
+          APP_NAME="Natural Care API"
+          APP_ENV=$([ "$TARGET" = production ] && echo production || echo staging)
+          APP_KEY=$APP_KEY
+          APP_DEBUG=$([ "$TARGET" = production ] && echo false || echo true)
+          APP_URL=$APP_URL/api
+          APP_TIMEZONE=Asia/Dhaka
+
+          LOG_CHANNEL=daily
+          LOG_LEVEL=info
+
+          DB_CONNECTION=mysql
+          DB_HOST=localhost
+          DB_PORT=3306
+          DB_DATABASE=$DB_DATABASE
+          DB_USERNAME=$DB_USERNAME
+          DB_PASSWORD=$DB_PASSWORD
+
+          SESSION_DRIVER=database
+          SESSION_LIFETIME=120
+          SESSION_DOMAIN=.naturalcareltd.com
+          SESSION_SECURE_COOKIE=true
+          SANCTUM_STATEFUL_DOMAINS=$(echo "$APP_URL" | sed -E 's#https?://##')
+
+          QUEUE_CONNECTION=database
+          CACHE_STORE=database
+          FILESYSTEM_DISK=public
+
+          SUPABASE_URL=$SUPABASE_URL
+          SUPABASE_SERVICE_ROLE_KEY=$SUPABASE_SERVICE_ROLE_KEY
+          ENV
+          $S "cat > ~/$DEPLOY_PATH/.env.new" < /tmp/env.$TARGET
+
+          echo "== ধাপ ৪: app কোড আপলোড ও বসানো =="
+          $S "cat > ~/$DEPLOY_PATH.tgz" < app.tgz
+          $S "DEPLOY_PATH=$DEPLOY_PATH bash -s" <<'R'
+          set -euo pipefail
+          T="$HOME/$DEPLOY_PATH"
+          tar xzf "$T.tgz" -C "$T"
+          rm -f "$T.tgz"
+          mv -f "$T/.env.new" "$T/.env"
+          mkdir -p "$T/storage/framework/"{cache,sessions,views} "$T/storage/logs" "$T/storage/app/public" "$T/bootstrap/cache"
+          chmod -R 775 "$T/storage" "$T/bootstrap/cache"
+          echo "installed: $(find "$T" -maxdepth 1 | wc -l) top-level entries"
+          R
+        working-directory: .
+
+      - name: Upload public shim + storage symlink
+        env:
+          HOST: ${{ secrets.CPANEL_HOST }}
+          USER_: ${{ secrets.CPANEL_USER }}
+          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KEYPASS: ${{ secrets.SSH_KEY_PASSPHRASE }}
+          PORT: ${{ vars.SSH_PORT || secrets.SSH_PORT || '22' }}
+          TARGET: ${{ inputs.target }}
+          DEPLOY_PATH: ${{ inputs.target == 'production' && (vars.PROD_DEPLOY_PATH || secrets.PROD_DEPLOY_PATH) || (vars.STAGING_DEPLOY_PATH || secrets.STAGING_DEPLOY_PATH) }}
+        run: |
+          mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/k && chmod 600 ~/.ssh/k
+          [ -n "$KEYPASS" ] && ssh-keygen -p -P "$KEYPASS" -N '' -f ~/.ssh/k >/dev/null 2>&1
+          S="ssh -i $HOME/.ssh/k -p $PORT -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o LogLevel=ERROR $USER_@$HOST"
+          sed "s/__DEPLOY_PATH__/$DEPLOY_PATH/" deploy/public-shim/index.php > /tmp/shim-index.php
+          [ "$TARGET" = production ] && DOC=naturalcareltd.com || DOC=staging.naturalcareltd.com
+          $S "mkdir -p ~/$DOC/api" < /dev/null
+          $S "cat > ~/$DOC/api/index.php" < /tmp/shim-index.php
+          $S "cat > ~/$DOC/api/.htaccess" < deploy/public-shim/.htaccess
+          $S "DEPLOY_PATH=$DEPLOY_PATH DOC=$DOC bash -s" <<'R'
+          set -euo pipefail
+          cd "$HOME/$DOC"
+          [ -L api/storage ] || ln -sfn "$HOME/$DEPLOY_PATH/storage/app/public" api/storage
+          [ -f "$HOME/$DEPLOY_PATH/storage/oauth-private.key" ] || true
+          R
+        working-directory: .
+
+      - name: Migrate + optimize (over SSH, server has no composer — we just run artisan)
+        if: inputs.migrate == true || inputs.migrate == 'true'
+        env:
+          HOST: ${{ secrets.CPANEL_HOST }}
+          USER_: ${{ secrets.CPANEL_USER }}
+          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KEYPASS: ${{ secrets.SSH_KEY_PASSPHRASE }}
+          PORT: ${{ vars.SSH_PORT || secrets.SSH_PORT || '22' }}
+          DEPLOY_PATH: ${{ inputs.target == 'production' && (vars.PROD_DEPLOY_PATH || secrets.PROD_DEPLOY_PATH) || (vars.STAGING_DEPLOY_PATH || secrets.STAGING_DEPLOY_PATH) }}
+        run: |
+          mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/k && chmod 600 ~/.ssh/k
+          [ -n "$KEYPASS" ] && ssh-keygen -p -P "$KEYPASS" -N '' -f ~/.ssh/k >/dev/null 2>&1
+          S="ssh -i $HOME/.ssh/k -p $PORT -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o LogLevel=ERROR $USER_@$HOST"
+          $S "DEPLOY_PATH=$DEPLOY_PATH bash -s" <<'R'
+          set -euo pipefail
+          cd "$HOME/$DEPLOY_PATH"
+          PHP=/opt/cpanel/ea-php83/root/usr/bin/php
+          [ -x "$PHP" ] || PHP=php
+          $PHP artisan migrate --force
+          $PHP artisan storage:link --force >/dev/null 2>&1 || true
+          $PHP artisan config:cache
+          $PHP artisan route:cache
+          $PHP artisan event:cache
+          R
+        working-directory: .
+
+      - name: Verify
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          [ "$TARGET" = production ] && D=naturalcareltd.com || D=staging.naturalcareltd.com
+          c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://$D/api/up" || echo ERR)
+          echo "GET /api/up -> $c"
+          curl -s --max-time 20 "https://$D/api/up" | head -c 300; echo
+        working-directory: .
