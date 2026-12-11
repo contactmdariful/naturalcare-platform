@@ -49,6 +49,13 @@ class SupaRpcTest extends TestCase
         return $this->postJson("/rest/v1/rpc/$fn", $args, $h);
     }
 
+    private function ok($res): array
+    {
+        $this->assertSame(200, $res->status(), $res->getContent());
+
+        return $res->json();
+    }
+
     public function test_status_change_requires_lock_then_follows_transition_rules_and_audits(): void
     {
         $this->rpc('change_order_status', ['_order_id' => $this->order, '_new_status' => 'confirmed'], $this->staff)
@@ -80,7 +87,7 @@ class SupaRpcTest extends TestCase
     public function test_modify_items_moves_stock_and_reprices(): void
     {
         $this->rpc('claim_order_lock', ['_order_id' => $this->order], $this->staff)->assertOk();
-        $r = $this->rpc('modify_order_items', ['_order_id' => $this->order, '_add' => [['product_id' => $this->product, 'quantity' => 2]]], $this->staff)->assertOk()->json();
+        $r = $this->ok($this->rpc('modify_order_items', ['_order_id' => $this->order, '_add' => [['product_id' => $this->product, 'quantity' => 2]]], $this->staff));
         $this->assertSame(2, $r['items']);                // rows: the original line + the added line
         $this->assertSame(2, DB::table('order_items')->where('order_id', $this->order)->count());
         $this->assertSame(8, (int) DB::table('products')->where('id', $this->product)->value('stock_quantity'));
@@ -92,12 +99,12 @@ class SupaRpcTest extends TestCase
 
     public function test_create_manual_order_end_to_end(): void
     {
-        $r = $this->rpc('create_manual_order', [
+        $r = $this->ok($this->rpc('create_manual_order', [
             '_customer' => ['name' => 'Salma', 'phone' => '01812345678', 'address' => 'House 1, Road 2, Mirpur', 'shipping_zone' => 'inside_dhaka'],
             '_items' => [['product_id' => $this->product, 'quantity' => 2]],
             '_attribution' => ['utm_source' => 'facebook', 'evil_column' => 'x'],
             '_client_ref' => 'ref-1',
-        ], $this->staff)->assertOk()->json();
+        ], $this->staff));
         $this->assertTrue($r['ok']);
         $this->assertSame('495', $r['order_number']);
         $this->assertTrue($r['new_customer']);
@@ -128,7 +135,7 @@ class SupaRpcTest extends TestCase
     public function test_advance_payment_and_cod(): void
     {
         $this->rpc('claim_order_lock', ['_order_id' => $this->order], $this->staff);
-        $r = $this->rpc('confirm_advance_payment', ['_order_id' => $this->order, '_amount' => 200, '_method' => 'bKash'], $this->staff)->assertOk()->json();
+        $r = $this->ok($this->rpc('confirm_advance_payment', ['_order_id' => $this->order, '_amount' => 200, '_method' => 'bKash'], $this->staff));
         $this->assertSame(['ok' => true, 'cod' => 1360, 'amount' => 200, 'status' => 'confirmed', 'old_status' => 'pending', 'already_paid' => false], $r);
         $a = DB::table('order_audit_history')->where('order_id', $this->order)->where('field', 'advance_payment')->first();
         $this->assertSame(['none', 'paid 200 via bKash', 'payment_staff'], [$a->old_value, $a->new_value, $a->source]);
