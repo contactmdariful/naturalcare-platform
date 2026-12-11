@@ -1,0 +1,30 @@
+name: App error log (read-only)
+# Prints the last application ERROR/CRITICAL entries of the Laravel app (storage/logs only), tokens masked. Nothing else is read.
+on:
+  workflow_dispatch:
+    inputs:
+      target: { type: choice, options: [production, staging], default: production }
+permissions: { contents: read }
+jobs:
+  logs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          HOST: ${{ secrets.CPANEL_HOST }}
+          USER_: ${{ secrets.CPANEL_USER }}
+          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KEYPASS: ${{ secrets.SSH_KEY_PASSPHRASE }}
+          PORT: ${{ vars.SSH_PORT || secrets.SSH_PORT || '22' }}
+          DEPLOY_PATH: ${{ inputs.target == 'production' && (vars.PROD_DEPLOY_PATH || secrets.PROD_DEPLOY_PATH) || (vars.STAGING_DEPLOY_PATH || secrets.STAGING_DEPLOY_PATH) }}
+        run: |
+          mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/k && chmod 600 ~/.ssh/k
+          [ -n "$KEYPASS" ] && ssh-keygen -p -P "$KEYPASS" -N '' -f ~/.ssh/k >/dev/null 2>&1
+          ssh -i ~/.ssh/k -p $PORT -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o LogLevel=ERROR $USER_@$HOST "DP=$DEPLOY_PATH bash -s" <<'R' | sed -E 's/(eyJ[A-Za-z0-9_-]{10,})/[jwt]/g; s/(Bearer )[A-Za-z0-9._-]+/\1[x]/g; s/(password|secret|token|key)=[^ &"]+/\1=[x]/Ig' | cut -c1-400
+          T="$HOME/$DP/storage/logs"
+          ls -la "$T" | tail -8
+          echo "---- last errors ----"
+          cat "$T"/laravel*.log 2>/dev/null | grep -E "^\[[0-9-]+ [0-9:]+\] [a-z]+\.(ERROR|CRITICAL|ALERT|EMERGENCY)" | tail -40
+          echo "---- count by message (all logs) ----"
+          cat "$T"/laravel*.log 2>/dev/null | grep -E "\.(ERROR|CRITICAL):" | sed -E 's/^\[[^]]*\] //; s/[0-9a-f-]{36}/<id>/g; s/[0-9]{5,}/<n>/g' | cut -c1-140 | sort | uniq -c | sort -rn | head -15
+          R
