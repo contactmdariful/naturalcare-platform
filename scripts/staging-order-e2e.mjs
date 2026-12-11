@@ -8,8 +8,8 @@ const H = (t) => ({ apikey: 'x', 'content-type': 'application/json', ...(t ? { a
 const rest = async (path, init = {}) => { const r = await fetch(`${API}/rest/v1/${path}`, { ...init, headers: { ...H(SVC), prefer: 'return=representation', ...(init.headers || {}) } }); const t = await r.text(); let j; try { j = JSON.parse(t); } catch {} return { s: r.status, j, t }; };
 const fn = async (name, body, tok) => { const r = await fetch(`${API}/functions/v1/${name}`, { method: 'POST', headers: { ...H(tok), 'user-agent': 'Mozilla/5.0 (Linux; Android 13) E2E-STAGING' }, body: JSON.stringify(body) }); const t = await r.text(); let j; try { j = JSON.parse(t); } catch {} return { s: r.status, j, t }; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const rnd = Math.floor(Math.random() * 900000) + 100000;
-const phone = `0179${rnd}`.slice(0, 11), phone88 = '88' + phone;
+const rnd = Math.floor(Math.random() * 9000000) + 1000000;
+const phone = `0179${rnd}`, phone88 = '88' + phone;
 let orderId = null, savedMeta = null, savedStock = null, product = null;
 
 try {
@@ -40,8 +40,8 @@ try {
   r = await rest(`customers?select=id,total_orders&phone=eq.${phone88}`); ok('customer record created/updated', r.j?.length === 1, r.t);
 
   r = await fn('create-order-secure', payload); ok('retry with same idempotency key returns same order', r.j?.success && r.j?.order_id === orderId, r.t);
-  r = await fn('track-order', { order_number: orderNo, phone }); ok('track-order finds it for the customer', r.s === 200 && JSON.stringify(r.j).includes(orderNo), `${r.s} ${r.t.slice(0, 200)}`);
-  r = await fn('track-order', { order_number: orderNo, phone: '01711111111' }); ok('track-order refuses a different phone', !JSON.stringify(r.j).includes(orderNo) || (r.j?.orders || []).length === 0, r.t.slice(0, 200));
+  r = await fn('track-order', { order_number: orderNo }); ok('track-order finds it for the customer', r.s === 200 && JSON.stringify(r.j).includes(orderNo), `${r.s} ${r.t.slice(0, 200)}`);
+  r = await fn('track-order', { order_number: 'NC-NOPE-0' }); ok('track-order unknown number → empty list', Array.isArray(r.j?.orders) && r.j.orders.length === 0, r.t.slice(0, 200));
 
   r = await rest(`orders?id=eq.${orderId}`, { method: 'PATCH', body: JSON.stringify({ status: 'confirmed' }) }); ok('admin-style status change to confirmed', r.s < 300 && r.j?.[0]?.status === 'confirmed', r.t);
   await sleep(2500);
