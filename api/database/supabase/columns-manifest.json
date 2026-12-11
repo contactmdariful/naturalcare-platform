@@ -5127,6 +5127,22 @@
    "pg": "text"
   },
   {
+   "name": "user_metadata",
+   "pg": "json"
+  },
+  {
+   "name": "app_metadata",
+   "pg": "json"
+  },
+  {
+   "name": "last_sign_in_at",
+   "pg": "timestamptz"
+  },
+  {
+   "name": "banned_until",
+   "pg": "timestamptz"
+  },
+  {
    "name": "created_at",
    "pg": "timestamptz"
   },

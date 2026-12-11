@@ -7249,6 +7249,30 @@
      "default": null
     },
     {
+     "name": "user_metadata",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "app_metadata",
+     "pg": "json",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "last_sign_in_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "banned_until",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
      "name": "created_at",
      "pg": "timestamptz",
      "nullable": true,
