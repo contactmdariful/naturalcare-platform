@@ -6309,6 +6309,36 @@
      "pg": "timestamptz",
      "nullable": false,
      "default": "now()"
+    },
+    {
+     "name": "display_name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "address",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "designation",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "emergency_contact",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "notes",
+     "pg": "text",
+     "nullable": true,
+     "default": null
     }
    ],
    "pk": [

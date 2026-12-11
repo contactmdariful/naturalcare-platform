@@ -54,7 +54,8 @@ class SendSms extends EdgeFn
             if (! $phone || ! $message) {
                 return Out::json(['error' => 'Phone and message are required'], 400);
             }
-            $log = $sb->from('sms_logs')->insert([['order_id' => $orderId ?: null, 'order_number' => ($b['order_number'] ?? null) ?: null, 'phone_number' => $phone, 'message' => $message,
+            // sms_logs.phone is NOT NULL; the original inserted only phone_number so its log row was always rejected.
+            $log = $sb->from('sms_logs')->insert([['order_id' => $orderId ?: null, 'order_number' => ($b['order_number'] ?? null) ?: null, 'phone' => $phone, 'phone_number' => $phone, 'message' => $message,
                 'status' => 'pending', 'type' => ($b['type'] ?? null) ?: ($orderId ? 'order' : 'manual'), 'provider' => 'bulksmsbd']])->select('id')->single();
             if ($log->error) {
                 error_log('Failed to create log entry: '.json_encode($log->error));
