@@ -51,6 +51,16 @@ class Reader
             $node = &$root;
             foreach ($segs as $seg) {
                 if (! isset($node['children'][$seg])) {
+                    // PostgREST also accepts the embedded relation's own name when the embed is aliased
+                    // (select=review:customer_reviews!inner(*)&customer_reviews.is_active=eq.true).
+                    foreach ($node['children'] as $ak => $ch) {
+                        if (($ch['relname'] ?? null) === $seg) {
+                            $seg = $ak;
+                            break;
+                        }
+                    }
+                }
+                if (! isset($node['children'][$seg])) {
                     throw new PgError('PGRST108', "'$seg' is not an embedded resource in this request",
                         null, "Verify that '$seg' is included in the 'select' query parameter.");
                 }
@@ -93,6 +103,7 @@ class Reader
                 $rel = Rel::resolve($table, $it['name'], $it['hint']);
                 $child = $this->node($rel['table'], $it['items']);
                 $child['rel'] = $rel;
+                $child['relname'] = $it['name'];
                 $child['inner'] = $it['inner'];
                 $node['children'][$it['alias']] = $child;
             } elseif ($it['t'] === 'col' && ! Schema::column($table, $it['name'])) {
