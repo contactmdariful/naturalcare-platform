@@ -23,4 +23,4 @@ Route::get('auth/v1/health', fn () => response()->json(['version' => 'naturalcar
 
 // Edge Functions runtime replacement (each function authenticates the caller itself; the originals
 // were deployed with verify_jwt=false).
-Route::any('functions/v1/{name}', \App\Http\Controllers\EdgeController::class)->where('name', '[a-z0-9-]+');
+Route::any('functions/v1/{name}/{rest?}', \App\Http\Controllers\EdgeController::class)->where(['name' => '[a-z0-9-]+', 'rest' => '.*']);

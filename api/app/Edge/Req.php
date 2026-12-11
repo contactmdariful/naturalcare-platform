@@ -16,6 +16,7 @@ class Req
         public ?string $ip,
         public string $url = '',
         public array $query = [],
+        public string $sub = '',
     ) {}
 
     public static function fromLaravel(Request $r): self
@@ -27,7 +28,7 @@ class Req
 
         // No proxy/CDN sits in front of the cPanel server: the TCP peer is the client IP.
         // Forwarding headers from the client are NOT trusted (same rule as SupaAuth).
-        return new self($r->method(), $h, (string) $r->getContent(), (string) $r->server('REMOTE_ADDR'), $r->fullUrl(), $r->query());
+        return new self($r->method(), $h, (string) $r->getContent(), (string) $r->server('REMOTE_ADDR'), $r->fullUrl(), $r->query(), (string) $r->route('rest', ''));
     }
 
     public static function internal(string $method, array $headers, array|string|null $body, ?string $ip = null): self

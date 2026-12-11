@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 /** /functions/v1/{name} — Supabase Edge Functions runtime replacement. */
 class EdgeController
 {
-    public function __invoke(Request $request, string $name)
+    public function __invoke(Request $request, string $name, ?string $rest = null)
     {
         if ($request->isMethod('OPTIONS')) {
             return Out::options();
