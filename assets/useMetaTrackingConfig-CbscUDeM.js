@@ -1,0 +1,1 @@
+import{u as e}from"./query-_MlijQXs.js";import{f as r}from"./metaPixel-CJz0rZXx.js";const f=()=>e({queryKey:["meta-tracking-config"],retry:!1,staleTime:10*6e4,refetchOnWindowFocus:!1,refetchOnReconnect:!1,refetchOnMount:!1,queryFn:()=>r()});export{f as u};
