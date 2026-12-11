@@ -67,6 +67,9 @@ class AttributionAndPurchaseTest extends EdgeTestCase
         DB::table('orders')->insert(['id' => (string) Str::uuid(), 'order_number' => '700', 'customer_name' => 'Karim', 'customer_phone' => '01711000888', 'status' => 'delivered', 'subtotal' => '100.00',
             'shipping_cost' => '0.00', 'total' => '100.00', 'created_at' => gmdate('Y-m-d H:i:s'), 'metadata' => '{}', 'reship_count' => 0, 'previous_consignments' => '[]', 'is_deleted' => 0,
             'source_platform' => 'facebook', 'source_campaign' => 'spring']);
+        $lk = $this->call('POST', '/rest/v1/rpc/try_lock_order', [], [], [], $this->transformHeadersToServerVars($this->service() + ['Content-Type' => 'application/json', 'Accept' => 'application/json', 'apikey' => 'x']), json_encode(['_order_id' => $this->orderId]));
+        $this->assertSame('true', trim($lk->getContent()), $lk->getStatusCode().' '.$lk->getContent());
+        DB::table('activity_logs')->where('order_id', $this->orderId)->delete();
         $r = $this->fn('attribution-recovery', ['order_id' => $this->orderId], $this->service())->assertOk()->json();
         $this->assertTrue($r['updated'] ?? false, json_encode($r));
         $this->assertSame('repeat', $r['match_method']);

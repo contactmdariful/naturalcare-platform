@@ -108,7 +108,7 @@ class LowStockNotification extends EdgeFn
             }
             $site = $sb->from('site_settings')->select('value')->eq('key', 'site_info')->maybeSingle()->data['value'] ?? null;
             $store = (is_array($site) && U::t($site['name_en'] ?? null)) ? $site['name_en'] : 'Store';
-            $r = $sb->from('product_variants')->select('id, stock, colors ( name ), products!inner ( name_en, sku, is_active )')->eq('products.is_active', true)->lte('stock', $cfg['low_stock_threshold'] ?? 0)
+            $r = $sb->from('product_variants')->select('id,stock,colors(name),products!inner(name_en,sku,is_active)')->eq('products.is_active', true)->lte('stock', $cfg['low_stock_threshold'] ?? 0)
                 ->order('stock', ['ascending' => true])->get();
             if ($r->error) {
                 throw new \RuntimeException($r->error['message'] ?? 'query failed');
