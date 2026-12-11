@@ -5962,6 +5962,12 @@
      "pg": "json",
      "nullable": true,
      "default": null
+    },
+    {
+     "name": "next_retry_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
     }
    ],
    "pk": [
