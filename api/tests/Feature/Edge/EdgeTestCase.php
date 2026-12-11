@@ -19,7 +19,7 @@ abstract class EdgeTestCase extends TestCase
         $now = gmdate('Y-m-d H:i:s');
         DB::table('products')->insert(['id' => $this->product, 'name' => 'জয়েন্ট ফিক্স', 'name_en' => 'Joint Fix', 'slug' => 'joint-fix', 'is_active' => 1, 'price' => '1500.00',
             'compare_price' => '2000.00', 'cost_price' => '400.00', 'stock_quantity' => 10, 'free_shipping' => 0, 'created_at' => $now]);
-        DB::table('site_settings')->insert(['key' => 'shipping_rates', 'value' => json_encode(['inside_dhaka' => 60, 'outside_dhaka' => 120])]);
+        DB::table('site_settings')->insert(['id' => (string) \Illuminate\Support\Str::uuid(), 'key' => 'shipping_rates', 'value' => json_encode(['inside_dhaka' => 60, 'outside_dhaka' => 120])]);
     }
 
     protected function fn(string $name, array $body, array $headers = [], string $method = 'POST')

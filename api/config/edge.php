@@ -4,5 +4,9 @@
 return [
     'functions' => [
         'create-order-secure' => \App\Edge\Fns\CreateOrderSecure::class,
+        'checkout-guard' => \App\Edge\Fns\CheckoutGuard::class,
+        'spin-result' => \App\Edge\Fns\SpinResult::class,
+        'track-order' => \App\Edge\Fns\TrackOrder::class,
+        'log-access-event' => \App\Edge\Fns\LogAccessEvent::class,
     ],
 ];
