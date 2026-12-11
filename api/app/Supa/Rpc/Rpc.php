@@ -165,7 +165,8 @@ class Rpc
         if ($v === null) {
             return null;
         }
-        if (is_object($v)) {
+        if (is_object($v) || is_array($v)) {
+            // request bodies decode objects as stdClass (to keep {} vs []); ports read assoc arrays
             $v = json_decode(json_encode($v), true);
         }
 
