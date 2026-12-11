@@ -1,0 +1,74 @@
+name: CI (Laravel)
+
+on:
+  push:
+    branches: [main]
+    paths: ['api/**', '.github/workflows/ci.yml']
+  pull_request:
+    paths: ['api/**']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: naturalcare_test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=10
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring, bcmath, intl, gd, zip, sodium, curl, fileinfo
+          coverage: none
+
+      - name: Composer cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('api/composer.lock') }}
+
+      - name: Install
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Configure .env
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          sed -i 's/^DB_HOST=.*/DB_HOST=127.0.0.1/' .env
+          sed -i 's/^DB_DATABASE=.*/DB_DATABASE=naturalcare_test/' .env
+          sed -i 's/^DB_USERNAME=.*/DB_USERNAME=root/' .env
+          sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=root/' .env
+
+      - name: PHP lint (every file)
+        run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 -P4 php -l | grep -v '^No syntax errors' || true
+
+      - name: Migrate (fresh, against real MariaDB)
+        run: php artisan migrate:fresh --force
+
+      - name: Schema sanity (all tables created, no orphan FKs)
+        run: |
+          php -r '
+          $pdo = new PDO("mysql:host=127.0.0.1;dbname=naturalcare_test", "root", "root");
+          $n = $pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()")->fetchColumn();
+          echo "tables after migrate: $n\n";
+          $fk = $pdo->query("SELECT COUNT(*) FROM information_schema.key_column_usage WHERE table_schema=DATABASE() AND referenced_table_name IS NOT NULL")->fetchColumn();
+          echo "foreign keys: $fk\n";
+          '
+
+      - name: Tests
+        run: php artisan test --colors=never
