@@ -1,0 +1,22 @@
+name: Landing page media audit (read-only)
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        default: https://naturalcareltd.com
+      paths:
+        default: /,/jc/joint-fix-care,/jx/joint-fix,/lx/ultrahot,/gx/ultrahot,/lx/joint-fix1,/gx/joint-fix1,/sl/sladak,/v/sladak,/spin/sladak,/track-order
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm i --no-save playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - run: node scripts/landing-audit.mjs "${{ inputs.paths }}"
+        env:
+          BASE: ${{ inputs.base }}
