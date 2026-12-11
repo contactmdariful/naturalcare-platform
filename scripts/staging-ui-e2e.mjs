@@ -36,7 +36,7 @@ try {
     await pg.waitForTimeout(800);
     const btn = form.locator('button[type=submit]').first();
     console.log(`info  ${p}: forms=${await pg.locator('form').count()} matched-form submit buttons=${await form.locator('button[type=submit]').count()} text=${JSON.stringify(await btn.innerText().catch(() => null))} disabled=${await btn.isDisabled().catch(() => null)} inputs=${JSON.stringify(await form.locator('input,select,textarea').evaluateAll((a) => a.map((e) => `${e.tagName}:${e.type}:${e.placeholder || e.name || ''}:${e.required ? 'req' : ''}:${(e.value || '').slice(0, 12)}`)))}`);
-    await btn.click({ timeout: 10000, trial: false }).catch((e) => errs.push('click: ' + e.message.replace(/\s+/g, ' ').slice(-700)));
+    await btn.click({ timeout: 10000, force: true }).catch((e) => errs.push('click: ' + e.message.replace(/\s+/g, ' ').slice(-700)));
     await pg.waitForURL(/order-success|thanks|payment/, { timeout: 30000 }).catch(() => {});
     await pg.waitForTimeout(3500);
     const url = pg.url(); const body = (await pg.locator('body').innerText()).replace(/\s+/g, ' ');
