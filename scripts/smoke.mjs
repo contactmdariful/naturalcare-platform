@@ -2,7 +2,11 @@
 import { chromium } from 'playwright';
 const base = process.argv[2];
 const paths = (process.argv[3] || '/').split(',');
-const BLOCK = /facebook\.(net|com)|fbcdn|tiktok|analytics\.google|googletagmanager|google-analytics|doubleclick|clarity\.ms|hotjar|\/functions\/v1\/(tracking-ingest|visitor-attribution|log-access-event|meta-capi|tiktok-events-api|attribution)/i;
+const OWN = new URL(base).host;
+const BLOCK_HOSTS = /(^|\.)(facebook\.(net|com)|fbcdn\.net|tiktok\.com|tiktokw\.us|byteoversea\.com|google-analytics\.com|googletagmanager\.com|analytics\.google\.com|doubleclick\.net|clarity\.ms|hotjar\.com)$/i;
+const BLOCK_FN = /\/functions\/v1\/(tracking-ingest|visitor-attribution|log-access-event|meta-capi|tiktok-events-api|attribution)/i;
+const isBlocked = (u) => { try { const x = new URL(u); return x.host !== OWN && (BLOCK_HOSTS.test(x.hostname) || BLOCK_FN.test(x.pathname)); } catch { return false; } };
+const BLOCK = { test: isBlocked };
 const browser = await chromium.launch();
 let fail = 0;
 for (const [label, vp] of [['mobile', { width: 390, height: 844 }], ['desktop', { width: 1366, height: 900 }]]) {
