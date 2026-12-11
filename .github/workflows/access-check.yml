@@ -91,7 +91,19 @@ jobs:
             if $S 'echo ok' >/dev/null 2>/tmp/e; then ok=1; break; fi
             echo "FAIL     SSH connect (port $P): $(grep -oiE 'Permission denied|Connection refused|timed out|No route|Could not resolve|Too many authentication' /tmp/e | head -1)"
           done
-          [ -z "$ok" ] && exit 1
+          if [ -z "$ok" ]; then
+            echo "---- SSH diagnosis (কোনো গোপন তথ্য না) ----"
+            if ssh-keygen -y -P '' -f ~/.ssh/k > /tmp/pub 2>/tmp/kerr; then
+              echo "INFO     key-এ passphrase নেই (ঠিক আছে)"
+              echo "INFO     key type/fingerprint: $(ssh-keygen -lf /tmp/pub | awk '{print $NF, $2}')"
+            else
+              echo "FAIL     key পড়া যাচ্ছে না: $(grep -oiE 'incorrect passphrase|invalid format|error in libcrypto' /tmp/kerr | head -1)"
+            fi
+            echo "INFO     CPANEL_USER length: ${#USER_}, has space/newline: $(printf '%s' "$USER_" | grep -c '[[:space:]]')"
+            echo "INFO     CPANEL_HOST has space/newline: $(printf '%s' "$HOST" | grep -c '[[:space:]]'), looks like IP: $(printf '%s' "$HOST" | grep -cE '^[0-9.]+$')"
+            ssh -v -i ~/.ssh/k -p ${PORT:-22} -o ConnectTimeout=20 -o BatchMode=yes -o IdentitiesOnly=yes $USER_@$HOST true 2>&1 | grep -oE 'Authentications that can continue: .*|Offering public key: [^ ]+|Server accepts key|Remote protocol version [^,]+|Connection established' | sed -E 's/Offering public key: .*/Offering public key (ok)/' | sort -u
+            exit 1
+          fi
           echo "OK       SSH connect (port $P)"
           $S 'bash -s' <<'R'
           v(){ command -v "$1" >/dev/null 2>&1 && echo "OK       $1: $($2 2>&1 | head -1)" || echo "MISSING  $1"; }
