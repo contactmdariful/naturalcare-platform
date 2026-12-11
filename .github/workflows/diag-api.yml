@@ -48,10 +48,19 @@ jobs:
           echo
           echo "== whoami / php in use =="
           whoami
-          PHP=/opt/cpanel/ea-php83/root/usr/bin/php
-          [ -x "$PHP" ] || PHP=php
+          PHP=""
+          for p in /opt/cpanel/ea-php82/root/usr/bin/php /opt/cpanel/ea-php83/root/usr/bin/php /opt/cpanel/ea-php84/root/usr/bin/php php; do
+            command -v "$p" >/dev/null 2>&1 && { PHP="$p"; break; }
+          done
+          [ -n "$PHP" ] || PHP=php
           echo "$PHP"
           $PHP -v
+          echo
+          echo "== extensions loaded by that PHP (checking against what the app needs) =="
+          $PHP -m | tr 'A-Z' 'a-z' | sort > /tmp/have-ext.txt
+          for e in pdo_mysql mbstring bcmath intl gd zip sodium curl fileinfo; do
+            grep -qx "$e" /tmp/have-ext.txt && echo "  ok    $e" || echo "  MISSING $e"
+          done
           echo
           echo "== php artisan about (--only=environment) =="
           cd "$T" && $PHP artisan about --only=environment 2>&1 | head -40

@@ -162,7 +162,12 @@ jobs:
           mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/k && chmod 600 ~/.ssh/k
           [ -n "$KEYPASS" ] && ssh-keygen -p -P "$KEYPASS" -N '' -f ~/.ssh/k >/dev/null 2>&1
           S="ssh -i $HOME/.ssh/k -p $PORT -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o LogLevel=ERROR $USER_@$HOST"
-          sed "s/__DEPLOY_PATH__/$DEPLOY_PATH/" deploy/public-shim/index.php > /tmp/shim-index.php
+          # $_SERVER['HOME'] is NOT set under the web SAPI (Apache/LiteSpeed),
+          # only for CLI/SSH — so the shim needs a literal absolute app root,
+          # resolved here from the real remote $HOME, not assumed.
+          REMOTE_HOME=$($S 'printf %s "$HOME"')
+          [ -n "$REMOTE_HOME" ] || { echo "could not resolve remote \$HOME"; exit 1; }
+          sed "s#__APP_ROOT__#$REMOTE_HOME/$DEPLOY_PATH#" deploy/public-shim/index.php > /tmp/shim-index.php
           [ "$TARGET" = production ] && DOC=naturalcareltd.com || DOC=staging.naturalcareltd.com
           $S "mkdir -p ~/$DOC/api" < /dev/null
           $S "cat > ~/$DOC/api/index.php" < /tmp/shim-index.php
@@ -171,7 +176,6 @@ jobs:
           set -euo pipefail
           cd "$HOME/$DOC"
           [ -L api/storage ] || ln -sfn "$HOME/$DEPLOY_PATH/storage/app/public" api/storage
-          [ -f "$HOME/$DEPLOY_PATH/storage/oauth-private.key" ] || true
           R
         working-directory: .
 
@@ -191,8 +195,15 @@ jobs:
           $S "DEPLOY_PATH=$DEPLOY_PATH bash -s" <<'R'
           set -euo pipefail
           cd "$HOME/$DEPLOY_PATH"
-          PHP=/opt/cpanel/ea-php83/root/usr/bin/php
-          [ -x "$PHP" ] || PHP=php
+          # Match whatever PHP version cPanel actually binds to this vhost
+          # (checked via diag-api.yml / uapi LangPHP php_get_vhost_versions),
+          # so CLI artisan runs under the same PHP the live site uses.
+          PHP=""
+          for p in /opt/cpanel/ea-php82/root/usr/bin/php /opt/cpanel/ea-php83/root/usr/bin/php /opt/cpanel/ea-php84/root/usr/bin/php php; do
+            command -v "$p" >/dev/null 2>&1 && { PHP="$p"; break; }
+          done
+          [ -n "$PHP" ] || { echo "no php binary found"; exit 1; }
+          echo "using $PHP ($($PHP -r 'echo PHP_VERSION;'))"
           $PHP artisan migrate --force
           $PHP artisan storage:link --force >/dev/null 2>&1 || true
           $PHP artisan config:cache
