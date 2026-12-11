@@ -85,4 +85,19 @@ jobs:
             echo "--- $f ---"
             tail -n "$LINES" "$f"
           done
+          echo
+          echo "== DB spot-check (read-only, via artisan tinker) =="
+          cd "$T" && $PHP artisan tinker --execute="
+            foreach (['footer_settings','blocked_entries','branding','customers','orders','users'] as \$t) {
+              if (\Illuminate\Support\Facades\Schema::hasTable(\$t)) {
+                echo \$t.': '.\Illuminate\Support\Facades\DB::table(\$t)->count().\" rows\n\";
+              }
+            }
+            \$fs = \Illuminate\Support\Facades\DB::table('footer_settings')->first();
+            if (\$fs) { echo 'footer_settings.payment_icons = '.\$fs->payment_icons.\"\n\"; echo 'footer_settings.social_links = '.\$fs->social_links.\"\n\"; }
+            \$o = \Illuminate\Support\Facades\DB::table('orders')->first();
+            if (\$o) { echo 'orders sample: status='.\$o->status.' total='.\$o->total.' created_at='.\$o->created_at.\"\n\"; }
+            \$u = \Illuminate\Support\Facades\DB::table('users')->first();
+            if (\$u) { echo 'users sample: email='.\$u->email.' password_len='.strlen(\$u->password).' verify_ok='.(password_verify('x',\$u->password)?'y':'n (expected n, just checking it runs)').\"\n\"; }
+          " 2>&1
           R
