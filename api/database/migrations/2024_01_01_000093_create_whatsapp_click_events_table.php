@@ -18,7 +18,7 @@ return new class extends Migration
             $table->text('page_path')->nullable();
             $table->timestamp('created_at', 6)->nullable()->useCurrent();
             $table->text('session_id')->nullable();
-            $table->string('event_id', 64)->nullable();
+            $table->string('event_id', 150)->nullable(); // actual data has values up to 70 chars (verified against live Supabase); 150 gives headroom
             $table->text('phone_number')->nullable();
             $table->string('normalized_phone', 20)->nullable();
             $table->text('url')->nullable();

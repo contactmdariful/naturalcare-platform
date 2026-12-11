@@ -8,17 +8,26 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
+     *
+     * `id` is a uuid, not an auto-increment integer, so it matches Supabase's
+     * `auth.users.id` exactly — staff/admin accounts import with their original
+     * id, and every uuid column elsewhere (activity_logs.user_id,
+     * expenses.created_by, staff_profiles.user_id, team_profiles.user_id) keeps
+     * pointing at the same row with no remapping. `password` stores the
+     * existing bcrypt ($2a$) hash as-is (verified: all 12 current accounts use
+     * email + $2a$ bcrypt, PHP's password_verify() accepts $2a$/$2b$/$2y$
+     * interchangeably) so no one needs to reset their password.
      */
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
+            $table->uuid('id')->primary();
+            $table->string('name')->nullable();
             $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
+            $table->timestamp('email_verified_at', 6)->nullable();
             $table->string('password');
             $table->rememberToken();
-            $table->timestamps();
+            $table->timestamps(6);
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
@@ -29,7 +38,7 @@ return new class extends Migration
 
         Schema::create('sessions', function (Blueprint $table) {
             $table->string('id')->primary();
-            $table->foreignId('user_id')->nullable()->index();
+            $table->uuid('user_id')->nullable()->index();
             $table->string('ip_address', 45)->nullable();
             $table->text('user_agent')->nullable();
             $table->longText('payload');
@@ -42,8 +51,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('users');
     }
 };
