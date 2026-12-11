@@ -5,7 +5,6 @@ namespace App\Supa\Http;
 use App\Supa\Ctx;
 use App\Supa\Jwt;
 use App\Supa\Rpc\Base;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
@@ -43,12 +42,12 @@ class StorageController
         return config('supa.storage.buckets');
     }
 
-    private static function err(string $status, string $error, string $message, int $http = 400): JsonResponse
+    private static function err(string $status, string $error, string $message, int $http = 400)
     {
         return Respond::json(['statusCode' => $status, 'error' => $error, 'message' => $message], $http);
     }
 
-    private static function denied(): JsonResponse
+    private static function denied()
     {
         return self::err('403', 'Unauthorized', 'new row violates row-level security policy', 403);
     }
