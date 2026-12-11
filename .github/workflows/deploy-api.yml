@@ -217,7 +217,11 @@ jobs:
           TARGET: ${{ inputs.target }}
         run: |
           [ "$TARGET" = production ] && D=naturalcareltd.com || D=staging.naturalcareltd.com
-          c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://$D/api/up" || echo ERR)
+          c=$(curl -s -o /tmp/up-body -w '%{http_code}' --max-time 20 "https://$D/api/up" || echo ERR)
           echo "GET /api/up -> $c"
-          curl -s --max-time 20 "https://$D/api/up" | head -c 300; echo
+          head -c 300 /tmp/up-body; echo
+          if [ "$c" != "200" ]; then
+            echo "::error::/api/up did not return 200 (got $c) — deploy did NOT verify. Run diag-api.yml (target=$TARGET) to see the error_log."
+            exit 1
+          fi
         working-directory: .
