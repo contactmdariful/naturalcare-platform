@@ -73,10 +73,10 @@ const svc = { authorization: `Bearer ${SVC}` };
     check('storage: signed URL serves the object', g.status === 200, `${x.status}/${g.status}`);
   }
 
-  // real multipart upload exactly like storage-js (file under an empty field name), then read + delete
+  // real multipart upload as the patched frontend sends it (backendFetch gives the part a name), then read + delete
   const fd = new FormData();
   fd.append('cacheControl', '3600');
-  fd.append('', new Blob([Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64')], { type: 'image/gif' }), '_smoke.gif');
+  fd.append('file', new Blob([Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64')], { type: 'image/gif' }), '_smoke.gif');
   x = await st('object/product-images/_smoke/probe.gif', { method: 'POST', headers: { ...svc, 'x-upsert': 'true' }, body: fd });
   const up = x.status === 200;
   check('storage: multipart upload (storage-js shape)', up, `${x.status} ${(await x.text()).slice(0, 700)}`);

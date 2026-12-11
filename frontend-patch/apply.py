@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Points the (otherwise unchanged) frontend at the Laravel backend served from the site's own /api.
-Usage: apply.py <frontend-src-dir>. Idempotent. Touches exactly: client.ts, backendConfig.ts, abandonedCheckoutDraft.ts, index.html preconnect (+ adds pollingRealtime.ts)."""
+Usage: apply.py <frontend-src-dir>. Idempotent. Touches exactly: client.ts (+ backendFetch.ts), backendConfig.ts, abandonedCheckoutDraft.ts, index.html preconnect (+ adds pollingRealtime.ts)."""
 import pathlib, shutil, sys
 
 root = pathlib.Path(sys.argv[1])
@@ -21,11 +21,14 @@ def edit(rel, pairs):
     p.write_text(s)
 
 shutil.copy(here / 'pollingRealtime.ts', root / 'src/integrations/supabase/pollingRealtime.ts')
+shutil.copy(here / 'backendFetch.ts', root / 'src/integrations/supabase/backendFetch.ts')
 
 edit('src/integrations/supabase/client.ts', [
     ('const SUPABASE_URL = "https://jwudzxastqtmigrymovr.supabase.co";', f"const SUPABASE_URL = {URL_EXPR};"),
     ("import { brokeredPreviewStorage } from './previewAuthStorage';", "import { brokeredPreviewStorage } from './previewAuthStorage';\nimport { PollingSocket } from './pollingRealtime';"),
     ("    autoRefreshToken: true,\n  }\n});", "    autoRefreshToken: true,\n  },\n  realtime: { transport: PollingSocket as any },\n});"),
+    ("import { PollingSocket } from './pollingRealtime';", "import { PollingSocket } from './pollingRealtime';\nimport { backendFetch } from './backendFetch';"),
+    ("  realtime: { transport: PollingSocket as any },\n});", "  realtime: { transport: PollingSocket as any },\n  global: { fetch: backendFetch },\n});"),
 ])
 edit('src/lib/backendConfig.ts', [
     ("export const BACKEND_URL = 'https://jwudzxastqtmigrymovr.supabase.co';", f"export const BACKEND_URL = {URL_EXPR};"),
