@@ -1,4 +1,4 @@
-Unmodified build of the current Lovable frontend (backend: Supabase jwudzxastqtmigrymovr)
-source: contactmdariful/naturelcareltd-com @ 87e5a66 (lovable-sync, 2026-12-07)
-built: 2026-12-11T09:47:34Z
-purpose: restore naturalcareltd.com after DNS moved to new cPanel; replaced later by Laravel-backed build
+Natural Care frontend, Laravel backend build (UI unchanged)
+source: contactmdariful/naturelcareltd-com @ 87e5a66 (lovable-sync, 2026-12-07) + frontend-patch/ from contactmdariful/naturalcare-platform
+patch: backend URL = <site origin>/api (same build for staging and production); Realtime via polling socket (/api/realtime/v1/poll)
+built: 2026-12-11T16:46:35Z

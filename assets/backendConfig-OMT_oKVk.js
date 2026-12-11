@@ -1,0 +1,1 @@
+const I=(typeof window<"u"?window.location.origin:"https://naturalcareltd.com")+"/api",i="jwudzxastqtmigrymovr",n="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp3dWR6eGFzdHF0bWlncnltb3ZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3MjEwNzIsImV4cCI6MjEwMjI5NzA3Mn0.Qa-pVzRrRVEI9o4ZnVDvogEi2uSdGml5vZXhJcQNS8g";export{I as B,n as a,i as b};
