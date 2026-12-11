@@ -13,12 +13,18 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->json('user_metadata')->nullable()->after('remember_token');     // auth.users.raw_user_meta_data
-            $table->json('app_metadata')->nullable()->after('user_metadata');       // auth.users.raw_app_meta_data
-            $table->dateTime('last_sign_in_at', 6)->nullable()->after('app_metadata');
-            $table->dateTime('banned_until', 6)->nullable()->after('last_sign_in_at');
-        });
+        // idempotent: MariaDB DDL auto-commits, so a half-applied run must be re-runnable
+        if (! Schema::hasColumn('users', 'user_metadata')) {
+            Schema::table('users', function (Blueprint $table) {
+                $table->json('user_metadata')->nullable()->after('remember_token');     // auth.users.raw_user_meta_data
+                $table->json('app_metadata')->nullable()->after('user_metadata');       // auth.users.raw_app_meta_data
+                $table->dateTime('last_sign_in_at', 6)->nullable()->after('app_metadata');
+                $table->dateTime('banned_until', 6)->nullable()->after('last_sign_in_at');
+            });
+        }
+        Schema::dropIfExists('auth_one_time_tokens');
+        Schema::dropIfExists('auth_refresh_tokens');
+        Schema::dropIfExists('auth_sessions');
 
         Schema::create('auth_sessions', function (Blueprint $table) {
             $table->uuid('id')->primary();

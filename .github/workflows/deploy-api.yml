@@ -226,6 +226,9 @@ jobs:
           done
           [ -n "$PHP" ] || { echo "no php binary found"; exit 1; }
           echo "using $PHP ($($PHP -r 'echo PHP_VERSION;'))"
+          # Drop caches left by the previous release first: a stale bootstrap/cache/config.php
+          # made migrations run with the old DB settings (old collation) once already.
+          rm -f bootstrap/cache/config.php bootstrap/cache/routes-v7.php bootstrap/cache/events.php bootstrap/cache/packages.php bootstrap/cache/services.php
           if [ "$FRESH" = true ] && [ "$TARGET" = staging ]; then
             echo "migrate:fresh (staging only)"
             $PHP artisan migrate:fresh --force
