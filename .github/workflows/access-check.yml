@@ -1,0 +1,114 @@
+name: Access check (read-only)
+
+# শুধু যাচাই করে: কোনো data বদলায় না, কিছু deploy করে না।
+# Log-এ শুধু OK / MISSING / FAIL দেখায়, কোনো secret, host বা path না।
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/access-check.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 1. Secret ও variable আছে কিনা
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          MIGRATION_BUNDLE_KEY: ${{ secrets.MIGRATION_BUNDLE_KEY }}
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          PROD_DB_DATABASE: ${{ secrets.PROD_DB_DATABASE }}
+          PROD_DB_USERNAME: ${{ secrets.PROD_DB_USERNAME }}
+          PROD_DB_PASSWORD: ${{ secrets.PROD_DB_PASSWORD }}
+          DB_DATABASE: ${{ secrets.DB_DATABASE }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          STAGING_DB_DATABASE: ${{ secrets.STAGING_DB_DATABASE }}
+          STAGING_DB_USERNAME: ${{ secrets.STAGING_DB_USERNAME }}
+          STAGING_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SSH_PORT: ${{ vars.SSH_PORT }}
+          PROD_APP_URL: ${{ vars.PROD_APP_URL }}
+          STAGING_APP_URL: ${{ vars.STAGING_APP_URL }}
+          PROD_DEPLOY_PATH: ${{ vars.PROD_DEPLOY_PATH }}
+          STAGING_DEPLOY_PATH: ${{ vars.STAGING_DEPLOY_PATH }}
+          APP_URL: ${{ vars.APP_URL }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+        run: |
+          for n in SUPABASE_DB_URL SUPABASE_SERVICE_ROLE_KEY MIGRATION_BUNDLE_KEY CPANEL_HOST CPANEL_USER SSH_PRIVATE_KEY \
+                   PROD_DB_DATABASE PROD_DB_USERNAME PROD_DB_PASSWORD DB_DATABASE DB_USERNAME DB_PASSWORD \
+                   STAGING_DB_DATABASE STAGING_DB_USERNAME STAGING_DB_PASSWORD \
+                   SUPABASE_URL SSH_PORT PROD_APP_URL STAGING_APP_URL PROD_DEPLOY_PATH STAGING_DEPLOY_PATH APP_URL DEPLOY_PATH; do
+            if [ -n "${!n}" ]; then echo "OK       $n"; else echo "MISSING  $n"; fi
+          done
+          k="$MIGRATION_BUNDLE_KEY"; [ ${#k} -ge 40 ] && echo "OK       MIGRATION_BUNDLE_KEY length" || echo "WARN     MIGRATION_BUNDLE_KEY too short"
+          printf '%s' "$SSH_PRIVATE_KEY" | head -1 | grep -q -- '-----BEGIN' && echo "OK       SSH key format (OpenSSH/PEM)" || echo "FAIL     SSH key format (PPK বা ভুল কপি?)"
+          case "$SUPABASE_DB_URL" in *pooler.supabase.com*) echo "OK       SUPABASE_DB_URL is pooler (IPv4)";; *) echo "WARN     SUPABASE_DB_URL pooler না, GitHub থেকে connect নাও হতে পারে";; esac
+
+      - name: 2. Supabase database (read-only)
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          sudo apt-get -qq install -y postgresql-client >/dev/null 2>&1 || true
+          out=$(PGCONNECT_TIMEOUT=15 psql "$SUPABASE_DB_URL" -At -c "set default_transaction_read_only=on; select (select count(*) from public.orders)||' orders, '||(select count(*) from public.customers)||' customers, '||(select count(*) from auth.users)||' users'" 2>&1) \
+            && echo "OK       Supabase DB: $out" || { echo "FAIL     Supabase DB connect"; echo "$out" | grep -oiE 'password authentication failed|timeout|could not translate host name|Tenant or user not found|SSL' | head -1; }
+
+      - name: 3. Supabase API (service role)
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          c=$(curl -s -o /dev/null -w '%{http_code}' "$SUPABASE_URL/auth/v1/admin/users?per_page=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
+          [ "$c" = 200 ] && echo "OK       Supabase Auth admin (users পড়া যাবে)" || echo "FAIL     Supabase Auth admin HTTP $c"
+          c=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$SUPABASE_URL/storage/v1/object/list/product-images" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' -d '{"prefix":"","limit":1}')
+          [ "$c" = 200 ] && echo "OK       Supabase Storage (ছবি নামানো যাবে)" || echo "FAIL     Supabase Storage HTTP $c"
+
+      - name: 4. cPanel SSH ও server
+        env:
+          HOST: ${{ secrets.CPANEL_HOST }}
+          USER_: ${{ secrets.CPANEL_USER }}
+          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          PORT: ${{ vars.SSH_PORT }}
+          PDB: ${{ secrets.PROD_DB_DATABASE || secrets.DB_DATABASE }}
+          PUSER: ${{ secrets.PROD_DB_USERNAME || secrets.DB_USERNAME }}
+          PPASS: ${{ secrets.PROD_DB_PASSWORD || secrets.DB_PASSWORD }}
+          SDB: ${{ secrets.STAGING_DB_DATABASE }}
+          SUSER: ${{ secrets.STAGING_DB_USERNAME }}
+          SPASS: ${{ secrets.STAGING_DB_PASSWORD }}
+        run: |
+          mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/k && chmod 600 ~/.ssh/k
+          P="${PORT:-22}"
+          S="ssh -i $HOME/.ssh/k -p $P -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o BatchMode=yes $USER_@$HOST"
+          if ! $S 'echo ok' >/dev/null 2>/tmp/e; then
+            echo "FAIL     SSH connect (port $P)"; grep -oiE 'Permission denied|Connection refused|timed out|No route|Could not resolve' /tmp/e | head -1; exit 1
+          fi
+          echo "OK       SSH connect (port $P)"
+          $S 'bash -s' <<'R'
+          v(){ command -v "$1" >/dev/null 2>&1 && echo "OK       $1: $($2 2>&1 | head -1)" || echo "MISSING  $1"; }
+          v php "php -r echo(PHP_VERSION);"
+          for p in /opt/cpanel/ea-php83/root/usr/bin/php /opt/cpanel/ea-php84/root/usr/bin/php /opt/alt/php83/usr/bin/php /opt/alt/php84/usr/bin/php; do [ -x "$p" ] && echo "INFO     extra PHP: $p -> $($p -r 'echo PHP_VERSION;')"; done
+          v composer "composer --version"
+          v mysql "mysql --version"
+          v git "git --version"
+          v crontab "echo present"
+          php -m 2>/dev/null | grep -qiE '^pdo_mysql$' && echo "OK       php pdo_mysql" || echo "MISSING  php pdo_mysql"
+          for e in mbstring openssl bcmath curl zip fileinfo intl gd sodium; do php -m 2>/dev/null | grep -qi "^$e$" && echo "OK       php $e" || echo "MISSING  php $e"; done
+          echo "INFO     disk free in home: $(df -h ~ 2>/dev/null | awk 'NR==2{print $4}')"
+          [ -d ~/public_html ] && echo "OK       public_html আছে" || echo "MISSING  public_html"
+          R
+          dbcheck(){ # name user pass label
+            [ -z "$1" ] && { echo "SKIP     $4 DB (secret নেই)"; return; }
+            r=$($S "MYSQL_PWD='$3' mysql -u'$2' -h localhost -N -e 'select version(); select @@character_set_server, @@collation_server;' '$1'" 2>&1) \
+              && echo "OK       $4 MySQL login, server: $(echo "$r" | head -1), charset: $(echo "$r" | sed -n 2p)" \
+              || echo "FAIL     $4 MySQL login: $(echo "$r" | grep -oiE 'Access denied|Unknown database|Can.t connect' | head -1)"
+          }
+          dbcheck "$PDB" "$PUSER" "$PPASS" "Production"
+          dbcheck "$SDB" "$SUSER" "$SPASS" "Staging"
+          rm -f ~/.ssh/k
