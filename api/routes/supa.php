@@ -20,3 +20,7 @@ Route::middleware([SupaAuth::class])->group(function () {
 // /verify is opened from the e-mail link in a plain browser tab (no apikey/bearer).
 Route::get('auth/v1/verify', [AuthController::class, 'verify']);
 Route::get('auth/v1/health', fn () => response()->json(['version' => 'naturalcare-gotrue-compat', 'name' => 'GoTrue', 'description' => 'GoTrue-compatible auth']));
+
+// Edge Functions runtime replacement (each function authenticates the caller itself; the originals
+// were deployed with verify_jwt=false).
+Route::any('functions/v1/{name}', \App\Http\Controllers\EdgeController::class)->where('name', '[a-z0-9-]+');
