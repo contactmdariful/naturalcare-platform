@@ -10,5 +10,13 @@ return [
         'log-access-event' => \App\Edge\Fns\LogAccessEvent::class,
         'customer-auth' => \App\Edge\Fns\CustomerAuth::class,
         'check-courier-history' => \App\Edge\Fns\CheckCourierHistory::class,
+        'manage-user-roles' => \App\Edge\Fns\ManageUserRoles::class,
+        'manage-team' => \App\Edge\Fns\ManageTeam::class,
+        'abandoned-checkout' => \App\Edge\Fns\AbandonedCheckout::class,
+        'send-sms' => \App\Edge\Fns\SendSms::class,
+        'sms-retry' => \App\Edge\Fns\SmsRetry::class,
+        'meta-capi' => \App\Edge\Fns\MetaCapi::class,
+        'tiktok-events-api' => \App\Edge\Fns\TiktokEventsApi::class,
+        'order-status-notification' => \App\Edge\Fns\OrderStatusNotification::class,
     ],
 ];
