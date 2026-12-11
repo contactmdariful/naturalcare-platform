@@ -1,0 +1,46 @@
+name: Edge smoke test (staging, read-only)
+
+# Hits the ported /functions/v1/* endpoints on STAGING only, with checks that cannot send SMS, move money or change
+# business data: CORS preflight, auth gates (401/403), unknown records (404/400), public read endpoints.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        type: choice
+        options: [staging]
+        default: staging
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run edge smoke checks
+        env:
+          HOST: ${{ secrets.CPANEL_HOST }}
+          USER_: ${{ secrets.CPANEL_USER }}
+          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KEYPASS: ${{ secrets.SSH_KEY_PASSPHRASE }}
+          PORT: ${{ vars.SSH_PORT || secrets.SSH_PORT || '22' }}
+          DEPLOY_PATH: ${{ vars.STAGING_DEPLOY_PATH || secrets.STAGING_DEPLOY_PATH }}
+          BASE: https://staging.naturalcareltd.com/api/functions/v1
+        run: |
+          mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/k && chmod 600 ~/.ssh/k
+          [ -n "$KEYPASS" ] && ssh-keygen -p -P "$KEYPASS" -N '' -f ~/.ssh/k >/dev/null 2>&1
+          SECRET=$(ssh -i ~/.ssh/k -p $PORT -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o LogLevel=ERROR $USER_@$HOST "cat ~/$DEPLOY_PATH/.env.jwt")
+          echo "::add-mask::$SECRET"
+          TOKEN=$(SECRET="$SECRET" node -e '
+            const c=require("crypto"); const b=(o)=>Buffer.from(JSON.stringify(o)).toString("base64url");
+            const h=b({alg:"HS256",typ:"JWT"}), p=b({role:"service_role",iss:"naturalcare",iat:Math.floor(Date.now()/1e3),exp:Math.floor(Date.now()/1e3)+600});
+            process.stdout.write(h+"."+p+"."+c.createHmac("sha256",process.env.SECRET).update(h+"."+p).digest("base64url"));')
+          echo "::add-mask::$TOKEN"
+          export SVC="$TOKEN"
+          node scripts/edge-smoke.mjs
