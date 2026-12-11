@@ -124,13 +124,14 @@ class Locks extends Base
         return self::obj(['ok' => true, 'locked_at' => Casts::timestamptz($ts)]);
     }
 
+    /** The Postgres original referenced activity_logs.order_id / .message, which the live table lacks (it always errored); uses entity_type/entity_id/details instead. */
     public static function tryLockOrder(Ctx $ctx, ?string $id): bool
     {
-        if (DB::table('activity_logs')->where('order_id', $id)->where('action', 'attribution_recovery_lock')
+        if (DB::table('activity_logs')->where('entity_type', 'order')->where('entity_id', $id)->where('action', 'attribution_recovery_lock')
             ->where('created_at', '>', gmdate('Y-m-d H:i:s', time() - 300))->exists()) {
             return false;
         }
-        self::w($ctx)->insertRow('activity_logs', ['order_id' => $id, 'action' => 'attribution_recovery_lock', 'message' => 'Locked for recovery']);
+        self::w($ctx)->insertRow('activity_logs', ['entity_type' => 'order', 'entity_id' => $id, 'action' => 'attribution_recovery_lock', 'details' => ['message' => 'Locked for recovery']]);
 
         return true;
     }

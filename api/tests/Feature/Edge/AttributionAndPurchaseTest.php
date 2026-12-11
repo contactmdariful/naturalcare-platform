@@ -69,7 +69,7 @@ class AttributionAndPurchaseTest extends EdgeTestCase
             'source_platform' => 'facebook', 'source_campaign' => 'spring']);
         $lk = $this->call('POST', '/rest/v1/rpc/try_lock_order', [], [], [], $this->transformHeadersToServerVars($this->service() + ['Content-Type' => 'application/json', 'Accept' => 'application/json', 'apikey' => 'x']), json_encode(['_order_id' => $this->orderId]));
         $this->assertSame('true', trim($lk->getContent()), $lk->getStatusCode().' '.$lk->getContent());
-        DB::table('activity_logs')->where('order_id', $this->orderId)->delete();
+        DB::table('activity_logs')->where('entity_id', $this->orderId)->delete();
         $r = $this->fn('attribution-recovery', ['order_id' => $this->orderId], $this->service())->assertOk()->json();
         $this->assertTrue($r['updated'] ?? false, json_encode($r));
         $this->assertSame('repeat', $r['match_method']);
