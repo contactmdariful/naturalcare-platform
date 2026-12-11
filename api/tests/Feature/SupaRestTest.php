@@ -74,7 +74,7 @@ class SupaRestTest extends TestCase
         $o = $r->json()[0];
         $this->assertCount(2, $o['order_items']);
         $this->assertSame([], (array) $o['metadata']);
-        $this->assertSame('{"id":"'.$this->orderId.'","order_items":', substr($r->getContent(), 0, 63));
+        $this->assertSame('[{"id":"'.$this->orderId.'","order_items":', substr($r->getContent(), 0, 64)); // key order = select order
         $this->assertStringContainsString('"metadata":{}', $r->getContent()); // {} stays an object
     }
 

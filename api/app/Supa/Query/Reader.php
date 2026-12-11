@@ -271,7 +271,8 @@ class Reader
             return [$f['neg'] ? "NOT $sql" : $sql, $b];
         }
 
-        $bin = in_array($pg, ['text', 'enum'], true) ? ' COLLATE utf8mb4_bin' : '';
+        // columns are utf8mb4_bin, so eq/in/like are already case-sensitive like Postgres
+        $bin = '';
         $b = [];
         switch ($op) {
             case 'eq': case 'neq': case 'gt': case 'gte': case 'lt': case 'lte':
@@ -281,7 +282,7 @@ class Reader
                 break;
             case 'like': case 'ilike':
                 $b[] = str_replace('*', '%', $val);
-                $sql = "$expr LIKE ?".($op === 'like' ? ' COLLATE utf8mb4_bin' : ' COLLATE utf8mb4_unicode_ci');
+                $sql = $op === 'like' ? "$expr LIKE ?" : "$expr COLLATE utf8mb4_unicode_ci LIKE ?";
                 break;
             case 'match': case 'imatch':
                 $b[] = $val;
