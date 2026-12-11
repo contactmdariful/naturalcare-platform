@@ -76,6 +76,7 @@ jobs:
           HOST: ${{ secrets.CPANEL_HOST }}
           USER_: ${{ secrets.CPANEL_USER }}
           KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KEYPASS: ${{ secrets.SSH_KEY_PASSPHRASE }}
           PORT: ${{ vars.SSH_PORT || secrets.SSH_PORT }}
           PDB: ${{ secrets.PROD_DB_DATABASE || secrets.DB_DATABASE }}
           PUSER: ${{ secrets.PROD_DB_USERNAME || secrets.DB_USERNAME }}
@@ -85,6 +86,9 @@ jobs:
           SPASS: ${{ secrets.STAGING_DB_PASSWORD }}
         run: |
           mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/k && chmod 600 ~/.ssh/k
+          if [ -n "$KEYPASS" ]; then
+            ssh-keygen -p -P "$KEYPASS" -N '' -f ~/.ssh/k >/dev/null 2>&1 && echo "OK       SSH_KEY_PASSPHRASE দিয়ে key খোলা গেছে" || echo "FAIL     SSH_KEY_PASSPHRASE ভুল"
+          fi
           ok=""
           for P in ${PORT:-22 2222 21098}; do
             S="ssh -i $HOME/.ssh/k -p $P -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o BatchMode=yes $USER_@$HOST"
