@@ -83,7 +83,7 @@ class CreateOrderSecureTest extends EdgeTestCase
         $this->assertSame('DUPLICATE_PENDING_ORDER', $r['code']);
         $this->assertCount(1, $r['existing_orders']);
 
-        DB::table('blocked_entries')->insert(['type' => 'phone', 'value' => '8801722000222', 'reason' => 'fraud']);
+        DB::table('blocked_entries')->insert(['id' => (string) \Illuminate\Support\Str::uuid(), 'type' => 'phone', 'value' => '8801722000222', 'reason' => 'fraud']);
         $r2 = $this->fn('create-order-secure', $this->payload(['phone' => '01722000222', 'idempotency_key' => 'idem-0003']))->json();
         $this->assertSame('BLOCKED', $r2['code']);
         $this->assertSame('BLOCKED_PERMANENT', $r2['restriction_code']);
