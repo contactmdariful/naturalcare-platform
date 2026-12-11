@@ -131,7 +131,7 @@ class Locks extends Base
             ->where('created_at', '>', gmdate('Y-m-d H:i:s', time() - 300))->exists()) {
             return false;
         }
-        self::w($ctx)->insertRow('activity_logs', ['entity_type' => 'order', 'entity_id' => $id, 'action' => 'attribution_recovery_lock', 'details' => ['message' => 'Locked for recovery']]);
+        self::w($ctx)->insertRow('activity_logs', ['entity_type' => 'order', 'entity_id' => $id, 'action' => 'attribution_recovery_lock', 'details' => json_encode(['message' => 'Locked for recovery'])]);
 
         return true;
     }
