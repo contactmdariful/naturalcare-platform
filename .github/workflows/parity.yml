@@ -1,0 +1,61 @@
+name: Parity test (Supabase vs Laravel)
+
+# Runs identical supabase-js query chains against the live Supabase project and
+# the Laravel backend and diffs the JSON. Read-only on both sides.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        type: choice
+        options: [staging]
+        default: staging
+      only:
+        description: "regex: শুধু যে case গুলোর নাম মেলে (খালি = সব)"
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install the same supabase-js the frontend ships
+        run: |
+          mkdir -p /tmp/parity && cd /tmp/parity && npm init -y >/dev/null
+          npm install --silent @supabase/supabase-js@2.112.3
+
+      - name: Mint a Laravel service_role token and run the parity cases
+        env:
+          HOST: ${{ secrets.CPANEL_HOST }}
+          USER_: ${{ secrets.CPANEL_USER }}
+          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KEYPASS: ${{ secrets.SSH_KEY_PASSPHRASE }}
+          PORT: ${{ vars.SSH_PORT || secrets.SSH_PORT || '22' }}
+          DEPLOY_PATH: ${{ vars.STAGING_DEPLOY_PATH || secrets.STAGING_DEPLOY_PATH }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL || 'https://jwudzxastqtmigrymovr.supabase.co' }}
+          # the frontend's publishable (anon) key — public, it ships in the site's JS bundle
+          SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp3dWR6eGFzdHF0bWlncnltb3ZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3MjEwNzIsImV4cCI6MjEwMjI5NzA3Mn0.Qa-pVzRrRVEI9o4ZnVDvogEi2uSdGml5vZXhJcQNS8g
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          LARAVEL_URL: https://staging.naturalcareltd.com/api
+          SCHEMA_JSON: ${{ github.workspace }}/api/database/supabase/schema.json
+          ONLY: ${{ inputs.only }}
+        run: |
+          mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/k && chmod 600 ~/.ssh/k
+          [ -n "$KEYPASS" ] && ssh-keygen -p -P "$KEYPASS" -N '' -f ~/.ssh/k >/dev/null 2>&1
+          SECRET=$(ssh -i ~/.ssh/k -p $PORT -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o LogLevel=ERROR $USER_@$HOST "cat ~/$DEPLOY_PATH/.env.jwt")
+          echo "::add-mask::$SECRET"
+          TOKEN=$(SECRET="$SECRET" node -e '
+            const c=require("crypto"); const b=(o)=>Buffer.from(JSON.stringify(o)).toString("base64url");
+            const h=b({alg:"HS256",typ:"JWT"}), p=b({role:"service_role",iss:"naturalcare",iat:Math.floor(Date.now()/1e3),exp:Math.floor(Date.now()/1e3)+3600});
+            process.stdout.write(h+"."+p+"."+c.createHmac("sha256",process.env.SECRET).update(h+"."+p).digest("base64url"));')
+          echo "::add-mask::$TOKEN"
+          export LARAVEL_SERVICE_KEY="$TOKEN"
+          cp scripts/parity.mjs /tmp/parity/ && cd /tmp/parity && node parity.mjs
