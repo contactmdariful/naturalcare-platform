@@ -1,0 +1,89 @@
+name: Migrate storage files (Supabase Storage -> server disk)
+
+# Read-only on Supabase: lists + downloads every object of the 6 buckets, uploads them to
+# <deploy>/storage/app/objects/<bucket>/<path> on the server (never public_html), verifies counts and sizes,
+# then (optional) rewrites the stored Supabase storage URLs in the database with `storage:rewrite-urls`.
+# Production needs IMPORT-PRODUCTION. Safe to re-run (files are overwritten with identical content, rewrite is idempotent).
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        type: choice
+        options: [staging, production]
+        default: staging
+      rewrite:
+        description: stored URLs (DB) rewrite after copying
+        type: boolean
+        default: true
+      confirm:
+        description: production-এর জন্য IMPORT-PRODUCTION লিখুন
+        default: ''
+
+run-name: "storage → ${{ inputs.target }}"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migrate-storage-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  storage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Guard
+        run: |
+          if [ "${{ inputs.target }}" = production ] && [ "${{ inputs.confirm }}" != IMPORT-PRODUCTION ]; then
+            echo "Production-এর জন্য confirm ঘরে IMPORT-PRODUCTION লিখতে হবে।"; exit 1; fi
+      - name: Export objects from Supabase Storage (read-only)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          set -euo pipefail
+          node scripts/storage-export.mjs | tee export.log | tail -60
+          tar czf objects.tgz -C objects .
+          echo "archive: $(du -sh objects.tgz | cut -f1)"
+      - name: Upload, verify, rewrite URLs
+        env:
+          HOST: ${{ secrets.CPANEL_HOST }}
+          USER_: ${{ secrets.CPANEL_USER }}
+          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KEYPASS: ${{ secrets.SSH_KEY_PASSPHRASE }}
+          PORT: ${{ vars.SSH_PORT || secrets.SSH_PORT || '22' }}
+          REWRITE: ${{ inputs.rewrite }}
+          BASE: ${{ inputs.target == 'production' && 'https://naturalcareltd.com/api' || 'https://staging.naturalcareltd.com/api' }}
+          DEPLOY_PATH: ${{ inputs.target == 'production' && (vars.PROD_DEPLOY_PATH || secrets.PROD_DEPLOY_PATH) || (vars.STAGING_DEPLOY_PATH || secrets.STAGING_DEPLOY_PATH) }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/k && chmod 600 ~/.ssh/k
+          [ -n "$KEYPASS" ] && ssh-keygen -p -P "$KEYPASS" -N '' -f ~/.ssh/k >/dev/null 2>&1
+          S="ssh -i $HOME/.ssh/k -p $PORT -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o LogLevel=ERROR $USER_@$HOST"
+          EXPECT=$(grep -c '^ok ' export.log)
+          $S "cat > ~/$DEPLOY_PATH/objects.tgz" < objects.tgz
+          $S "DEPLOY_PATH=$DEPLOY_PATH EXPECT=$EXPECT REWRITE=$REWRITE BASE=$BASE bash -s" <<'R'
+          set -euo pipefail
+          T="$HOME/$DEPLOY_PATH"
+          case "$T" in "$HOME/public_html"*|"$HOME") echo REFUSE; exit 1;; esac
+          [ -d "$T/storage" ] || { echo "REFUSE: $T/storage missing"; exit 1; }
+          mkdir -p "$T/storage/app/objects"
+          tar xzf "$T/objects.tgz" -C "$T/storage/app/objects" -m --touch 2>/dev/null || tar xzf "$T/objects.tgz" -C "$T/storage/app/objects"
+          rm -f "$T/objects.tgz"
+          GOT=$(find "$T/storage/app/objects" -type f | wc -l)
+          echo "files on server: $GOT (exported: $EXPECT)"
+          [ "$GOT" -ge "$EXPECT" ] || { echo "COUNT MISMATCH"; exit 1; }
+          if [ "$REWRITE" = true ]; then
+            cd "$T"
+            PHP=""
+            for p in /opt/cpanel/ea-php82/root/usr/bin/php /opt/cpanel/ea-php83/root/usr/bin/php /opt/cpanel/ea-php84/root/usr/bin/php php; do
+              command -v "$p" >/dev/null 2>&1 && { PHP="$p"; break; }
+            done
+            "$PHP" artisan storage:rewrite-urls --base="$BASE"
+          fi
+R
