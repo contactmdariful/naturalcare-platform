@@ -61,4 +61,21 @@ edit('vite.config.ts', [
     ("      output: {\n        manualChunks: {",
      "      output: {\n        entryFileNames: 'assets/[hash].js',\n        chunkFileNames: 'assets/[hash].js',\n        manualChunks: {"),
 ])
+
+# Self-service "My profile" for every staff member (name, phone, picture, password, email) opened from the admin user menu.
+shutil.copy(here / 'MyProfileDialog.tsx', root / 'src/components/admin/MyProfileDialog.tsx')
+edit('src/components/admin/AdminLayout.tsx', [
+    ("import { Link, NavLink } from 'react-router-dom';",
+     "import { Link, NavLink } from 'react-router-dom';\nimport { AvatarImage } from '@/components/ui/avatar';\nimport { useMyProfile } from './MyProfileDialog';\nconst MyProfileDialog = lazy(() => import('./MyProfileDialog'));"),
+    ("  const { theme } = useAdminTheme();\n", "  const { theme } = useAdminTheme();\n  const [profileOpen, setProfileOpen] = useState(false);\n  const { data: myProfile } = useMyProfile();\n"),
+    ("  const userInitials = user?.email?.slice(0, 2).toUpperCase() || 'AD';",
+     "  const userInitials = (myProfile?.display_name || user?.email)?.slice(0, 2).toUpperCase() || 'AD';"),
+    ("                      <Avatar className=\"h-7 w-7\">\n                        <AvatarFallback className=\"bg-primary text-primary-foreground text-[10px] font-medium\">\n                          {userInitials}",
+     "                      <Avatar className=\"h-7 w-7\">\n                        {myProfile?.avatar_url && <AvatarImage src={myProfile.avatar_url} alt=\"\" />}\n                        <AvatarFallback className=\"bg-primary text-primary-foreground text-[10px] font-medium\">\n                          {userInitials}"),
+    ("                        {user?.email?.split('@')[0]}\n                      </span>", "                        {myProfile?.display_name || user?.email?.split('@')[0]}\n                      </span>"),
+    ("                    <DropdownMenuItem asChild>\n                      <Link to=\"/admin/settings\">Settings</Link>",
+     "                    <DropdownMenuItem onSelect={() => setProfileOpen(true)}>My profile</DropdownMenuItem>\n                    <DropdownMenuItem asChild>\n                      <Link to=\"/admin/settings\">Settings</Link>"),
+    ("            <main className=\"flex-1 min-w-0 p-4 md:p-5 lg:p-7 overflow-x-hidden bg-background\">",
+     "            {profileOpen && <Suspense fallback={null}><MyProfileDialog open={profileOpen} onOpenChange={setProfileOpen} /></Suspense>}\n            <main className=\"flex-1 min-w-0 p-4 md:p-5 lg:p-7 overflow-x-hidden bg-background\">"),
+])
 print('patched', root)
