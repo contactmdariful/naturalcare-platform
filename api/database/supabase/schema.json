@@ -2467,6 +2467,36 @@
      "pg": "timestamptz",
      "nullable": true,
      "default": "now()"
+    },
+    {
+     "name": "source",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "courier_data",
+     "pg": "jsonb",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "cached_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "expires_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "is_fallback",
+     "pg": "bool",
+     "nullable": false,
+     "default": "false"
     }
    ],
    "pk": [
@@ -2582,6 +2612,56 @@
      "name": "created_at",
      "pg": "timestamptz",
      "nullable": false,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
+  },
+  "ga4_status_events": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "status",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "report_key",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "range_key",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "error",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "latency_ms",
+     "pg": "int",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
      "default": "now()"
     }
    ],
@@ -3067,6 +3147,62 @@
      "key"
     ]
    ]
+  },
+  "messenger_leads": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "session_id",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "phone",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "name",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "source",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "is_test",
+     "pg": "bool",
+     "nullable": false,
+     "default": "false"
+    },
+    {
+     "name": "payload",
+     "pg": "jsonb",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": []
   },
   "meta_status_events": {
    "columns": [
@@ -5834,6 +5970,96 @@
     ]
    ]
   },
+  "security_alerts": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "alert_type",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "severity",
+     "pg": "text",
+     "nullable": false,
+     "default": "'medium'::text"
+    },
+    {
+     "name": "title",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "description",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "entity_type",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "entity_value",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "details",
+     "pg": "jsonb",
+     "nullable": true,
+     "default": "'{}'::jsonb"
+    },
+    {
+     "name": "status",
+     "pg": "text",
+     "nullable": false,
+     "default": "'new'::text"
+    },
+    {
+     "name": "dedupe_key",
+     "pg": "text",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "acknowledged_by",
+     "pg": "uuid",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "acknowledged_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "created_at",
+     "pg": "timestamptz",
+     "nullable": true,
+     "default": "now()"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "dedupe_key"
+    ]
+   ]
+  },
   "site_settings": {
    "columns": [
     {
@@ -6697,6 +6923,90 @@
     "id"
    ],
    "unique": []
+  },
+  "tracking_event_mappings": {
+   "columns": [
+    {
+     "name": "id",
+     "pg": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()"
+    },
+    {
+     "name": "internal_event",
+     "pg": "text",
+     "nullable": false,
+     "default": null
+    },
+    {
+     "name": "google_event_name",
+     "pg": "text",
+     "nullable": false,
+     "default": "''::text"
+    },
+    {
+     "name": "google_browser_enabled",
+     "pg": "bool",
+     "nullable": false,
+     "default": "true"
+    },
+    {
+     "name": "google_server_enabled",
+     "pg": "bool",
+     "nullable": false,
+     "default": "true"
+    },
+    {
+     "name": "tiktok_event_name",
+     "pg": "text",
+     "nullable": false,
+     "default": "''::text"
+    },
+    {
+     "name": "tiktok_browser_enabled",
+     "pg": "bool",
+     "nullable": false,
+     "default": "true"
+    },
+    {
+     "name": "tiktok_server_enabled",
+     "pg": "bool",
+     "nullable": false,
+     "default": "true"
+    },
+    {
+     "name": "meta_event_name",
+     "pg": "text",
+     "nullable": false,
+     "default": "''::text"
+    },
+    {
+     "name": "meta_browser_enabled",
+     "pg": "bool",
+     "nullable": false,
+     "default": "true"
+    },
+    {
+     "name": "meta_server_enabled",
+     "pg": "bool",
+     "nullable": false,
+     "default": "true"
+    },
+    {
+     "name": "is_active",
+     "pg": "bool",
+     "nullable": false,
+     "default": "true"
+    }
+   ],
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    [
+     "internal_event"
+    ]
+   ]
   },
   "tracking_event_queue": {
    "columns": [

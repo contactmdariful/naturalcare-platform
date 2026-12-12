@@ -88,6 +88,7 @@ class Rpc
             'order_cod_amount' => [Orders::class, 'orderCodAmount', ['_order_id' => ['uuid', self::R]], '--', 'definer'],
             'order_lock_heartbeat' => [Locks::class, 'orderLockHeartbeat', ['_order_id' => ['uuid', self::R]], '-U', 'definer'],
             'order_transition_allowed' => [Orders::class, 'orderTransitionAllowed', ['_from' => ['text', self::R], '_to' => ['text', self::R], '_hold_prev' => ['text', null], '_cancel_source' => ['text', null]], 'AU', 'invoker'],
+            'permanent_delete_abandoned' => [Incomplete::class, 'permanentDeleteAbandoned', ['_id' => ['uuid', self::R]], '-U', 'definer'],
             'permanent_delete_customers' => [Orders::class, 'permanentDeleteCustomers', ['_customer_ids' => ['uuid[]', self::R], '_reason' => ['text', self::R]], '-U', 'definer'],
             'permanent_delete_orders' => [Orders::class, 'permanentDeleteOrders', ['_order_ids' => ['uuid[]', self::R], '_reason' => ['text', self::R]], '-U', 'definer'],
             'prepare_reship' => [Orders::class, 'prepareReship', ['_order_id' => ['uuid', self::R], '_reason' => ['text', self::R]], '-U', 'definer'],

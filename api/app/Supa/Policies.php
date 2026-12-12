@@ -298,6 +298,10 @@ class Policies
             ['SELECT', self::A, "{a}.`key` IN ('site_info','shipping_rates','advance_payment_config','order_limit_config','checkout_otp_config','whatsapp_widget_config','call_center_config','homepage_landing','homepage_landing_slug','theme_config','risk_verification_config')", null],
             ['ALL', self::U, 'STAFF', 'STAFF'],
         ],
+        'security_alerts' => self::STAFF_ALL,
+        'tracking_event_mappings' => self::STAFF_ALL,
+        'messenger_leads' => self::STAFF_ALL,
+        'ga4_status_events' => self::STAFF_ALL,
         'sms_dedupe' => [['SELECT', self::U, 'STAFF', null]],
         'sms_logs' => [['SELECT', self::U, 'STAFF', null], ['ALL', self::U, 'STAFF', 'STAFF']],
         'spin_funnels' => [

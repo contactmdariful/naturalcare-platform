@@ -140,3 +140,38 @@ if 'TapHint' not in _t:
     _t = _t.replace('<Play className="w-9 h-9 ml-1" fill="currentColor" />\n                          </span>', '<Play className="w-9 h-9 ml-1" fill="currentColor" /><TapHint />\n                          </span>')
     _t = _t.replace('<Play className="w-9 h-9 ml-1" fill="currentColor" />\n                      </span>', '<Play className="w-9 h-9 ml-1" fill="currentColor" /><TapHint />\n                      </span>')
     _h.write_text(_t)
+
+# ---- admin: WhatsApp settings must be saveable (switch off) even when the saved number is international / invalid ----
+edit('src/components/admin/settings/WhatsAppSettings.tsx', [
+    ("    (intlNumber.length === 13 && intlNumber.startsWith('880'));", "    (intlNumber.length >= 10 && intlNumber.length <= 15);"),
+    ("  const liveWaActive = enabled && isValidNumber && intlNumber.length === 13;", "  const liveWaActive = enabled && isValidNumber && intlNumber.length >= 10;"),
+    ("    if (!isValidNumber) {\n      toast.error('Enter a valid Bangladeshi number (e.g. 01917646269 or 8801917646269)');", "    if (!isValidNumber && enabled) {\n      toast.error('Enter a valid WhatsApp number (e.g. 01917646269 or an international number)');"),
+    ("disabled={isSaving || !isValidNumber || !isValidDelay}", "disabled={isSaving || (!isValidNumber && enabled) || !isValidDelay}"),
+])
+
+# ---- Orders list: BD Courier rating (from the courier API via check-courier-history, cached 6h in fraud_check_cache) ----
+shutil.copy(here / 'OrderBdCourierRating.tsx', root / 'src/components/admin/orders/OrderBdCourierRating.tsx')
+edit('src/pages/admin/Orders.tsx', [
+    ("import { CustomerDeliveryPerformanceDetails, OrderRatingsBlock } from '@/components/admin/orders/OrderRatingsBlock';", "import { CustomerDeliveryPerformanceDetails, OrderRatingsBlock } from '@/components/admin/orders/OrderRatingsBlock';\nimport { OrderBdCourierRating } from '@/components/admin/orders/OrderBdCourierRating';"),
+    ("                          onDetails={() => setRatingDetailPhone(order.customer_phone)}\n                        />", "                          onDetails={() => setRatingDetailPhone(order.customer_phone)}\n                        />\n                        <OrderBdCourierRating phone={order.customer_phone} />"),
+])
+edit('src/components/admin/CustomerCourierRating.tsx', [
+    ("import { CustomerDeliveryPerformanceDetails } from './orders/OrderRatingsBlock';", "import { CustomerDeliveryPerformanceDetails } from './orders/OrderRatingsBlock';\nimport { OrderBdCourierRating } from './orders/OrderBdCourierRating';"),
+    ("    <h3 className=\"mb-3 text-sm font-semibold text-foreground\">Customer Delivery Performance</h3>", "    <h3 className=\"mb-3 text-sm font-semibold text-foreground\">Customer Delivery Performance</h3>\n    <div className=\"mb-3\"><OrderBdCourierRating phone={phone} /></div>"),
+])
+
+# ---- admin navigation: every Settings destination in the sidebars (mobile list was missing 6) and visible chips on phones ----
+import re as _re
+for _rel in ('src/components/admin/MobileAdminSidebar.tsx', 'src/components/admin/AdminSidebar.tsx'):
+    _p = root / _rel
+    _s = _p.read_text()
+    if 'SETTINGS_NAV.map' not in _s:
+        _s2 = _re.sub(r"const settingsSubItems = \[.*?\n\];", "const settingsSubItems = SETTINGS_NAV.map(({ title, url, icon }) => ({ title, url, icon }));", _s, count=1, flags=_re.S)
+        if _s2 == _s:
+            sys.exit(f"{_rel}: settingsSubItems array not found")
+        _s2 = "import { SETTINGS_NAV } from '@/lib/adminSettingsNav';\n" + _s2
+        _p.write_text(_s2)
+edit('src/pages/admin/Settings.tsx', [
+    ('className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:hidden [scrollbar-width:none]"', 'className="-mx-1 flex flex-wrap gap-2 px-1 pb-1 lg:hidden"'),
+    ('className={cn(\'flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium\'', 'className={cn(\'flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium\''),
+])

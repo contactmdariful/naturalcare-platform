@@ -44,7 +44,7 @@ class AdminSettingsWriteTest extends TestCase
 
     public function test_footer_settings_whatsapp_number_update(): void
     {
-        DB::table('footer_settings')->insert(['id' => 'f1111111-1111-4111-8111-111111111111', 'whatsapp_number' => '8801700000000', 'created_at' => gmdate('Y-m-d H:i:s')]);
+        DB::table('footer_settings')->insert(['id' => 'f1111111-1111-4111-8111-111111111111', 'whatsapp_number' => '8801700000000', 'updated_at' => gmdate('Y-m-d H:i:s')]);
         $this->flushHeaders();
         $this->patchJson('/rest/v1/footer_settings?id=eq.f1111111-1111-4111-8111-111111111111', ['whatsapp_number' => '8801917646269', 'whatsapp_message' => 'hi'], $this->h() + ['Prefer' => 'return=minimal'])->assertSuccessful();
         $this->assertSame('8801917646269', DB::table('footer_settings')->where('id', 'f1111111-1111-4111-8111-111111111111')->value('whatsapp_number'));
@@ -59,5 +59,25 @@ class AdminSettingsWriteTest extends TestCase
             $this->postJson('/rest/v1/site_settings?on_conflict=key', ['key' => $key, 'value' => $val + ['x' => 1]], $this->h() + ['Prefer' => 'resolution=merge-duplicates,return=minimal'])->assertSuccessful();
             $this->assertSame(1, DB::table('site_settings')->where('key', $key)->count());
         }
+    }
+
+    public function test_bd_courier_cache_alerts_mappings_tables_and_permanent_delete_work(): void
+    {
+        $this->flushHeaders();
+        $this->postJson('/rest/v1/fraud_check_cache?on_conflict=phone', ['phone' => '8801711000111', 'rating' => 80, 'total_deliveries' => 5, 'successful_deliveries' => 4, 'failed_deliveries' => 1,
+            'source' => 'courier', 'courier_data' => ['pathao' => ['success' => 4, 'cancel' => 1, 'total' => 5]], 'cached_at' => gmdate('c'), 'expires_at' => gmdate('c', time() + 3600)],
+            $this->h() + ['Prefer' => 'resolution=merge-duplicates,return=minimal'])->assertSuccessful();
+        $this->flushHeaders();
+        $r = $this->getJson('/rest/v1/fraud_check_cache?select=phone,rating,source,courier_data&phone=eq.8801711000111', $this->h())->assertOk()->json();
+        $this->assertSame(80, $r[0]['rating']);
+        $this->flushHeaders();
+        $this->getJson('/rest/v1/security_alerts?select=*&status=eq.new', $this->h())->assertOk();
+        $this->flushHeaders();
+        $m = $this->getJson('/rest/v1/tracking_event_mappings?select=*&order=internal_event.asc', $this->h())->assertOk()->json();
+        $this->assertNotEmpty($m);
+        DB::table('abandoned_checkouts')->insert(['id' => 'ac111111-1111-4111-8111-111111111111', 'visitor_id' => 'v1', 'cart_data' => '{}', 'customer_info' => '{}', 'status' => 'abandoned', 'is_deleted' => 1, 'created_at' => gmdate('Y-m-d H:i:s'), 'updated_at' => gmdate('Y-m-d H:i:s'), 'call_attempt_count' => 0]);
+        $this->flushHeaders();
+        $this->postJson('/rest/v1/rpc/permanent_delete_abandoned', ['_id' => 'ac111111-1111-4111-8111-111111111111'], $this->h())->assertSuccessful();
+        $this->assertSame(0, DB::table('abandoned_checkouts')->where('id', 'ac111111-1111-4111-8111-111111111111')->count());
     }
 }

@@ -265,4 +265,20 @@ class Incomplete extends Base
 
         return self::obj(['ok' => true]);
     }
+
+    /** Admin "Delete permanently" on an incomplete (abandoned) checkout: admins only, rows only, audited. */
+    public static function permanentDeleteAbandoned(Ctx $ctx, ?string $id): mixed
+    {
+        if ($ctx->uid === null || ! self::isAdmin($ctx->uid)) {
+            self::raise('Only an admin can permanently delete incomplete orders');
+        }
+        $row = DB::table('abandoned_checkouts')->where('id', $id)->first(['id']);
+        if (! $row) {
+            self::raise('incomplete order not found');
+        }
+        self::_incAudit($ctx, $id, 'deleted', null, null, 'permanent delete', 'admin');
+        self::w($ctx)->deleteWhere('abandoned_checkouts', ['id' => $id]);
+
+        return null;
+    }
 }
