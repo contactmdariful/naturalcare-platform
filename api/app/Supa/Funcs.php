@@ -21,7 +21,9 @@ class Funcs
         if ($uid === null) {
             return 'Staff';
         }
-        $t = DB::table('team_profiles')->where('user_id', $uid)->whereRaw("NULLIF(TRIM(full_name),'') IS NOT NULL")->value('full_name');
+        // display_name is what the Team page / My profile edit (added column); full_name is the original Postgres column
+        $t = DB::table('team_profiles')->where('user_id', $uid)->whereRaw("COALESCE(NULLIF(TRIM(display_name),''), NULLIF(TRIM(full_name),'')) IS NOT NULL")
+            ->selectRaw("COALESCE(NULLIF(TRIM(display_name),''), NULLIF(TRIM(full_name),'')) AS n")->value('n');
         if ($t !== null) {
             return trim($t);
         }

@@ -12,6 +12,7 @@ return [
         'check-courier-history' => \App\Edge\Fns\CheckCourierHistory::class,
         'manage-user-roles' => \App\Edge\Fns\ManageUserRoles::class,
         'manage-team' => \App\Edge\Fns\ManageTeam::class,
+        'my-profile' => \App\Edge\Fns\MyProfile::class,
         'abandoned-checkout' => \App\Edge\Fns\AbandonedCheckout::class,
         'send-sms' => \App\Edge\Fns\SendSms::class,
         'sms-retry' => \App\Edge\Fns\SmsRetry::class,
