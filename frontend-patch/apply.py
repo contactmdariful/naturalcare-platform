@@ -23,13 +23,14 @@ def edit(rel, pairs):
 shutil.copy(here / 'pollingRealtime.ts', root / 'src/integrations/supabase/pollingRealtime.ts')
 shutil.copy(here / 'backendFetch.ts', root / 'src/integrations/supabase/backendFetch.ts')
 
-edit('src/integrations/supabase/client.ts', [
-    ('const SUPABASE_URL = "https://jwudzxastqtmigrymovr.supabase.co";', f"const SUPABASE_URL = {URL_EXPR};"),
-    ("import { brokeredPreviewStorage } from './previewAuthStorage';", "import { brokeredPreviewStorage } from './previewAuthStorage';\nimport { PollingSocket } from './pollingRealtime';"),
-    ("    autoRefreshToken: true,\n  }\n});", "    autoRefreshToken: true,\n  },\n  realtime: { transport: PollingSocket as any },\n});"),
-    ("import { PollingSocket } from './pollingRealtime';", "import { PollingSocket } from './pollingRealtime';\nimport { backendFetch } from './backendFetch';"),
-    ("  realtime: { transport: PollingSocket as any },\n});", "  realtime: { transport: PollingSocket as any },\n  global: { fetch: backendFetch },\n});"),
-])
+if 'global: { fetch: backendFetch }' not in (root / 'src/integrations/supabase/client.ts').read_text():
+  edit('src/integrations/supabase/client.ts', [
+      ('const SUPABASE_URL = "https://jwudzxastqtmigrymovr.supabase.co";', f"const SUPABASE_URL = {URL_EXPR};"),
+      ("import { brokeredPreviewStorage } from './previewAuthStorage';", "import { brokeredPreviewStorage } from './previewAuthStorage';\nimport { PollingSocket } from './pollingRealtime';"),
+      ("    autoRefreshToken: true,\n  }\n});", "    autoRefreshToken: true,\n  },\n  realtime: { transport: PollingSocket as any },\n});"),
+      ("import { PollingSocket } from './pollingRealtime';", "import { PollingSocket } from './pollingRealtime';\nimport { backendFetch } from './backendFetch';"),
+      ("  realtime: { transport: PollingSocket as any },\n});", "  realtime: { transport: PollingSocket as any },\n  global: { fetch: backendFetch },\n});"),
+  ])
 edit('src/lib/backendConfig.ts', [
     ("export const BACKEND_URL = 'https://jwudzxastqtmigrymovr.supabase.co';", f"export const BACKEND_URL = {URL_EXPR};"),
 ])
@@ -37,4 +38,20 @@ edit('src/lib/abandonedCheckoutDraft.ts', [
     ("const url = `https://${projectRef}.supabase.co/functions/v1/abandoned-checkout`;", "const url = `${BACKEND_URL}/functions/v1/abandoned-checkout`;"),
 ])
 edit('index.html', [('    <link rel="preconnect" href="https://jwudzxastqtmigrymovr.supabase.co" />\n', '')])
+
+# Tracking chunks are optional: if an ad-blocker/extension/network blocks one, the storefront must keep working (originally the whole app went blank).
+edit('src/components/common/DeferredTracking.tsx', [
+    ("import { lazy, Suspense, useEffect, useState } from 'react';",
+     "import { lazy as reactLazy, Component, Suspense, useEffect, useState, type ComponentType, type ReactNode } from 'react';\n"
+     "const lazy = <T extends ComponentType<any>>(load: () => Promise<{ default: T }>) =>\n"
+     "  reactLazy(() => load().catch(() => ({ default: (() => null) as unknown as T })));\n"
+     "class TrackingBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {\n"
+     "  state = { failed: false };\n"
+     "  static getDerivedStateFromError() { return { failed: true }; }\n"
+     "  componentDidCatch() {}\n"
+     "  render() { return this.state.failed ? null : this.props.children; }\n"
+     "}"),
+    ("    <Suspense fallback={null}>\n      <MetaTrackingInit />", "    <TrackingBoundary><Suspense fallback={null}>\n      <MetaTrackingInit />"),
+    ("      <EngagementTracker />\n    </Suspense>", "      <EngagementTracker />\n    </Suspense></TrackingBoundary>"),
+])
 print('patched', root)
