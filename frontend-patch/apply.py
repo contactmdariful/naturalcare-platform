@@ -79,3 +79,64 @@ edit('src/components/admin/AdminLayout.tsx', [
      "            {profileOpen && <Suspense fallback={null}><MyProfileDialog open={profileOpen} onOpenChange={setProfileOpen} /></Suspense>}\n            <main className=\"flex-1 min-w-0 p-4 md:p-5 lg:p-7 overflow-x-hidden bg-background\">"),
 ])
 print('patched', root)
+
+# ---- fraud protection: device fingerprint + client signals + server-driven OTP -------------------------------------------
+shutil.copy(here / 'deviceFingerprint.ts', root / 'src/lib/deviceFingerprint.ts')
+def add_import(rel, after_marker):
+    p = root / rel
+    s = p.read_text()
+    line = "import { deviceExtras } from '@/lib/deviceFingerprint';\n"
+    if line not in s:
+        if after_marker not in s:
+            sys.exit(f"{rel}: import anchor missing")
+        s = s.replace(after_marker, after_marker + "\n" + line.rstrip("\n"), 1)
+        p.write_text(s)
+
+for rel, anchor in [
+    ('src/components/landing/InlineCheckoutSection.tsx', "import OtpVerificationModal from '@/components/checkout/OtpVerificationModal';"),
+    ('src/pages/funnel/VideoFunnelCheckout.tsx', "import OtpVerificationModal from '@/components/checkout/OtpVerificationModal';"),
+    ('src/pages/spin/SpinFunnelPage.tsx', "import OtpVerificationModal from '@/components/checkout/OtpVerificationModal';"),
+]:
+    add_import(rel, anchor)
+edit('src/components/landing/InlineCheckoutSection.tsx', [
+    ("            device_id: getDeviceId(),\n            attribution: { ...captureAttribution(), variant_id", "            device_id: getDeviceId(), ...deviceExtras(),\n            attribution: { ...captureAttribution(), variant_id"),
+    ("        if (code === 'BLOCKED') {\n          setLimitModal({ open: true, type: 'CUSTOMER_BLOCKED', message: merged.error });",
+     "        if (code === 'OTP_REQUIRED') {\n          setPendingSubmit(data);\n          setOtpModalOpen(true);\n          setIsSubmitting(false);\n          return;\n        }\n        if (code === 'BLOCKED') {\n          setLimitModal({ open: true, type: 'CUSTOMER_BLOCKED', message: merged.error });"),
+])
+edit('src/pages/spin/SpinFunnelPage.tsx', [("device_id:device,name:form.name.trim()", "device_id:device,...deviceExtras(),name:form.name.trim()")])
+edit('src/pages/funnel/VideoFunnelCheckout.tsx', [("          device_id: getDeviceId(),", "          device_id: getDeviceId(), ...deviceExtras(),")])
+edit('src/hooks/useCheckoutGuard.ts', [("            device_id: getDeviceId(),", "            device_id: getDeviceId(), ...deviceExtras(),")])
+add_import('src/hooks/useCheckoutGuard.ts', "import { getDeviceId } from '@/lib/deviceId';")
+edit('src/lib/fraudCheck.ts', [("        device_id: getDeviceId(),\n      },", "        device_id: getDeviceId(), ...deviceExtras(),\n      },")])
+add_import('src/lib/fraudCheck.ts', "import { getDeviceId } from '@/lib/deviceId';")
+_m = (root / 'src/main.tsx').read_text()
+if 'initDeviceIdentity' not in _m:
+    _m = _m.replace('import "./index.css";', 'import "./index.css";\nimport { initDeviceIdentity } from "./lib/deviceFingerprint";\nimport { getDeviceId } from "./lib/deviceId";', 1)
+    _m += """
+setTimeout(() => {
+  void initDeviceIdentity(getDeviceId, (id) => {
+    try { localStorage.setItem("mf_device_id", id); } catch { /* ignore */ }
+  });
+}, 800);
+"""
+    (root / 'src/main.tsx').write_text(_m)
+shutil.copy(here / 'DeviceBlockToggle.tsx', root / 'src/components/admin/DeviceBlockToggle.tsx')
+edit('src/pages/admin/BlockedEntries.tsx', [
+    ("  reason: string | null;\n  created_at: string;\n};", "  reason: string | null;\n  created_at: string;\n  expires_at?: string | null;\n};"),
+    ("                    {entry.reason || '—'}\n", "                    {entry.reason || '—'}{entry.expires_at ? ` · till ${format(new Date(entry.expires_at), 'dd MMM yyyy')}` : ' · permanent'}\n"),
+])
+
+# ---- video players: attention animation (zoom + ripple + tapping hand) on every landing-page player -------------------
+(root / 'src/styles').mkdir(exist_ok=True)
+shutil.copy(here / 'tapHint.css', root / 'src/styles/tapHint.css')
+shutil.copy(here / 'TapHint.tsx', root / 'src/components/common/TapHint.tsx')
+shutil.copy(here / 'LandingVideoPlayer.tsx', root / 'src/components/landing/LandingVideoPlayer.tsx')
+_h = root / 'src/components/landing/HeroSection.tsx'
+_t = _h.read_text()
+if 'TapHint' not in _t:
+    _t = _t.replace("import { handleTrackedCallClick }", "import TapHint from '@/components/common/TapHint';\nimport '@/styles/tapHint.css';\nimport { handleTrackedCallClick }", 1)
+    _t = _t.replace('className="w-20 h-20 rounded-full grid place-items-center text-[hsl(var(--accent-foreground))]', 'className="vtap-btn w-20 h-20 rounded-full grid place-items-center text-[hsl(var(--accent-foreground))]')
+    _t = _t.replace('<Play className="w-9 h-9 ml-1" fill="currentColor" />\n                            </span>', '<Play className="w-9 h-9 ml-1" fill="currentColor" /><TapHint />\n                            </span>')
+    _t = _t.replace('<Play className="w-9 h-9 ml-1" fill="currentColor" />\n                          </span>', '<Play className="w-9 h-9 ml-1" fill="currentColor" /><TapHint />\n                          </span>')
+    _t = _t.replace('<Play className="w-9 h-9 ml-1" fill="currentColor" />\n                      </span>', '<Play className="w-9 h-9 ml-1" fill="currentColor" /><TapHint />\n                      </span>')
+    _h.write_text(_t)
