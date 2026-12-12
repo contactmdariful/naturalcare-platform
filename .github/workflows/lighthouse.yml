@@ -1,0 +1,22 @@
+name: Lighthouse (public page, read-only)
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        default: https://naturalcareltd.com/
+jobs:
+  lh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npx -y lighthouse@12 "${{ inputs.url }}" --form-factor=mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=lh.json --quiet
+      - run: |
+          node -e '
+          const r=require("./lh.json"),a=r.audits;
+          for(const[k,c]of Object.entries(r.categories))console.log("SCORE",k,Math.round(c.score*100));
+          for(const k of["first-contentful-paint","largest-contentful-paint","total-blocking-time","cumulative-layout-shift","speed-index","interactive"])console.log("METRIC",k,a[k].displayValue);
+          for(const[k,x]of Object.entries(a)){if(x.score!==null&&x.score<0.9&&x.scoreDisplayMode!=="informative"&&x.scoreDisplayMode!=="notApplicable"&&x.scoreDisplayMode!=="manual"){
+            console.log("AUDIT",k,x.score,"|",x.title,"|",x.displayValue||"");
+            for(const i of(x.details?.items||[]).slice(0,6))console.log("   -",(i.url||i.node?.snippet||i.source?.url||i.label||JSON.stringify(i)).toString().slice(0,140),i.wastedBytes?("save "+Math.round(i.wastedBytes/1024)+"KB"):"",i.totalBytes?("size "+Math.round(i.totalBytes/1024)+"KB"):"");}}'
