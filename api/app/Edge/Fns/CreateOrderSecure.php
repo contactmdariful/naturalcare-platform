@@ -298,6 +298,7 @@ class CreateOrderSecure extends EdgeFn
     private function createUnderLock(Sb $sb, array $b, Req $req, string $phone, ?string $deviceId, ?string $clientIp, ?string $userAgent, ?string $idem,
         ?array $funnel, ?array $spinOffer, ?array $spinFunnel, array $selectedProduct, \Closure $releaseLock): Response
     {
+        $deviceFp = CR::sanitizeFp($b['device_fp'] ?? null);
         $decision = CR::evaluate($sb, ['phone' => $phone, 'deviceId' => $deviceId, 'ip' => $clientIp, 'fp' => $b['device_fp'] ?? null,
             'name' => $b['name'] ?? null, 'address' => $b['address'] ?? null,
             'productIds' => array_column($b['items'], 'product_id')]);
@@ -652,7 +653,7 @@ class CreateOrderSecure extends EdgeFn
         $name = $b['name'];
         $address = trim((string) ($b['address'] ?? ''));
         Bg::defer(function () use ($sb, $phone, $name, $address, $deviceId, $orderId, $itemRows, $customerType, $successRate, $threshold, $totalDeliveries, $deliveredCount,
-            $requireAdvance, $advanceAmount, $requireOtp, $otpSatisfied, $clientIp, $userAgent, $advanceType, $risk, $manualReviewStatus, $velocity) {
+            $requireAdvance, $advanceAmount, $requireOtp, $otpSatisfied, $clientIp, $userAgent, $advanceType, $risk, $manualReviewStatus, $velocity, $deviceFp) {
             $customerId = null;
             try {
                 $cr = Registry::invoke('check-courier-history', ['phone' => $phone, 'action' => 'upsert', 'name' => $name,
