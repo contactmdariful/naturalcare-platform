@@ -7,6 +7,8 @@ let bad = 0; const ok = (l, c, x = '') => { console.log(`${c ? 'PASS' : 'FAIL'} 
 const rest = async (p, init = {}) => { const r = await fetch(`${API}/rest/v1/${p}`, { ...init, headers: { apikey: 'x', authorization: `Bearer ${SVC}`, 'content-type': 'application/json', prefer: 'return=representation' } }); const t = await r.text(); let j; try { j = JSON.parse(t); } catch {} return { s: r.status, j, t }; };
 const pages = (process.argv[2] || '/lx/ultrahot').split(',');
 const phones = [];
+const ADBLOCK = process.env.ADBLOCK === '1'; // simulate an ad-blocker that kills every request whose URL mentions tiktok/facebook/pixel
+if (ADBLOCK) console.log('info  ad-blocker simulation ON');
 const sm = (await rest('site_settings?select=id,value&key=eq.meta_tracking_config')).j?.[0];
 if (sm) await rest(`site_settings?id=eq.${sm.id}`, { method: 'PATCH', body: JSON.stringify({ value: { ...sm.value, server_capi_enabled: false, purchase_on_confirm_enabled: false } }) });
 const prod = (await rest('products?select=id,stock_quantity&is_active=eq.true&order=created_at.asc&limit=50')).j || [];
@@ -16,7 +18,7 @@ try {
   for (const [i, p] of pages.entries()) {
     const phone = `0179${Math.floor(Math.random() * 9000000) + 1000000}`; phones.push(phone);
     const ctx = await b.newContext({ ...devices['Pixel 7'] });
-    await ctx.route('**/*', (r) => (/^https?:\/\/([^/]*\.)?(facebook\.(net|com)|tiktok\.com|tiktokcdn\.com|google-analytics\.com|googletagmanager\.com|doubleclick\.net)\//i.test(r.request().url()) ? r.abort() : r.continue()));
+    await ctx.route('**/*', (r) => (ADBLOCK && /tiktok|fbevents|pixel|facebook|analytics|gtag|gtm/i.test(r.request().url()) ? r.abort() : /^https?:\/\/([^/]*\.)?(facebook\.(net|com)|tiktok\.com|tiktokcdn\.com|google-analytics\.com|googletagmanager\.com|doubleclick\.net)\//i.test(r.request().url()) ? r.abort() : r.continue()));
     const pg = await ctx.newPage(); const calls = []; const errs = [];
     pg.on('requestfailed', (r) => { if (!/facebook|tiktok|google|doubleclick/i.test(r.url())) errs.push('reqfail ' + r.url().slice(-60)); });
     pg.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED/.test(m.text())) errs.push('console: ' + m.text().slice(0, 140)); });

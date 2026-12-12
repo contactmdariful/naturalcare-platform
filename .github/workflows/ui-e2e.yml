@@ -5,6 +5,9 @@ name: Checkout in a real browser (staging only, self-cleaning)
 on:
   workflow_dispatch:
     inputs:
+      adblock:
+        description: simulate an ad-blocker (1/0)
+        default: '0'
       paths:
         default: /lx/ultrahot,/jx/joint-fix,/jc/joint-fix-care,/lx/joint-fix1,/sl/sladak
 
@@ -30,6 +33,7 @@ jobs:
           PORT: ${{ vars.SSH_PORT || secrets.SSH_PORT || '22' }}
           DEPLOY_PATH: ${{ vars.STAGING_DEPLOY_PATH || secrets.STAGING_DEPLOY_PATH }}
           BASE: https://staging.naturalcareltd.com
+          ADBLOCK: ${{ inputs.adblock }}
         run: |
           mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/k && chmod 600 ~/.ssh/k
           [ -n "$KEYPASS" ] && ssh-keygen -p -P "$KEYPASS" -N '' -f ~/.ssh/k >/dev/null 2>&1
