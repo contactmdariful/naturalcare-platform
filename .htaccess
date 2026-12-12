@@ -53,7 +53,9 @@ Options -Indexes
   </FilesMatch>
   # HTML must always revalidate so deployments go live immediately
   <FilesMatch "\.(html)$">
-    Header set Cache-Control "no-cache, must-revalidate"
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
   </FilesMatch>
 
   # ----- Security headers -----
