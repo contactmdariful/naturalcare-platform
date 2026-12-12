@@ -9,6 +9,19 @@ type Row = { phone: string; rating: number | null; total_deliveries: number | nu
 let chain: Promise<unknown> = Promise.resolve();
 const queue = <T,>(fn: () => Promise<T>): Promise<T> => { const p = chain.then(fn, fn); chain = p.catch(() => undefined); return p; };
 
+const num = (v: unknown) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+/** courier_data may come back as an object keyed by courier, a list, or a JSON string; show only entries we can read. */
+const splitText = (raw: unknown): string => {
+  let d: unknown = raw;
+  if (typeof d === 'string') { try { d = JSON.parse(d); } catch { return ''; } }
+  if (!d || typeof d !== 'object') return '';
+  const entries: [string, any][] = Array.isArray(d)
+    ? (d as any[]).map((v, i) => [String(v?.name ?? v?.courier ?? v?.provider ?? ''), v] as [string, any]).filter(([n], i) => n !== '' || i < 0)
+    : Object.entries(d as Record<string, any>);
+  return entries.filter(([n, v]) => n && v && typeof v === 'object')
+    .map(([n, v]) => `${n}: ${num(v.success ?? v.success_parcel ?? v.delivered)}✓ ${num(v.cancel ?? v.cancelled_parcel ?? v.cancelled)}✕`).join(' · ');
+};
+
 const read = async (phone: string): Promise<Row | null> => {
   const { data } = await supabase.from('fraud_check_cache').select('phone, rating, total_deliveries, successful_deliveries, failed_deliveries, source, courier_data, expires_at').eq('phone', phone).maybeSingle();
   return (data as unknown as Row | null) ?? null;
@@ -37,7 +50,7 @@ export function OrderBdCourierRating({ phone }: { phone: string }) {
   const rating = data?.rating ?? null;
   const fresh = !data || data.source === 'new_customer' || total === 0;
   const tone = fresh ? 'text-muted-foreground' : rating != null && rating >= 80 ? 'text-primary' : rating != null && rating >= 60 ? 'text-amber-600' : 'text-destructive';
-  const split = data?.courier_data ? Object.entries(data.courier_data).map(([n, v]) => `${n}: ${v.success}✓ ${v.cancel}✕`).join(' · ') : '';
+  const split = splitText(data?.courier_data);
   return <div className="mt-1 flex max-w-[220px] items-center gap-1 text-[10px]" onClick={(e) => e.stopPropagation()}>
     <div className="min-w-0 flex-1 rounded border border-border px-1.5 py-1" title={split || 'BD Courier rating'}>
       <div className="text-[9px] uppercase tracking-wide text-muted-foreground">BD Courier</div>

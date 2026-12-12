@@ -175,3 +175,8 @@ edit('src/pages/admin/Settings.tsx', [
     ('className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:hidden [scrollbar-width:none]"', 'className="-mx-1 flex flex-wrap gap-2 px-1 pb-1 lg:hidden"'),
     ('className={cn(\'flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium\'', 'className={cn(\'flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium\''),
 ])
+
+# friendlier empty state for the store-history block (it is not the BD Courier rating)
+edit('src/components/admin/orders/OrderRatingsBlock.tsx', [
+    ('<p className="text-muted-foreground">Data unavailable</p>;\n  return <div className="space-y-1">', '<p className="text-muted-foreground">Store history: no delivered/cancelled orders yet</p>;\n  return <div className="space-y-1">'),
+])
