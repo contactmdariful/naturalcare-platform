@@ -1,27 +1,20 @@
-name: Lighthouse (public page, read-only)
+name: Lighthouse all landing pages (public, read-only)
 on:
   workflow_dispatch:
     inputs:
-      url:
-        default: https://naturalcareltd.com/
+      base:
+        default: https://naturalcareltd.com
+      paths:
+        default: /,/jc/joint-fix-care,/jx/joint-fix,/lx/ultrahot,/gx/ultrahot,/lx/joint-fix1,/gx/joint-fix1,/sl/sladak,/v/sladak,/spin/sladak,/checkout
 jobs:
   lh:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - run: npx -y lighthouse@12 "${{ inputs.url }}" --form-factor=mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=lh.json --quiet
-      - run: |
-          node -e '
-          const r=require("./lh.json"),a=r.audits;
-          for(const[k,c]of Object.entries(r.categories))console.log("SCORE",k,Math.round(c.score*100));
-          for(const k of["first-contentful-paint","largest-contentful-paint","total-blocking-time","cumulative-layout-shift","speed-index","interactive"])console.log("METRIC",k,a[k].displayValue);
-          const l=a["largest-contentful-paint-element"].details?.items||[];
-          for(const t of l){ if(t.items)for(const i of t.items){ if(i.node)console.log("LCPEL",i.node.snippet,i.node.selector); if(i.phase)console.log("LCPPHASE",i.phase,i.percent,i.timing||""); } }
-          console.log("HTMLHEADERS", JSON.stringify(a["network-requests"].details.items.slice(0,1).map(i=>[i.url,i.statusCode,i.transferSize])));
-          const walk=(n,d)=>{for(const[u,c]of Object.entries(n)){console.log("CHAIN"," ".repeat(d)+(c.request?.url||u).slice(0,110),Math.round(c.request?.endTime? (c.request.endTime-c.request.startTime)*1000:0)+"ms");if(c.children)walk(c.children,d+1);}};
-          const nt=a["network-dependency-tree-insight"]?.details?.items?.[0]?.value?.chains;if(nt)walk(nt,0);
-          for(const[k,x]of Object.entries(a)){if(0)if(x.score!==null&&x.score<0.9&&x.scoreDisplayMode!=="informative"&&x.scoreDisplayMode!=="notApplicable"&&x.scoreDisplayMode!=="manual"){
-            console.log("AUDIT",k,x.score,"|",x.title,"|",x.displayValue||"");
-            for(const i of(x.details?.items||[]).slice(0,6))console.log("   -",(i.url||i.node?.snippet||i.source?.url||i.label||JSON.stringify(i)).toString().slice(0,140),i.wastedBytes?("save "+Math.round(i.wastedBytes/1024)+"KB"):"",i.totalBytes?("size "+Math.round(i.totalBytes/1024)+"KB"):"");}}'
+      - run: node scripts/lh-multi.mjs
+        env:
+          BASE: ${{ inputs.base }}
+          PATHS: ${{ inputs.paths }}
