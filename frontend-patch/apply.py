@@ -180,3 +180,18 @@ edit('src/pages/admin/Settings.tsx', [
 edit('src/components/admin/orders/OrderRatingsBlock.tsx', [
     ('<p className="text-muted-foreground">Data unavailable</p>;\n  return <div className="space-y-1">', '<p className="text-muted-foreground">Store history: no delivered/cancelled orders yet</p>;\n  return <div className="space-y-1">'),
 ])
+
+# store-history block removed: only the courier (BD Courier) rating is shown
+_o = root / 'src/pages/admin/Orders.tsx'
+_t = _o.read_text()
+_blk = _re.search(r"[ \t]*<OrderRatingsBlock\b.*?/>\n", _t, _re.S)
+if _blk:
+    _o.write_text(_t.replace(_blk.group(0), "", 1))
+edit('src/components/admin/CustomerCourierRating.tsx', [
+    ("<h3 className=\"mb-3 text-sm font-semibold text-foreground\">Customer Delivery Performance</h3>", "<h3 className=\"mb-3 text-sm font-semibold text-foreground\">Customer Courier Rating</h3>"),
+])
+_c = root / 'src/components/admin/CustomerCourierRating.tsx'
+_ct = _c.read_text()
+_ct = _re.sub(r"\s*<CustomerDeliveryPerformanceDetails phone=\{phone\} />", "", _ct)
+_ct = _ct.replace("import { CustomerDeliveryPerformanceDetails } from './orders/OrderRatingsBlock';\n", "")
+_c.write_text(_ct)
