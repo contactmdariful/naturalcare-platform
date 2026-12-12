@@ -54,4 +54,11 @@ edit('src/components/common/DeferredTracking.tsx', [
     ("    <Suspense fallback={null}>\n      <MetaTrackingInit />", "    <TrackingBoundary><Suspense fallback={null}>\n      <MetaTrackingInit />"),
     ("      <EngagementTracker />\n    </Suspense>", "      <EngagementTracker />\n    </Suspense></TrackingBoundary>"),
 ])
+
+# Neutral file names: ad-blockers filter by URL words (pixel, gtm, tiktok, analytics, tracking...). Several storefront-critical chunks
+# were named after tracking modules, so a filter hit blanked the page. Hash-only names cannot match any word-based rule.
+edit('vite.config.ts', [
+    ("      output: {\n        manualChunks: {",
+     "      output: {\n        entryFileNames: 'assets/[hash].js',\n        chunkFileNames: 'assets/[hash].js',\n        manualChunks: {"),
+])
 print('patched', root)
