@@ -1,0 +1,13 @@
+name: Public REST read (anon, read-only)
+on:
+  workflow_dispatch:
+    inputs:
+      base: { default: 'https://naturalcareltd.com' }
+      path: { default: '/api/rest/v1/footer_settings?select=*' }
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          case "${{ inputs.path }}" in /api/rest/v1/*) ;; *) echo bad path; exit 1;; esac
+          curl -s -H 'apikey: x' -H 'Accept: application/json' "${{ inputs.base }}${{ inputs.path }}" | head -c 3000; echo
