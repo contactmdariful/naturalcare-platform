@@ -1812,6 +1812,12 @@
      "pg": "timestamptz",
      "nullable": true,
      "default": null
+    },
+    {
+     "name": "fp_hash",
+     "pg": "text",
+     "nullable": true,
+     "default": null
     }
    ],
    "pk": [
@@ -4283,6 +4289,12 @@
     {
      "name": "recovered_at",
      "pg": "timestamptz",
+     "nullable": true,
+     "default": null
+    },
+    {
+     "name": "device_fp",
+     "pg": "text",
      "nullable": true,
      "default": null
     }

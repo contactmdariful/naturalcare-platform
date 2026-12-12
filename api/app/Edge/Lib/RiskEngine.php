@@ -136,6 +136,9 @@ class RiskEngine
             if ($graph['cancelledOrders'] >= 2) {
                 $signals[] = ['code' => 'cancellations', 'label' => $graph['cancelledOrders'].' cancelled/returned orders in history', 'points' => 20];
             }
+            if (count($graph['phones']) === 2) {
+                $signals[] = ['code' => 'second_phone_on_device', 'label' => 'A different phone number was used on this device before', 'points' => 15];
+            }
             if (count($graph['phones']) > 2) {
                 $signals[] = ['code' => 'multiple_phones', 'label' => count($graph['phones']).' phone numbers linked to this device', 'points' => 20];
             }
@@ -152,6 +155,9 @@ class RiskEngine
                 $signals[] = ['code' => 'flagged_ip', 'label' => 'IP address previously flagged', 'points' => 15];
             }
         }
+        foreach (self::contentSignals($sb, $input) as $s) {
+            $signals[] = $s;
+        }
         $courier = $input['courier'] ?? null;
         if ($courier && ! $courier['isNew'] && $courier['totalOrders'] > 0) {
             $t = U::num($input['courierThreshold'] ?? null);
@@ -165,6 +171,68 @@ class RiskEngine
         $decision = ($level === 'block' && $cfg['autoBlock']) ? 'block' : ($level === 'normal' ? 'allow' : 'review');
 
         return compact('score', 'level', 'signals', 'decision', 'degraded');
+    }
+
+    /**
+     * Fingerprint / form-content / client signals. Each is weak on its own (a real customer can trigger one); together they reach the
+     * review threshold, which asks the customer for an SMS OTP. Reasons are for staff only and are never shown to the customer.
+     *
+     * @return list<array{code:string,label:string,points:int}>
+     */
+    public static function contentSignals(Sb $sb, array $input): array
+    {
+        $out = [];
+        $phone = (string) ($input['phone'] ?? '');
+        $deviceId = $input['deviceId'] ?? null;
+        $fp = CheckoutRestrictions::sanitizeFp($input['fp'] ?? null);
+        if ($fp) {
+            try {
+                $since = U::iso(U::nowMs() - 30 * 86400 * 1000);
+                $rows = $sb->from('orders')->select('customer_phone, device_id')->eq('device_fp', $fp)->eq('is_deleted', false)->gte('created_at', $since)->limit(50)->get()->data ?? [];
+                foreach ($rows as $r) {
+                    if (($r['customer_phone'] ?? null) !== $phone || ($deviceId && ($r['device_id'] ?? null) !== $deviceId)) {
+                        $out[] = ['code' => 'fingerprint_reuse', 'label' => 'Same device fingerprint seen with a different phone or device id', 'points' => 25];
+                        break;
+                    }
+                }
+            } catch (\Throwable $e) {
+                error_log('risk fingerprint lookup failed: '.$e->getMessage());
+            }
+        }
+        $name = trim((string) ($input['name'] ?? ''));
+        if ($name !== '') {
+            $letters = preg_replace('/[^\p{L}]/u', '', $name) ?? '';
+            $lower = mb_strtolower($letters);
+            $junk = mb_strlen($letters) < 3
+                || preg_match('/^(.)\1{2,}$/u', $lower)
+                || preg_match('/^(test|testing|asdf|asd|qwer|qwerty|xxx|abc|abcd|fake|demo|none|null|name|nam)$/u', $lower)
+                || (preg_match('/^[a-z]+$/', $lower) && mb_strlen($lower) >= 5 && ! preg_match('/[aeiouy]/', $lower));
+            if ($junk) {
+                $out[] = ['code' => 'junk_name', 'label' => 'Name looks fake or meaningless', 'points' => 20];
+            }
+        }
+        $addr = trim((string) ($input['address'] ?? ''));
+        if ($addr !== '' && mb_strlen($addr) < 12) {
+            $out[] = ['code' => 'short_address', 'label' => 'Delivery address is unusually short', 'points' => 10];
+        }
+        $local = preg_replace('/^(\+?88)?0?/', '', $phone) ?? '';
+        if ($local !== '' && (preg_match('/(\d)\1{5,}/', $local) || str_contains('0123456789876543210', substr($local, -7)) || str_contains('0123456789876543210', substr($local, -8, 6)))) {
+            $out[] = ['code' => 'pattern_phone', 'label' => 'Phone number is a repeated or sequential pattern', 'points' => 25];
+        }
+        $cs = is_array($input['clientSignals'] ?? null) ? $input['clientSignals'] : [];
+        $fill = U::num($cs['fill_ms'] ?? null);
+        if ($fill !== null && $fill >= 0 && $fill < 3500) {
+            $out[] = ['code' => 'fast_fill', 'label' => 'Form filled in under 3.5 seconds', 'points' => 15];
+        }
+        if (($cs['webdriver'] ?? null) === true) {
+            $out[] = ['code' => 'automation', 'label' => 'Browser looks automated', 'points' => 40];
+        }
+        $tz = isset($cs['tz']) && is_string($cs['tz']) ? $cs['tz'] : '';
+        if ($tz !== '' && ! in_array($tz, ['Asia/Dhaka', 'Asia/Dacca'], true)) {
+            $out[] = ['code' => 'timezone_mismatch', 'label' => 'Device time zone is not Bangladesh (VPN or abroad)', 'points' => 15];
+        }
+
+        return $out;
     }
 
     public static function blockMessage(): string

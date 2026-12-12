@@ -250,6 +250,8 @@ class CreateOrderSecure extends EdgeFn
 
         // ── 2. Restrictions (device-aware) + atomic lock
         $deviceId = CR::sanitizeDeviceId($b['device_id'] ?? null);
+        $deviceFp = CR::sanitizeFp($b['device_fp'] ?? null);
+        $clientSignals = is_array($b['client_signals'] ?? null) ? $b['client_signals'] : [];
         $lockKey = 'checkout:'.($deviceId ?: 'nodev').':'.$phone;
         $lockAcquired = false;
         try {
@@ -277,10 +279,27 @@ class CreateOrderSecure extends EdgeFn
         }
     }
 
+    /** risk_config.otp_on_risk (default on) and SMS must be enabled, otherwise customers could never complete the OTP. */
+    private function otpOnRiskEnabled(Sb $sb): bool
+    {
+        try {
+            $risk = $sb->from('site_settings')->select('value')->eq('key', 'risk_config')->maybeSingle()->data['value'] ?? null;
+            if (is_array($risk) && ($risk['otp_on_risk'] ?? null) === false) {
+                return false;
+            }
+            $sms = $sb->from('site_settings')->select('value')->eq('key', 'sms_config')->maybeSingle()->data['value'] ?? null;
+
+            return is_array($sms) && ($sms['is_enabled'] ?? null) === true;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
     private function createUnderLock(Sb $sb, array $b, Req $req, string $phone, ?string $deviceId, ?string $clientIp, ?string $userAgent, ?string $idem,
         ?array $funnel, ?array $spinOffer, ?array $spinFunnel, array $selectedProduct, \Closure $releaseLock): Response
     {
-        $decision = CR::evaluate($sb, ['phone' => $phone, 'deviceId' => $deviceId, 'ip' => $clientIp,
+        $decision = CR::evaluate($sb, ['phone' => $phone, 'deviceId' => $deviceId, 'ip' => $clientIp, 'fp' => $b['device_fp'] ?? null,
+            'name' => $b['name'] ?? null, 'address' => $b['address'] ?? null,
             'productIds' => array_column($b['items'], 'product_id')]);
 
         if (! $decision['allowed']) {
@@ -419,7 +438,8 @@ class CreateOrderSecure extends EdgeFn
         // ── 4b. Risk engine
         $riskCfg = RiskEngine::readConfig($sb);
         $risk = RiskEngine::assess($sb, [
-            'phone' => $phone, 'deviceId' => $deviceId, 'ip' => $clientIp,
+            'phone' => $phone, 'deviceId' => $deviceId, 'ip' => $clientIp, 'fp' => $b['device_fp'] ?? null, 'clientSignals' => $b['client_signals'] ?? null,
+            'name' => $b['name'] ?? null, 'address' => $b['address'] ?? null,
             'courier' => $ratingCheckEnabled ? ['totalOrders' => $totalDeliveries, 'successRate' => $successRate, 'isNew' => $isFallback || $totalDeliveries === 0] : null,
             'courierThreshold' => $mediumThreshold,
         ], $riskCfg);
@@ -438,6 +458,14 @@ class CreateOrderSecure extends EdgeFn
             return $this->businessError(['error' => RiskEngine::blockMessage(), 'code' => 'RISK_BLOCKED', 'restriction_code' => 'RISK_BLOCKED']);
         }
 
+        // Suspicious (review level or worse) → ask for an SMS OTP when SMS can actually be sent; otherwise the order still goes to manual review.
+        $riskOtp = false;
+        if (! $requireOtp && in_array($risk['level'], ['review', 'high', 'block'], true) && $this->otpOnRiskEnabled($sb)) {
+            $requireOtp = true;
+            $riskOtp = true;
+            $riskLevel = 'suspicious';
+        }
+
         $velocityNeedsReview = $velocityCfg['enabled'] && $velocity['exceeded'];
         $needsReview = $flaggedByRating || $risk['decision'] === 'review' || $velocityNeedsReview;
         $manualReviewStatus = $needsReview ? 'pending_review' : 'none';
@@ -452,7 +480,7 @@ class CreateOrderSecure extends EdgeFn
                 $this->logDecision($sb, $logBase + ['otp_satisfied' => false, 'ip_address' => $clientIp, 'user_agent' => $userAgent]);
                 $releaseLock();
 
-                return $this->businessError(['error' => 'নতুন কাস্টমার হিসেবে অর্ডার করতে মোবাইল OTP ভেরিফাই করুন।', 'code' => 'OTP_REQUIRED']);
+                return $this->businessError(['error' => $riskOtp ? 'নিরাপত্তার জন্য আপনার মোবাইল নম্বরটি OTP দিয়ে ভেরিফাই করুন।' : 'নতুন কাস্টমার হিসেবে অর্ডার করতে মোবাইল OTP ভেরিফাই করুন।', 'code' => 'OTP_REQUIRED', 'reason' => $riskOtp ? 'risk' : 'new_customer']);
             }
             $otpRow = $sb->from('otp_verifications')->select('id, phone, expires_at, consumed_at')->eq('token_hash', U::sha256($token))->maybeSingle()->data;
             $valid = $otpRow && $otpRow['phone'] === $phone && empty($otpRow['consumed_at']) && (U::ms($otpRow['expires_at']) ?? 0) > U::nowMs();
@@ -519,7 +547,7 @@ class CreateOrderSecure extends EdgeFn
             'shipping_district' => $none($b['district'] ?? null), 'shipping_area' => $none($b['area'] ?? null),
             'shipping_zone' => ($b['free_shipping'] ?? false) ? 'inside_dhaka' : $none($b['shipping_zone'] ?? null),
             'shipping_cost' => U::n0($b['shipping_cost'] ?? null), 'subtotal' => U::n0($b['subtotal'] ?? null), 'total' => U::n0($b['total'] ?? null),
-            'notes' => $none($b['notes'] ?? null), 'device_id' => $deviceId, 'ip_address' => $clientIp, 'user_agent' => $userAgent,
+            'notes' => $none($b['notes'] ?? null), 'device_id' => $deviceId, 'device_fp' => $deviceFp, 'ip_address' => $clientIp, 'user_agent' => $userAgent,
             'risk_score' => $risk_score, 'risk_level' => $riskLevel, 'manual_review_status' => $manualReviewStatus,
             'customer_rating' => $rating !== null ? (float) $rating : null, 'is_flagged' => $needsReview,
             'requires_advance_payment' => false, 'advance_payment_status' => 'not_required', 'advance_payment_amount' => null, 'payment_method' => 'cod',
@@ -645,7 +673,7 @@ class CreateOrderSecure extends EdgeFn
                     error_log('apply_stock_delta failed: '.json_encode($r->error));
                 }
             }
-            CR::recordDeviceLink($sb, $deviceId, $phone, $customerId, true);
+            CR::recordDeviceLink($sb, $deviceId, $phone, $customerId, true, $deviceFp);
             $this->logDecision($sb, [
                 'phone' => $phone, 'customer_type' => $customerType, 'success_rate' => $successRate, 'threshold' => $threshold,
                 'total_orders' => $totalDeliveries, 'delivered_orders' => $deliveredCount,

@@ -55,6 +55,22 @@ class CheckoutRestrictions
         return preg_match('/^[0-9a-fA-F-]{20,64}$/', $v) ? strtolower($v) : null;
     }
 
+    /** Client fingerprint hash (hex). Never trusted alone: see evaluate() for how it is used. */
+    public static function sanitizeFp(mixed $raw): ?string
+    {
+        $v = is_string($raw) ? strtolower(trim($raw)) : '';
+
+        return preg_match('/^[0-9a-f]{24,64}$/', $v) ? $v : null;
+    }
+
+    /** lower-case, punctuation/space-insensitive text used to recognise the same person typing the same name/address again */
+    public static function normText(mixed $s): string
+    {
+        $t = mb_strtolower(trim((string) $s));
+
+        return trim(preg_replace('/[\s\p{P}]+/u', ' ', $t) ?? '');
+    }
+
     public static function readOrderLimitConfig(Sb $sb): array
     {
         $fallback = ['enabled' => false, 'maxOrders' => 1, 'windowHours' => 24, 'releaseOnConfirm' => true,
@@ -119,9 +135,12 @@ class CheckoutRestrictions
         return array_values(array_filter(array_map(fn ($r) => $r['device_id'] ?? null, $d)));
     }
 
-    private static function isPermanentlyBlocked(Sb $sb, ?string $phone, ?string $deviceId, ?string $ip, array $devices): array
+    private static function isPermanentlyBlocked(Sb $sb, ?string $phone, ?string $deviceId, ?string $ip, array $devices, ?string $fp = null): array
     {
         $values = [];
+        if ($fp) {
+            $values['fp:'.$fp] = true;
+        }
         if ($phone) {
             $values[$phone] = true;
         }
@@ -194,7 +213,8 @@ class CheckoutRestrictions
         $linkedDevices = $phone ? self::linkedDevicesForPhone($sb, $phone) : [];
         $linkedPhones = $deviceId ? self::linkedPhonesForDevice($sb, $deviceId) : [];
 
-        $perm = self::isPermanentlyBlocked($sb, $phone ?: null, $deviceId, $ip, $linkedDevices);
+        $fp = self::sanitizeFp($input['fp'] ?? null);
+        $perm = self::isPermanentlyBlocked($sb, $phone ?: null, $deviceId, $ip, $linkedDevices, $fp);
         if ($perm['blocked']) {
             return ['allowed' => false, 'code' => 'BLOCKED_PERMANENT', 'reason' => $perm['reason'], 'matched_by' => $perm['matched_by'],
                 'orders' => [], 'retry_after_seconds' => null];
@@ -249,6 +269,21 @@ class CheckoutRestrictions
                 ->in('device_id', array_map('strval', array_keys($devices)))->eq('is_deleted', false)
                 ->in('status', self::WINDOW_STATUSES)->gte('created_at', $since)->order('created_at', ['ascending' => true])->limit(50)->get()->data ?? [];
             $push(array_values(array_filter($data, fn ($r) => ! isset($seen[$r['id']]))), 'device');
+        }
+
+        // Fingerprint match: a cleared device id / private window / new browser profile on the same phone. A fingerprint alone is not unique
+        // (identical phone models), so it only counts as "the same device" when the same IP, name or address comes with it.
+        if ($fp) {
+            $nName = self::normText($input['name'] ?? '');
+            $nAddr = self::normText($input['address'] ?? '');
+            $rows = $sb->from('orders')->select('id, order_number, status, created_at, customer_name, customer_address, ip_address')
+                ->eq('device_fp', $fp)->eq('is_deleted', false)->in('status', self::WINDOW_STATUSES)->gte('created_at', $since)
+                ->order('created_at', ['ascending' => true])->limit(50)->get()->data ?? [];
+            $strong = array_values(array_filter($rows, fn ($r) => ! isset($seen[$r['id']]) && (
+                ($ip && ($r['ip_address'] ?? null) === $ip)
+                || ($nName !== '' && self::normText($r['customer_name'] ?? '') === $nName)
+                || (mb_strlen($nAddr) >= 10 && self::normText($r['customer_address'] ?? '') === $nAddr))));
+            $push($strong, 'device');
         }
 
         $productIds = self::sanitizeProductIds($input['productIds'] ?? null);
@@ -309,7 +344,7 @@ class CheckoutRestrictions
         return floor($n) == $n ? (string) (int) $n : (string) $n;
     }
 
-    public static function recordDeviceLink(Sb $sb, ?string $deviceId, string $phone, ?string $customerId = null, bool $countOrder = false): void
+    public static function recordDeviceLink(Sb $sb, ?string $deviceId, string $phone, ?string $customerId = null, bool $countOrder = false, ?string $fp = null): void
     {
         $deviceId = self::sanitizeDeviceId($deviceId);
         if (! $deviceId || ! $phone) {
@@ -320,6 +355,9 @@ class CheckoutRestrictions
             $now = U::iso();
             if (! empty($existing['id'])) {
                 $upd = ['last_seen_at' => $now];
+                if ($fp) {
+                    $upd['fp_hash'] = $fp;
+                }
                 if ($countOrder) {
                     $upd['last_order_at'] = $now;
                     $upd['order_count'] = (int) ($existing['order_count'] ?? 0) + 1;
@@ -331,7 +369,7 @@ class CheckoutRestrictions
             } else {
                 $sb->from('customer_devices')->insert([
                     'device_id' => $deviceId, 'phone' => $phone, 'customer_id' => $customerId,
-                    'order_count' => $countOrder ? 1 : 0, 'last_order_at' => $countOrder ? $now : null,
+                    'order_count' => $countOrder ? 1 : 0, 'last_order_at' => $countOrder ? $now : null, 'fp_hash' => $fp,
                 ])->get();
             }
         } catch (\Throwable $e) {

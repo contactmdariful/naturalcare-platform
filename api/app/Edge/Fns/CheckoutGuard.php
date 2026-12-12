@@ -48,7 +48,7 @@ class CheckoutGuard extends EdgeFn
         $ip = $req->ip ?: null;
         $productIds = CR::sanitizeProductIds($body['product_ids'] ?? null);
 
-        $decision = CR::evaluate($sb, ['phone' => $phone ?: null, 'deviceId' => $deviceId, 'ip' => $ip, 'productIds' => $productIds]);
+        $decision = CR::evaluate($sb, ['phone' => $phone ?: null, 'deviceId' => $deviceId, 'ip' => $ip, 'productIds' => $productIds, 'fp' => $body['device_fp'] ?? null]);
         $contact = $this->readContact($sb);
         $velocityCfg = Velocity::readConfig($sb);
         // Advisory only — the preflight never records an attempt.
