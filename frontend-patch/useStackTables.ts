@@ -20,11 +20,17 @@ export function labelStackTables(root: ParentNode = document) {
 export function useStackTables(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
-    let raf = 0;
-    const run = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => labelStackTables()); };
-    const mo = new MutationObserver(run);
+    let timer: number | undefined;
+    const schedule = () => { if (timer) return; timer = window.setTimeout(() => { timer = undefined; labelStackTables(); }, 250); };
+    const mo = new MutationObserver((muts) => {
+      for (const m of muts) {
+        for (const n of Array.from(m.addedNodes)) {
+          if (n.nodeType === 1 && ((n as Element).tagName === 'TABLE' || (n as Element).querySelector?.('table'))) { schedule(); return; }
+        }
+      }
+    });
     mo.observe(document.body, { childList: true, subtree: true });
     labelStackTables();
-    return () => { mo.disconnect(); cancelAnimationFrame(raf); };
+    return () => { mo.disconnect(); if (timer) clearTimeout(timer); };
   }, [enabled]);
 }

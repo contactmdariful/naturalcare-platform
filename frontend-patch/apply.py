@@ -318,3 +318,11 @@ if 'AdminLoading' not in _at:
     _at = _at.replace('<Suspense fallback={null}>\n                <Routes>', "<Suspense fallback={typeof window !== 'undefined' && window.location.pathname.startsWith('/admin') ? <AdminLoadingFallback /> : null}>\n                <Routes>", 1)
     _at = _at.replace('import { lazy, Suspense } from "react";', 'import { lazy, Suspense } from "react";\nimport AdminLoadingFallback from "@/components/admin/AdminLoading";', 1)
     _a.write_text(_at)
+
+# --- perf: visible fallback for lazy mobile sidebar + prefetch it on idle ---
+_l3 = root / 'src/components/admin/AdminLayout.tsx'
+_t3 = _l3.read_text()
+if 'sidebar-fallback' not in _t3:
+    _t3 = _t3.replace("<Suspense fallback={null}>\n                <MobileAdminSidebar", "<Suspense fallback={<div data-testid=\"sidebar-fallback\" className=\"p-6 text-sm text-muted-foreground\">Loading…</div>}>\n                <MobileAdminSidebar", 1)
+    _t3 = _t3.replace("const MobileAdminSidebar = lazy(() => import('./MobileAdminSidebar'));", "const MobileAdminSidebar = lazy(() => import('./MobileAdminSidebar'));\nif (typeof window !== 'undefined') { const _pf = () => { import('./MobileAdminSidebar').catch(() => {}); }; ((window as any).requestIdleCallback || ((f: any) => setTimeout(f, 1500)))(_pf); }", 1)
+    _l3.write_text(_t3)
