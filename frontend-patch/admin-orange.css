@@ -54,3 +54,20 @@
   .admin-shell [data-testid="incomplete-card"] { border-radius: 18px; }
   .admin-shell [data-testid="incomplete-card"] button { min-height: 40px; border-radius: 12px; }
 }
+
+/* every admin table with 3+ columns becomes stacked cards on phones (no horizontal scrolling, nothing hidden) */
+@media (max-width: 767px) {
+  .admin-shell table[data-stack] { display: block; width: 100%; min-width: 0 !important; }
+  .admin-shell table[data-stack] thead { display: none; }
+  .admin-shell table[data-stack] tbody { display: flex; flex-direction: column; gap: 10px; }
+  .admin-shell table[data-stack] tbody tr { display: flex; flex-direction: column; gap: 9px; padding: 14px; border: 1px solid hsl(var(--border)); border-radius: 16px; background: hsl(var(--card)); box-shadow: var(--admin-shadow-card); }
+  .admin-shell table[data-stack] tbody td { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 0 !important; border: 0 !important; font-size: 13px; text-align: right; min-width: 0; max-width: none; width: auto !important; overflow-wrap: anywhere; }
+  .admin-shell table[data-stack] tbody td[data-label]:not([data-label=""])::before { content: attr(data-label); flex: none; max-width: 40%; text-align: left; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: hsl(var(--muted-foreground)); padding-top: 2px; }
+  .admin-shell table[data-stack] tbody td:last-child:not(:first-child) { border-top: 1px solid hsl(var(--border)) !important; padding-top: 10px !important; justify-content: flex-end; flex-wrap: wrap; }
+  .admin-shell table[data-stack] tbody td[colspan] { display: block; text-align: center; padding: 18px 0 !important; }
+  .admin-shell table[data-stack] tbody td button, .admin-shell table[data-stack] tbody td a[role="button"] { min-height: 38px; }
+  .admin-shell div:has(> table[data-stack]) { overflow: visible !important; }
+  .admin-shell :is(.admin-card, .rounded-xl, .rounded-lg, .rounded-2xl):has(> div > table[data-stack]), .admin-shell :is(.admin-card, .rounded-xl, .rounded-lg):has(> table[data-stack]) { border: 0 !important; background: transparent !important; box-shadow: none !important; overflow: visible !important; }
+  .admin-shell input:not([type="checkbox"]):not([type="radio"]), .admin-shell select, .admin-shell textarea { font-size: 16px; }
+}
+@media (max-width: 767px) { .admin-shell table[data-stack] tbody td[data-label="Actions"]::before, .admin-shell table[data-stack] tbody td[data-label="Action"]::before { display: none; } }

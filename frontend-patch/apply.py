@@ -286,3 +286,10 @@ if 'admin-orange.css' not in _lt:
         </nav>"""
     _lt = _lt[:_m.start()] + _new + _lt[_m.end():]
     _l.write_text(_lt)
+
+shutil.copy(here / 'useStackTables.ts', root / 'src/hooks/useStackTables.ts')
+_lt = _l.read_text()
+if 'useStackTables' not in _lt:
+    _lt = _lt.replace("import './admin-orange.css';", "import './admin-orange.css';\nimport { useStackTables } from '@/hooks/useStackTables';", 1)
+    _lt = _lt.replace("  const navLoc = useLocation();\n", "  const navLoc = useLocation();\n  useStackTables(isMobile);\n", 1)
+    _l.write_text(_lt)
