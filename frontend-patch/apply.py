@@ -392,3 +392,11 @@ const trackingMenuItems = [
     _mt = _mt.replace('<ScrollArea className="flex-1">', '<ScrollArea className="flex-1 min-h-0 overflow-y-auto">', 1)
     _mt = _mt.replace('<div className="flex flex-col h-full bg-background">', '<div className="flex flex-col h-full max-h-[100dvh] min-h-0 bg-background">', 1)
     _ms.write_text(_mt)
+
+# --- fix: lead product lookup selected product_images.is_primary (column missing in MariaDB schema) -> no products/images in Incomplete ---
+_rp = root / 'src/lib/resolveLeadProduct.ts'
+_rt = _rp.read_text()
+if 'thumbnail_url' not in _rt:
+    _rt = _rt.replace("'id, name, name_en, price, product_images(url, is_primary, sort_order)'", "'id, name, name_en, price, image_url, thumbnail_url, product_images(url, image_url, sort_order)'", 1)
+    _rt = _rt.replace("image_url: imgs[0]?.url || null,", "image_url: p.image_url || p.thumbnail_url || imgs[0]?.url || imgs[0]?.image_url || null,", 1)
+    _rp.write_text(_rt)
