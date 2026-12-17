@@ -123,7 +123,7 @@
 /* desktop orders: ONE compact line per order (grid rows; every field and control kept) */
 @media (min-width: 1100px) {
   .orders-reference .orders-table, .orders-reference .orders-table thead, .orders-reference .orders-table tbody { display: block; width: 100%; min-width: 0; }
-  .orders-reference .orders-table thead tr, .orders-reference .orders-table tbody tr { display: grid; grid-template-columns: 30px 118px minmax(250px, 1.5fr) minmax(130px, 1fr) 190px 104px minmax(190px, 1.1fr) 84px; align-items: center; column-gap: 8px; width: 100%; }
+  .orders-reference .orders-table thead tr, .orders-reference .orders-table tbody tr { display: grid; grid-template-columns: 30px 132px minmax(260px, 1.4fr) minmax(130px, 1fr) 250px 104px minmax(290px, 1.3fr) 84px; align-items: center; column-gap: 8px; width: 100%; }
   .orders-reference .orders-table thead th, .orders-reference .orders-table tbody td { width: auto !important; min-width: 0; padding: 7px 4px !important; vertical-align: middle !important; overflow: hidden; }
   .orders-reference .orders-table tbody td[colspan] { grid-column: 1 / -1; }
   .orders-reference .orders-table tbody tr { border-bottom: 1px solid hsl(var(--border)); min-height: 64px; }
@@ -133,7 +133,7 @@
   .orders-reference .orders-table td:nth-child(3) > div > div.mt-1.flex { grid-column: 2; grid-row: 1 / span 4; max-width: 190px; }
   .orders-reference .orders-table td:nth-child(2) time { display: inline; margin: 0; }
   .orders-reference .orders-table td:nth-child(2) > div.mt-1\.5 { margin-top: 2px; }
-  .orders-reference .orders-table td:nth-child(5) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px; row-gap: 2px; align-items: center; }
+  .orders-reference .orders-table td:nth-child(5) { display: grid; grid-template-columns: minmax(110px, 1fr) auto; column-gap: 6px; row-gap: 2px; align-items: center; }
   .orders-reference .orders-table td:nth-child(5) > button { grid-column: 1; }
   .orders-reference .orders-table td:nth-child(5) > div.mt-1.w-28 { grid-column: 1; margin-top: 0 !important; width: 100%; }
   .orders-reference .orders-table td:nth-child(5) > div.mt-1:not(.w-28) { grid-column: 2; grid-row: 1 / span 2; margin-top: 0 !important; }
