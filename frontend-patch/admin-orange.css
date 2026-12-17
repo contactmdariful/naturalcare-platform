@@ -167,3 +167,4 @@
   .orders-reference .orders-actions button { width: 36px; height: 36px; min-width: 36px; border-radius: 10px; flex: none; }
   .orders-reference .orders-actions button.orders-confirm-btn { width: auto; padding: 0 12px; gap: 6px; font-size: 12px; font-weight: 700; border-radius: 10px; }
 }
+@media (min-width: 1100px) { .orders-reference .orders-table td:nth-child(5) > div.mt-1:not(.w-28) * { white-space: nowrap; } }
