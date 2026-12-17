@@ -400,3 +400,28 @@ if 'thumbnail_url' not in _rt:
     _rt = _rt.replace("'id, name, name_en, price, product_images(url, is_primary, sort_order)'", "'id, name, name_en, price, image_url, thumbnail_url, product_images(url, image_url, sort_order)'", 1)
     _rt = _rt.replace("image_url: imgs[0]?.url || null,", "image_url: p.image_url || p.thumbnail_url || imgs[0]?.url || imgs[0]?.image_url || null,", 1)
     _rp.write_text(_rt)
+
+# --- orders: labelled Confirm button (same handler) ---
+_o3 = root / 'src/pages/admin/Orders.tsx'
+_t3o = _o3.read_text()
+if 'orders-confirm-btn' not in _t3o:
+    _old = '''                          <Button
+                            size="icon"
+                            className="h-8 w-8 rounded-full"
+                            title="Approve (confirm order)" aria-label="Approve (confirm order)"
+                            disabled={approvingId === order.id}
+                            onClick={() => approveOrder(order)}
+                          >
+                            {approvingId === order.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                          </Button>'''
+    _new = '''                          <Button
+                            size="sm"
+                            className="orders-confirm-btn"
+                            title="Approve (confirm order)" aria-label="Approve (confirm order)"
+                            disabled={approvingId === order.id}
+                            onClick={() => approveOrder(order)}
+                          >
+                            {approvingId === order.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}<span>Confirm</span>
+                          </Button>'''
+    if _old not in _t3o: sys.exit('approve button anchor not found')
+    _o3.write_text(_t3o.replace(_old, _new, 1))

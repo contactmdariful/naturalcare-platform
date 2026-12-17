@@ -123,8 +123,8 @@
 /* desktop orders: ONE compact line per order (grid rows; every field and control kept) */
 @media (min-width: 1100px) {
   .orders-reference .orders-table, .orders-reference .orders-table thead, .orders-reference .orders-table tbody { display: block; width: 100%; min-width: 0; }
-  .orders-reference .orders-table thead tr, .orders-reference .orders-table tbody tr { display: grid; grid-template-columns: 30px 132px minmax(260px, 1.4fr) minmax(130px, 1fr) 250px 104px minmax(290px, 1.3fr) 84px; align-items: center; column-gap: 8px; width: 100%; }
-  .orders-reference .orders-table thead th, .orders-reference .orders-table tbody td { width: auto !important; min-width: 0; padding: 7px 4px !important; vertical-align: middle !important; overflow: hidden; }
+  .orders-reference .orders-table thead tr, .orders-reference .orders-table tbody tr { display: grid; grid-template-columns: 30px 132px minmax(250px, 1.3fr) minmax(150px, 1fr) 240px 120px minmax(270px, 1.2fr) 172px; align-items: start; column-gap: 10px; width: 100%; }
+  .orders-reference .orders-table thead th, .orders-reference .orders-table tbody td { width: auto !important; min-width: 0; padding: 7px 4px !important; vertical-align: middle !important; overflow: visible; }
   .orders-reference .orders-table tbody td[colspan] { grid-column: 1 / -1; }
   .orders-reference .orders-table tbody tr { border-bottom: 1px solid hsl(var(--border)); min-height: 64px; }
   .orders-reference .orders-table td:nth-child(3) > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; }
@@ -150,4 +150,20 @@
 @media (min-width: 768px) and (max-width: 1099px) {
   .orders-reference .orders-table td { padding-top: 8px !important; padding-bottom: 8px !important; vertical-align: middle !important; }
   .orders-reference .orders-table td:nth-child(6) dl > div:nth-child(n+3) { display: none; }
+}
+
+/* orders desktop polish: visible actions, aligned BD Courier box */
+@media (min-width: 1100px) {
+  .orders-reference .orders-table thead th { align-self: center; }
+  .orders-reference .orders-table tbody tr { padding: 10px 6px; transition: background .12s; }
+  .orders-reference .orders-table tbody tr:hover { background: hsl(var(--primary) / .035); }
+  .orders-reference .orders-table td:nth-child(3) > div { grid-template-columns: minmax(0, 1fr) 188px; }
+  .orders-reference .orders-table td:nth-child(3) > div > div.mt-1.flex { align-self: start; width: 188px; max-width: 188px; gap: 4px; }
+  .orders-reference .orders-table td:nth-child(3) > div > div.mt-1.flex > div { background: hsl(var(--card)); border-color: hsl(var(--border)); border-radius: 10px; padding: 6px 8px; font-size: 11px; line-height: 1.35; }
+  .orders-reference .orders-table td:nth-child(3) > div > div.mt-1.flex > div > div:first-child { font-size: 9.5px; letter-spacing: .06em; margin-bottom: 2px; }
+  .orders-reference .orders-table td:nth-child(3) > div > div.mt-1.flex > div [class*="justify-between"] { font-size: 12px; }
+  .orders-reference .orders-table td:nth-child(8) { overflow: visible; text-align: right; }
+  .orders-reference .orders-actions { display: flex; flex-direction: row; flex-wrap: nowrap; justify-content: flex-end; align-items: center; gap: 6px; border: 0; background: transparent; padding: 0; width: 100%; }
+  .orders-reference .orders-actions button { width: 36px; height: 36px; min-width: 36px; border-radius: 10px; flex: none; }
+  .orders-reference .orders-actions button.orders-confirm-btn { width: auto; padding: 0 12px; gap: 6px; font-size: 12px; font-weight: 700; border-radius: 10px; }
 }
