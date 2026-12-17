@@ -1,0 +1,56 @@
+/* Admin UI refresh: cream + orange, light navigation, rounded cards, mobile-first order cards. Scoped to .admin-shell (storefront untouched).
+   Roll back: deploy branch backup/ui-before-redesign-2026-12-18. */
+.admin-shell:not(.theme-dark) {
+  --background: 30 33% 97%; --foreground: 24 15% 10%;
+  --card: 0 0% 100%; --card-foreground: 24 15% 10%; --popover: 0 0% 100%; --popover-foreground: 24 15% 10%;
+  --primary: 28 100% 50%; --primary-foreground: 0 0% 100%;
+  --secondary: 30 100% 95%; --secondary-foreground: 24 30% 20%;
+  --muted: 30 30% 95%; --muted-foreground: 26 9% 46%;
+  --accent: 30 100% 94%; --accent-foreground: 24 90% 32%;
+  --destructive: 358 75% 56%; --destructive-foreground: 0 0% 100%;
+  --border: 30 28% 90%; --input: 30 28% 87%; --ring: 28 100% 50%; --radius: 0.85rem;
+  --sidebar-background: 30 40% 97%; --sidebar-foreground: 24 10% 30%; --sidebar-primary: 28 100% 50%; --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 28 100% 94%; --sidebar-accent-foreground: 24 90% 32%; --sidebar-border: 30 28% 90%; --sidebar-ring: 28 100% 50%;
+  --admin-shadow-card: 0 1px 2px hsl(24 30% 20% / .03), 0 6px 18px hsl(24 30% 20% / .045);
+  --admin-shadow-card-hover: 0 10px 26px hsl(28 100% 40% / .10);
+}
+/* navigation rail: light (was deep green) */
+.admin-shell:not(.theme-dark) [data-sidebar="sidebar"],
+.admin-shell:not(.theme-dark) .admin-nav-dark {
+  --sidebar-background: 30 40% 97%; --sidebar-foreground: 24 10% 30%; --sidebar-primary: 28 100% 50%; --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 28 100% 94%; --sidebar-accent-foreground: 24 90% 32%; --sidebar-border: 30 28% 90%;
+  --muted: 30 30% 94%; --muted-foreground: 26 9% 52%; --foreground: 24 15% 12%; --primary: 28 100% 50%; --border: 30 28% 90%;
+  background-color: hsl(var(--sidebar-background)); color: hsl(var(--sidebar-foreground));
+}
+.admin-shell:not(.theme-dark) [data-sidebar="sidebar"] .admin-sidebar-active,
+.admin-shell:not(.theme-dark) [data-sidebar="sidebar"] [aria-current="page"],
+.admin-shell:not(.theme-dark) .admin-nav-dark [aria-current="page"] { background-color: hsl(var(--sidebar-primary)); color: #fff; box-shadow: 0 6px 14px -6px hsl(28 100% 45% / .55); }
+.admin-shell:not(.theme-dark) [data-sidebar="menu-button"], .admin-shell:not(.theme-dark) .admin-nav-dark a { border-radius: 11px; }
+.admin-shell:not(.theme-dark) .admin-header { background-color: hsl(var(--background)); border-bottom: 0; }
+.admin-shell:not(.theme-dark) .admin-card, .admin-shell:not(.theme-dark) .admin-stat-card, .admin-shell:not(.theme-dark) [class~="rounded-lg"][class~="border"][class~="bg-card"] { border-radius: 16px; border-color: hsl(var(--border)); }
+.admin-shell:not(.theme-dark) .admin-card:hover { border-color: hsl(var(--primary) / .25); }
+.admin-shell:not(.theme-dark) [data-state="active"][role="tab"] { background: hsl(var(--primary)); color: #fff; box-shadow: none; }
+.admin-shell:not(.theme-dark) [role="tablist"] { background: hsl(var(--muted)); border-radius: 12px; }
+.admin-shell:not(.theme-dark) .orders-reference .orders-table th { background: hsl(var(--background)); color: hsl(var(--muted-foreground)); text-transform: uppercase; letter-spacing: .05em; font-size: 10px; }
+.admin-shell [class*="rounded-full"][class*="text-"][class*="px-"] { font-weight: 600; }
+
+/* mobile bottom navigation (5 tabs) */
+.admin-bnav { position: fixed; inset-inline: 0; bottom: 0; z-index: 50; display: grid; grid-template-columns: repeat(5, 1fr); background: hsl(var(--card)); border-top: 1px solid hsl(var(--border)); border-radius: 22px 22px 0 0; padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 24px hsl(24 30% 20% / .06); }
+.admin-bnav > * { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px 0; font-size: 10.5px; font-weight: 600; color: hsl(var(--muted-foreground)); background: none; border: 0; }
+.admin-bnav > .is-on { color: hsl(var(--primary)); }
+.admin-bnav > .is-on::before { content: ''; position: absolute; top: -9px; width: 28px; height: 3px; border-radius: 9px; background: hsl(var(--primary)); }
+.admin-bnav em { position: absolute; top: -2px; right: 22%; font-style: normal; background: hsl(var(--destructive)); color: #fff; font-size: 9.5px; font-weight: 700; border-radius: 99px; padding: 1px 5px; }
+
+/* mobile order cards */
+@media (max-width: 767px) {
+  .admin-shell main { padding-inline: 14px; }
+  .admin-shell:not(.theme-dark) .orders-reference .orders-table tbody tr { border-radius: 18px; padding: 14px; gap: 12px 10px; box-shadow: var(--admin-shadow-card); border-color: hsl(var(--border)); }
+  .admin-shell .orders-reference .orders-table tbody td { font-size: 13px; }
+  .admin-shell .orders-reference .orders-table td:nth-child(6) > div:first-child { font-size: 18px; font-weight: 800; }
+  .admin-shell .orders-reference .orders-table td:nth-child(3) a[href^="tel:"] { display: inline-flex; align-items: center; min-height: 36px; font-size: 13px; font-weight: 700; }
+  .admin-shell .orders-reference .orders-table td:nth-child(8) { display: flex; flex-wrap: wrap; gap: 8px; }
+  .admin-shell .orders-reference .orders-table td:nth-child(8) button, .admin-shell .orders-reference .orders-table td:nth-child(8) a { min-height: 40px; border-radius: 12px; }
+  .admin-shell .orders-reference .orders-table td:nth-child(7) button, .admin-shell .orders-reference .orders-table td:nth-child(5) button { min-height: 36px; }
+  .admin-shell [data-testid="incomplete-card"] { border-radius: 18px; }
+  .admin-shell [data-testid="incomplete-card"] button { min-height: 40px; border-radius: 12px; }
+}

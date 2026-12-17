@@ -258,3 +258,31 @@ edit('src/pages/admin/Orders.tsx', [
                         )}
                         <OrderBdCourierRating"""),
 ])
+
+# ---- admin UI refresh (cream + orange theme, light nav, 5-tab mobile bottom bar) ----
+shutil.copy(here / 'admin-orange.css', root / 'src/components/admin/admin-orange.css')
+_l = root / 'src/components/admin/AdminLayout.tsx'
+_lt = _l.read_text()
+if 'admin-orange.css' not in _lt:
+    _lt = _lt.replace("import { authLog } from '@/lib/authTelemetry';", "import { authLog } from '@/lib/authTelemetry';\nimport './admin-orange.css';\nimport { usePendingOrdersCount } from '@/hooks/usePendingOrdersCount';\nimport { useLocation } from 'react-router-dom';\nimport { FileText } from 'lucide-react';", 1)
+    _lt = _lt.replace("  const { data: myProfile } = useMyProfile();\n", "  const { data: myProfile } = useMyProfile();\n  const { data: pendingNav } = usePendingOrdersCount();\n  const navLoc = useLocation();\n", 1)
+    _m = _re.search(r'        <nav aria-label="Quick navigation".*?</nav>', _lt, _re.S)
+    if not _m:
+        sys.exit('AdminLayout: bottom nav not found')
+    _new = """        <nav aria-label="Quick navigation" className="admin-bnav">
+          {[
+            { to: '/admin', label: 'Home', icon: LayoutDashboard, on: navLoc.pathname === '/admin' },
+            { to: '/admin/orders', label: 'Orders', icon: ShoppingCart, on: navLoc.pathname.startsWith('/admin/orders') && !navLoc.search.includes('tab=abandoned'), badge: pendingNav?.pendingCount || 0 },
+            { to: '/admin/orders?tab=abandoned', label: 'Incomplete', icon: FileText, on: navLoc.pathname.startsWith('/admin/orders') && navLoc.search.includes('tab=abandoned') },
+            { to: '/admin/customers', label: 'Customers', icon: Users, on: navLoc.pathname.startsWith('/admin/customers') },
+          ].map((it) => (
+            <NavLink key={it.to} to={it.to} className={it.on ? 'is-on' : ''}>
+              <it.icon className="h-[22px] w-[22px]" />{it.label}{it.badge ? <em>{it.badge > 99 ? '99+' : it.badge}</em> : null}
+            </NavLink>
+          ))}
+          <button type="button" onClick={() => setMobileOpen(true)} aria-label="Open full menu">
+            <Menu className="h-[22px] w-[22px]" />Menu
+          </button>
+        </nav>"""
+    _lt = _lt[:_m.start()] + _new + _lt[_m.end():]
+    _l.write_text(_lt)
