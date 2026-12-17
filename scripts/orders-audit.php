@@ -6,6 +6,7 @@ $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 use Illuminate\Support\Facades\DB;
 $p = fn ($t, $rows) => print("== $t ==\n".(count($rows) ? implode("\n", array_map(fn ($r) => json_encode($r, JSON_UNESCAPED_UNICODE), $rows)) : '(none)')."\n\n");
 $tz = 'Asia/Dhaka';
+$p('transitions OUT of confirmed, last 7 days (order, actor, to, when Dhaka)', DB::table('order_audit_history as a')->leftJoin('orders as o', 'o.id', '=', 'a.order_id')->where('a.field', 'status')->where('a.old_value', 'confirmed')->where('a.created_at', '>=', gmdate('Y-m-d H:i:s', time() - 7 * 86400))->orderBy('a.created_at')->get(['o.order_number', 'a.actor_name', 'a.new_value', 'a.reason', DB::raw("convert_tz(a.created_at,'+00:00','+06:00') as at_dhaka"), 'o.is_deleted'])->all());
 $p('now', [['server_utc' => gmdate('c'), 'dhaka' => (new DateTime('now', new DateTimeZone($tz)))->format('c')]]);
 $p('orders by status / is_deleted', DB::table('orders')->selectRaw('status, is_deleted, count(*) n')->groupBy('status', 'is_deleted')->orderBy('status')->get()->all());
 $p('orders created per day (Dhaka) last 8 days, with deleted count', DB::table('orders')->selectRaw("date(convert_tz(created_at,'+00:00','+06:00')) d, count(*) n, sum(is_deleted) deleted")->where('created_at', '>=', gmdate('Y-m-d H:i:s', time() - 8 * 86400))->groupBy('d')->orderBy('d')->get()->all());
@@ -19,6 +20,6 @@ $p('courier-driven status changes last 7 days (webhooks applied)', DB::table('or
 $nums = DB::table('orders')->pluck('order_number')->map(fn ($n) => (int) preg_replace('/\D/', '', (string) $n))->filter()->sort()->values()->all();
 $missing = [];
 if ($nums) { $set = array_flip($nums); for ($i = min($nums); $i <= max($nums); $i++) { if (! isset($set[$i])) { $missing[] = $i; } } }
-$p('order number range / gaps (numbers with no row at all)', [['min' => $nums ? min($nums) : null, 'max' => $nums ? max($nums) : null, 'rows' => count($nums), 'gaps' => array_slice($missing, 0, 80)]]);
+$p('order number range / gaps (numbers with no row at all)', [['min' => $nums ? min($nums) : null, 'max' => $nums ? max($nums) : null, 'rows' => count($nums), 'gaps_since_480' => array_values(array_filter($missing, fn ($g) => $g >= 480))]]);
 $p('orders whose status changed in last 3 days but not via audit (status_changed_at)', DB::table('orders')->selectRaw('status, count(*) n')->where('status_changed_at', '>=', gmdate('Y-m-d H:i:s', time() - 3 * 86400))->groupBy('status')->get()->all());
 $p('orders locked / assigned', [['locked' => DB::table('orders')->whereNotNull('locked_by')->count(), 'assigned' => DB::table('orders')->whereNotNull('assigned_to')->count()]]);
