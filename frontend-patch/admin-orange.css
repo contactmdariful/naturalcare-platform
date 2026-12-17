@@ -111,3 +111,8 @@
 .m-actions .m-status-select { flex: 1; height: 44px; border-radius: 13px; font-weight: 600; }
 .m-actions > button[role="combobox"] { flex: 1; }
 .m-actions .m-icon { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 13px; }
+
+/* incomplete cards: real checkbox size, buttons never clipped */
+.admin-shell [data-testid="incomplete-card"] button[role="checkbox"] { min-height: 0 !important; height: 22px; width: 22px; border-radius: 6px; padding: 0; }
+.admin-shell [data-testid="incomplete-card"] .inc-check { display: inline-flex; align-items: center; justify-content: center; padding: 6px; margin: -6px; }
+.admin-shell [data-testid="incomplete-card"] .grid button { min-width: 0; width: 100%; }

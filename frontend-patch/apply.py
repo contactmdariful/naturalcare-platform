@@ -333,3 +333,62 @@ _ht = _h.read_text()
 if "pending-orders-count-rt-${" not in _ht:
     _ht = _ht.replace(".channel('pending-orders-count-rt')", ".channel(`pending-orders-count-rt-${Math.random().toString(36).slice(2)}`)", 1)
     _h.write_text(_ht)
+
+# --- incomplete page: rewritten mobile cards ---
+_ip = root / 'src/components/admin/IncompleteOrdersPanel.tsx'
+_it = _ip.read_text()
+if 'incomplete-mobile-list' not in _it:
+    _s = _it.index('              <div className="md:hidden space-y-2">')
+    _e = _it.index('            </>\n          )}\n        </TabsContent>', _s)
+    _it = _it[:_s] + (Path(__file__).parent / 'incompleteMobileCards.snippet').read_text() + _it[_e:]
+    _ip.write_text(_it)
+
+# --- mobile sidebar: same menu groups as desktop (role-filtered) + scrollable ---
+_ms = root / 'src/components/admin/MobileAdminSidebar.tsx'
+_mt = _ms.read_text()
+if 'trackingMenuItems' not in _mt:
+    _a = _mt.index('const ordersMenuItems = [')
+    _b = _mt.index('const settingsSubItems')
+    _new = """const ordersMenuItems = [
+  { title: 'Dashboard', url: '/admin', icon: LayoutDashboard, badge: false },
+  { title: 'Orders', url: '/admin/orders', icon: ShoppingCart, badge: true },
+  { title: 'Customers', url: '/admin/customers', icon: Users, badge: false },
+  { title: 'Reviews', url: '/admin/reviews', icon: Star, badge: false },
+  { title: 'Coupons', url: '/admin/coupons', icon: Tag, badge: false },
+];
+
+const productsMenuItems = [
+  { title: 'Products', url: '/admin/products', icon: Package },
+  { title: 'Landing Pages', url: '/admin/landing-pages', icon: Globe },
+  { title: 'Customer Reviews', url: '/admin/customer-reviews', icon: Globe },
+  { title: 'Landing Sync', url: '/admin/landing-sync', icon: ShieldCheck },
+  { title: 'Video Funnels', url: '/admin/video-funnels', icon: Clapperboard },
+  { title: 'Spin Discount Funnels', url: '/admin/spin-funnels', icon: Gift },
+  { title: 'Video Funnel Reviews', url: '/admin/video-funnels/reviews', icon: Clapperboard },
+];
+
+const teamMenuItems = [
+  { title: 'User Roles', url: '/admin/user-roles', icon: KeyRound },
+  { title: 'Activity Log', url: '/admin/activity-log', icon: Activity },
+  { title: 'Fraud Protection', url: '/admin/fraud-dashboard', icon: ShieldCheck },
+  { title: 'Blocked Entries', url: '/admin/blocked-entries', icon: Ban },
+  { title: 'Security Alerts', url: '/admin/security-alerts', icon: ShieldCheck },
+];
+
+const trackingMenuItems = [
+  { title: 'Analytics', url: '/admin/analytics', icon: Activity },
+  { title: 'Landing Funnel', url: '/admin/landing-funnel', icon: Activity },
+  { title: 'Operations', url: '/admin/operations', icon: Activity },
+  { title: 'Tracking & Analytics', url: '/admin/tracking', icon: Activity },
+  { title: 'Diagnostics', url: '/admin/diagnostics', icon: Activity },
+];
+
+"""
+    _mt = _mt[:_a] + _new + _mt[_b:]
+    _mt = _mt.replace("const { signOut, user } = useAuth();", "const { signOut, user, userRoles } = useAuth();\n  const filterByRole = <T extends { url: string },>(items: T[]) => items.filter((i) => canAccessRoute(userRoles, i.url));", 1)
+    _mt = _mt.replace("import { usePendingOrdersCount }", "import { canAccessRoute } from '@/lib/adminAccess';\nimport { usePendingOrdersCount }", 1)
+    _mt = _mt.replace("{renderGroup('Operations', ordersMenuItems)}\n          {renderGroup('Catalog', productsMenuItems)}\n          {renderGroup('Team', teamMenuItems)}",
+      "{renderGroup('Operations', filterByRole(ordersMenuItems))}\n          {renderGroup('Catalog', filterByRole(productsMenuItems))}\n          {renderGroup('Team', filterByRole(teamMenuItems))}\n          {renderGroup('Analytics', filterByRole(trackingMenuItems))}", 1)
+    _mt = _mt.replace('<ScrollArea className="flex-1">', '<ScrollArea className="flex-1 min-h-0 overflow-y-auto">', 1)
+    _mt = _mt.replace('<div className="flex flex-col h-full bg-background">', '<div className="flex flex-col h-full max-h-[100dvh] min-h-0 bg-background">', 1)
+    _ms.write_text(_mt)

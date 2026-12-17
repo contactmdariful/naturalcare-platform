@@ -1,0 +1,78 @@
+              <div className="md:hidden space-y-3" data-testid="incomplete-mobile-list">
+                {filtered.map((l) => {
+                  const _pp = (l.partial_payload || {}) as Record<string, any>;
+                  const product = (l.product_id ? productMap?.get(l.product_id) : null) || null;
+                  const prodName = product?.name || _pp.product_name || _pp.productName || '';
+                  const isTrash = filter === 'trash';
+                  const checked = selected.has(l.id);
+                  const addr = [l.address || _pp.address, l.district || _pp.district, l.city || _pp.city].filter(Boolean).join(', ');
+                  return (
+                    <Card key={l.id} data-testid="incomplete-card" className="cursor-pointer" onClick={() => (isTrash ? setSelectedLead(l) : openEditor(l))}>
+                      <CardContent className="p-3.5 space-y-3">
+                        <div className="flex items-center gap-2">
+                          <span className="inc-check" onClick={(e) => e.stopPropagation()}>
+                            <Checkbox checked={checked} onCheckedChange={() => toggleOne(l.id)} aria-label="Select lead" />
+                          </span>
+                          <Badge variant="outline" className={cn('text-[10px] uppercase', priorityClass[l._priority])}>{priorityLabel[l._priority]}</Badge>
+                          <Badge variant="outline" className={cn('text-[10px] capitalize', adminColor[l.admin_status])}>{l.admin_status}</Badge>
+                          <span className="ml-auto text-[11px] text-muted-foreground">{timeAgo(l.last_activity_at)}</span>
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-[15px] font-semibold break-words">{l.name || '—'}</div>
+                          <a href={`tel:+${l.phone}`} onClick={(e) => e.stopPropagation()} className="text-sm font-medium text-primary">+{l.phone}</a>
+                          <LeadLiveBadges l={l} />
+                        </div>
+                        {addr ? (
+                          <div className="text-[13px] text-muted-foreground break-words">📍 {addr}</div>
+                        ) : (
+                          <div className="text-[13px] text-muted-foreground/70">📍 ঠিকানা এখনও দেয়নি</div>
+                        )}
+                        <div className="flex items-center gap-2.5 rounded-xl bg-muted/40 p-2">
+                          {product?.image_url ? (
+                            <img src={product.image_url} alt="" className="h-11 w-11 rounded-lg object-cover border shrink-0" />
+                          ) : (
+                            <div className="h-11 w-11 rounded-lg border bg-muted shrink-0" />
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <div className="text-[13px] font-semibold break-words">{prodName || 'Product not selected'}</div>
+                            <div className="text-[12px] text-muted-foreground">Qty {l.quantity} • ৳{Number(l.total || 0).toLocaleString()}</div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="flex-1 h-1.5 bg-muted rounded overflow-hidden">
+                            <div className="h-full bg-primary" style={{ width: `${l.completion_percent}%` }} />
+                          </div>
+                          <span className="text-[11px] text-muted-foreground">{l.completion_percent}%</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2" onClick={(e) => e.stopPropagation()}>
+                          {isTrash ? (
+                            <>
+                              <Button size="sm" variant="outline" className="h-10" onClick={() => handleRestore([l.id])}>
+                                <RotateCcw className="h-3.5 w-3.5 mr-1" /> Restore
+                              </Button>
+                              {isSuperAdmin && (
+                                <Button size="sm" variant="destructive" className="h-10" onClick={() => setConfirm({ kind: 'permanent', ids: [l.id] })}>
+                                  <Trash2 className="h-3.5 w-3.5 mr-1" /> Delete
+                                </Button>
+                              )}
+                            </>
+                          ) : (
+                            <>
+                              <Button size="sm" variant="outline" className="h-10" onClick={() => handleCall(l)}>
+                                <PhoneCall className="h-3.5 w-3.5 mr-1" /> Call
+                              </Button>
+                              <Button size="sm" className="h-10" onClick={() => setConvertLead(l)}>
+                                <ShoppingCart className="h-3.5 w-3.5 mr-1" /> Convert
+                              </Button>
+                              <Button size="sm" variant="outline" className="h-10" onClick={() => openEditor(l)}><Pencil className="h-3.5 w-3.5 mr-1" /> Edit</Button>
+                              <Button size="sm" variant="outline" className="h-10 border-destructive/40 text-destructive" onClick={() => setCancelIds([l.id])}>
+                                <X className="h-3.5 w-3.5 mr-1" /> Cancel
+                              </Button>
+                            </>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
