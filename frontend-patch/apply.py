@@ -434,3 +434,12 @@ _o4 = root / 'src/pages/admin/Orders.tsx'
 _t4 = _o4.read_text()
 _t4 = _t4.replace('<OrderBdCourierRating phone={order.customer_phone} />', '<OrderBdCourierRating phone={order.customer_phone} onDetails={() => setRatingDetailPhone(order.customer_phone)} />')
 _o4.write_text(_t4)
+
+# --- details popup: BD Courier per-courier table on top ---
+_rb = root / 'src/components/admin/orders/OrderRatingsBlock.tsx'
+_rbt = _rb.read_text()
+if 'expanded' not in _rbt:
+    _rbt = _rbt.replace("  return <section className=\"space-y-4 text-sm\">\n", "  return <section className=\"space-y-4 text-sm\">\n    <div><p className=\"mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground\">BD Courier (all couriers)</p><OrderBdCourierRating phone={phone} expanded /></div>\n", 1)
+    if 'OrderBdCourierRating }' not in _rbt:
+        _rbt = "import { OrderBdCourierRating } from './OrderBdCourierRating';\n" + _rbt
+    _rb.write_text(_rbt)
