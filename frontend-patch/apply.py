@@ -157,7 +157,7 @@ edit('src/pages/admin/Orders.tsx', [
 ])
 edit('src/components/admin/CustomerCourierRating.tsx', [
     ("import { CustomerDeliveryPerformanceDetails } from './orders/OrderRatingsBlock';", "import { CustomerDeliveryPerformanceDetails } from './orders/OrderRatingsBlock';\nimport { OrderBdCourierRating } from './orders/OrderBdCourierRating';"),
-    ("    <h3 className=\"mb-3 text-sm font-semibold text-foreground\">Customer Delivery Performance</h3>", "    <h3 className=\"mb-3 text-sm font-semibold text-foreground\">Customer Delivery Performance</h3>\n    <div className=\"mb-3\"><OrderBdCourierRating phone={phone} /></div>"),
+    ("    <h3 className=\"mb-3 text-sm font-semibold text-foreground\">Customer Delivery Performance</h3>", "    <h3 className=\"mb-3 text-sm font-semibold text-foreground\">Customer Delivery Performance</h3>\n    <div className=\"mb-3\"><OrderBdCourierRating phone={phone} expanded /></div>"),
 ])
 
 # ---- admin navigation: every Settings destination in the sidebars (mobile list was missing 6) and visible chips on phones ----
@@ -428,3 +428,9 @@ if 'orders-confirm-btn' not in _t3o:
 
 # --- BD courier rating: borderless colored success/failed line + short report ---
 shutil.copy(pathlib.Path(__file__).parent / 'OrderBdCourierRating.tsx', root / 'src/components/admin/orders/OrderBdCourierRating.tsx')
+
+# --- BD rating click -> details popup (desktop row + mobile cards) ---
+_o4 = root / 'src/pages/admin/Orders.tsx'
+_t4 = _o4.read_text()
+_t4 = _t4.replace('<OrderBdCourierRating phone={order.customer_phone} />', '<OrderBdCourierRating phone={order.customer_phone} onDetails={() => setRatingDetailPhone(order.customer_phone)} />')
+_o4.write_text(_t4)
