@@ -85,6 +85,12 @@ class AbandonedCheckout extends EdgeFn
                 if ($meaningful < 1) {
                     return Out::json(['success' => true, 'skipped' => true, 'reason' => 'not_meaningful']);
                 }
+                // A late save (debounced timer) right after the order was placed must not re-create an incomplete lead.
+                $justOrdered = \Illuminate\Support\Facades\DB::table('orders')->whereIn('customer_phone', array_values(array_unique([$np, '0'.substr($np, 3)])))
+                    ->where('is_deleted', false)->where('created_at', '>=', gmdate('Y-m-d H:i:s', time() - 600))->exists();
+                if ($justOrdered) {
+                    return Out::json(['success' => true, 'skipped' => true, 'reason' => 'order_just_placed']);
+                }
                 $qty = U::num(array_key_exists('quantity', $body) ? $body['quantity'] : 'x');
                 $payload = ['name' => self::trimStr($name, 200), 'phone' => $np, 'address' => self::trimStr($address, 1000), 'district' => self::trimStr($district, 120),
                     'city' => self::trimStr($body['city'] ?? null, 120), 'product_id' => ($body['product_id'] ?? null) ?: null, 'quantity' => $qty === null ? 1 : $qty,

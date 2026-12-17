@@ -195,3 +195,66 @@ _ct = _c.read_text()
 _ct = _re.sub(r"\s*<CustomerDeliveryPerformanceDetails phone=\{phone\} />", "", _ct)
 _ct = _ct.replace("import { CustomerDeliveryPerformanceDetails } from './orders/OrderRatingsBlock';\n", "")
 _c.write_text(_ct)
+
+# ---- Incomplete orders: direct Cancel (mobile cards, desktop row + menu, bulk) with a reason; Orders list shows District · Thana ----
+shutil.copy(here / 'IncompleteCancelDialog.tsx', root / 'src/components/admin/IncompleteCancelDialog.tsx')
+edit('src/components/admin/IncompleteOrdersPanel.tsx', [
+    ("import IncompleteLeadDrawer from './IncompleteLeadDrawer';", "import IncompleteLeadDrawer from './IncompleteLeadDrawer';\nimport IncompleteCancelDialog from './IncompleteCancelDialog';\nimport { useAddRecoveryNote as useAddCancelNote } from '@/hooks/useAbandonedCheckouts';"),
+    ("  const updateStatus = useUpdateAbandonedAdminStatus();\n", "  const updateStatus = useUpdateAbandonedAdminStatus();\n  const addCancelNote = useAddCancelNote();\n  const [cancelIds, setCancelIds] = useState<string[]>([]);\n  const [cancelBusy, setCancelBusy] = useState(false);\n"),
+    ("  const selectedCount = selected.size;\n", """  const runCancel = async (reason: string) => {
+    setCancelBusy(true);
+    try {
+      for (const id of cancelIds) {
+        await updateStatus.mutateAsync({ id, admin_status: 'ignored' });
+        await addCancelNote.mutateAsync({ id, note: `Cancelled: ${reason}` });
+      }
+      toast.success(cancelIds.length > 1 ? `${cancelIds.length} orders cancelled` : 'Order cancelled');
+      setCancelIds([]);
+      clearSelection();
+    } catch (e: any) {
+      toast.error(e?.message || 'Cancel failed');
+    } finally {
+      setCancelBusy(false);
+    }
+  };
+
+  const selectedCount = selected.size;
+"""),
+    ("['ignored','Ignored']", "['ignored','Cancelled']"),
+    ("""                  <Button size="sm" variant="outline" onClick={handleBulkIgnore}>
+                    Mark ignored
+                  </Button>""", """                  <Button size="sm" variant="outline" className="text-destructive" onClick={() => setCancelIds(Array.from(selected))}>
+                    Cancel selected
+                  </Button>"""),
+    ("""                                    <ShoppingCart className="h-3 w-3" /> Convert
+                                  </Button>""", """                                    <ShoppingCart className="h-3 w-3" /> Convert
+                                  </Button>
+                                  <Button size="sm" variant="outline" className="h-7 gap-1 px-2 text-destructive" onClick={() => setCancelIds([l.id])} aria-label="Cancel order">
+                                    <X className="h-3 w-3" /> Cancel
+                                  </Button>"""),
+    ("""                                        onClick={() => updateStatus.mutate({ id: l.id, admin_status: 'ignored' })}
+                                      >Ignore</DropdownMenuItem>""", """                                        onClick={() => setCancelIds([l.id])}
+                                      >Cancel order</DropdownMenuItem>"""),
+    ("""                                <ShoppingCart className="h-3 w-3 mr-1" /> Convert
+                              </Button>""", """                                <ShoppingCart className="h-3 w-3 mr-1" /> Convert
+                              </Button>
+                              <Button size="sm" variant="outline" className="flex-1 h-8 border-destructive/40 text-destructive" onClick={() => setCancelIds([l.id])}>
+                                <X className="h-3 w-3 mr-1" /> Cancel
+                              </Button>"""),
+    ("      <AlertDialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>", "      <IncompleteCancelDialog count={cancelIds.length} busy={cancelBusy} onConfirm={runCancel} onClose={() => setCancelIds([])} />\n\n      <AlertDialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>"),
+])
+edit('src/components/admin/IncompleteLeadDrawer.tsx', [
+    ("<XCircle className=\"h-3.5 w-3.5 mr-1\" /> Ignore", "<XCircle className=\"h-3.5 w-3.5 mr-1\" /> Cancel"),
+])
+edit('src/pages/admin/Orders.tsx', [
+    ("""                          {order.customer_address}
+                        </div>
+                        <OrderBdCourierRating""", """                          {order.customer_address}
+                        </div>
+                        {((order as any).shipping_district || (order as any).shipping_thana) && (
+                          <div className="mt-0.5 text-[11px] font-medium leading-snug text-emerald-700 dark:text-emerald-400" title="District · Thana">
+                            📍 {[(order as any).shipping_district, (order as any).shipping_thana].filter(Boolean).join(' · ')}
+                          </div>
+                        )}
+                        <OrderBdCourierRating"""),
+])

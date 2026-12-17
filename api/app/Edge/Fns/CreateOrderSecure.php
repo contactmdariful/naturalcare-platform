@@ -649,6 +649,17 @@ class CreateOrderSecure extends EdgeFn
 
         $releaseLock();
 
+        // Server-side conversion: any open incomplete/draft checkout of this phone becomes part of this order.
+        // (The browser-side cleanup call was fire-and-forget and was lost on navigation; funnel/spin pages never sent it.)
+        try {
+            $ph = preg_replace('/\D/', '', (string) $phone);
+            $variants = array_values(array_unique(array_filter([$ph, preg_match('/^880\d{10}$/', $ph) ? '0'.substr($ph, 3) : null])));
+            \Illuminate\Support\Facades\DB::table('abandoned_checkouts')->whereIn('phone', $variants)->whereIn('status', ['draft', 'incomplete'])
+                ->whereNull('converted_order_id')->update(['status' => 'converted', 'admin_status' => 'converted', 'converted_order_id' => $orderId, 'updated_at' => gmdate('Y-m-d H:i:s')]);
+        } catch (\Throwable $e) {
+            error_log('abandoned convert failed: '.$e->getMessage());
+        }
+
         // Post-order bookkeeping runs after the response is sent.
         $name = $b['name'];
         $address = trim((string) ($b['address'] ?? ''));
