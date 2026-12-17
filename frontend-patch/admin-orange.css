@@ -116,3 +116,6 @@
 .admin-shell [data-testid="incomplete-card"] button[role="checkbox"] { min-height: 0 !important; height: 22px; width: 22px; border-radius: 6px; padding: 0; }
 .admin-shell [data-testid="incomplete-card"] .inc-check { display: inline-flex; align-items: center; justify-content: center; padding: 6px; margin: -6px; }
 .admin-shell [data-testid="incomplete-card"] .grid button { min-width: 0; width: 100%; }
+
+/* mobile order cards must never show on desktop (unlayered display:flex beat Tailwind md:hidden) */
+@media (min-width: 768px) { .m-orders { display: none !important; } }
