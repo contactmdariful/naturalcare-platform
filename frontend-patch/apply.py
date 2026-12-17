@@ -340,7 +340,7 @@ _it = _ip.read_text()
 if 'incomplete-mobile-list' not in _it:
     _s = _it.index('              <div className="md:hidden space-y-2">')
     _e = _it.index('            </>\n          )}\n        </TabsContent>', _s)
-    _it = _it[:_s] + (Path(__file__).parent / 'incompleteMobileCards.snippet').read_text() + _it[_e:]
+    _it = _it[:_s] + (pathlib.Path(__file__).parent / 'incompleteMobileCards.snippet').read_text() + _it[_e:]
     _ip.write_text(_it)
 
 # --- mobile sidebar: same menu groups as desktop (role-filtered) + scrollable ---
