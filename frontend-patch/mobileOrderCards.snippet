@@ -1,0 +1,118 @@
+          <div className="m-orders md:hidden" data-testid="orders-mobile-list">
+            {isLoading ? (
+              <div className="py-10 text-center"><Loader2 className="mx-auto h-6 w-6 animate-spin" /></div>
+            ) : filteredOrders?.length === 0 ? (
+              <div className="py-10 text-center text-muted-foreground">No orders found</div>
+            ) : (
+              filteredOrders?.map((order) => {
+                const canPrintLabel = labelEligibility?.some((item) => item.id === order.id && item.label_eligible === true) === true;
+                const digits = String(order.customer_phone || '').replace(/\D/g, '');
+                const wa = digits.startsWith('880') ? digits : digits.replace(/^0/, '880');
+                const items = listItemsMap.get(order.id) || [];
+                const loc = [(order as any).shipping_district, (order as any).shipping_thana].filter(Boolean).join(' · ');
+                const canApprove = order.status === 'pending' || (order.status as string) === 'hold';
+                const inReview = (order as any).manual_review_status === 'pending_review';
+                const needsPay = order.advance_payment_status === 'pending' || order.advance_payment_status === 'failed';
+                const onStatus = (status: string) => {
+                  if (!canEditOrders) return;
+                  if (status === order.status && status !== 'waiting') return;
+                  if (status === 'shipped' && !order.consignment_id) {
+                    setCourierShipOrder(order);
+                    setSelectedCourierId('');
+                  } else if (needsReason(status)) {
+                    setReasonTarget({ order, status: status as OrderStatus });
+                  } else {
+                    updateStatusMutation.mutate({ id: order.id, status: status as OrderStatus });
+                  }
+                };
+                return (
+                  <div key={order.id} data-testid="order-card"
+                    className={cn('m-order-card', selectedOrderIds.has(order.id) && 'is-selected', order.risk_level === 'high' && 'is-high', order.risk_level === 'medium' && 'is-medium')}>
+                    <div className="m-row">
+                      <Checkbox checked={selectedOrderIds.has(order.id)} onCheckedChange={() => toggleOrderSelection(order.id)} aria-label={`Select order ${order.order_number}`} />
+                      <button type="button" className="m-num" onClick={() => navigate(`/admin/orders/${order.id}`)}>#{order.order_number}</button>
+                      <span className={cn('m-pill', statusColors[order.status as OrderStatus])}>{STATUS_LABELS[order.status as LifecycleStatus] ?? order.status}</span>
+                      {order.risk_level !== 'new' && <RiskBadge level={order.risk_level} />}
+                      <time className="m-time" dateTime={order.created_at}>{orderDateTime(order.created_at).date} · {orderDateTime(order.created_at).time}</time>
+                    </div>
+                    {(inReview || needsPay || courierCancelFollowUpDue(order as any)) && (
+                      <div className="m-flags">
+                        {inReview && <span className="m-flag">⚠ Pending manual review</span>}
+                        {needsPay && <span className="m-flag danger">Advance payment {order.advance_payment_status}</span>}
+                        {courierCancelFollowUpDue(order as any) && <span className="m-flag danger">Courier cancelled · follow up</span>}
+                      </div>
+                    )}
+                    <div className="m-cust">
+                      <span className="m-avatar">{String(order.customer_name || '?').trim().charAt(0).toUpperCase()}</span>
+                      <div className="m-cust-info">
+                        <div className="m-name">{order.customer_name}</div>
+                        <div className="m-sub">{order.customer_phone}<span className="m-src"><OrderSourceBadge orderSource={order.order_source} trafficSource={order.traffic_source} trafficMedium={order.traffic_medium} attributionSource={order.metadata?.source_attribution?.attribution_source} campaign={order.campaign_name || order.metadata?.source_attribution?.landing_page_slug} /></span></div>
+                      </div>
+                      <a className="m-circle call" href={`tel:${order.customer_phone}`} aria-label="Call customer"><Phone className="h-4 w-4" /></a>
+                      <a className="m-circle wa" href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" aria-label="WhatsApp customer"><MessageCircle className="h-4 w-4" /></a>
+                    </div>
+                    <div className="m-addr">{order.customer_address}</div>
+                    {loc && <div className="m-loc">📍 {loc}</div>}
+                    <OrderBdCourierRating phone={order.customer_phone} />
+                    <div className="m-divider" />
+                    <div className="m-prod">
+                      <div className="m-prod-list">
+                        {items.length === 0 ? <span className="m-sub">—</span> : items.map((it, i) => (
+                          <div key={i} className="m-prod-item">
+                            {it.product_image && <img src={it.product_image} alt={it.product_name} loading="lazy" />}
+                            <span title={it.product_name}>{it.product_name} <b>×{it.quantity}</b></span>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="m-amt">
+                        <div className="m-total">৳{Number(order.total).toLocaleString()}</div>
+                        <div className="m-sub">COD ৳{computeCod(order as any).toLocaleString()}{(order as any).cod_manual ? ' (manual)' : ''}</div>
+                        <div className="m-sub capitalize">{String(order.shipping_zone || '').replace('_', ' ')}</div>
+                      </div>
+                    </div>
+                    {(order.consignment_id || (order as any).courier_name) && (
+                      <div className="m-courier">
+                        {(order as any).courier_name && <span>{(order as any).courier_name}</span>}
+                        {order.consignment_id && <span className="break-all">{order.consignment_id}</span>}
+                      </div>
+                    )}
+                    <CourierProgressBar status={order.status} consignmentId={order.consignment_id || (order as any).pathao_consignment_id} courierStatus={(order as any).pathao_status} />
+                    <QuickPathaoDispatch order={order as any} />
+                    <OrderPurchaseEventBadge orderId={order.id} status={(order as any).purchase_event_status} sentAt={(order as any).purchase_event_sent_at} error={(order as any).purchase_event_error} proof={(order as any).metadata?.meta_purchase} orderStatus={order.status} />
+                    <div className="m-staff">
+                      <OrderRowTools view="assignment" statusBy={statusUpdaters?.get(order.id)} order={order as any} noteCount={noteSummaries?.get(order.id)?.count || 0} />
+                      <OrderRowTools view="notes" order={order as any} noteCount={noteSummaries?.get(order.id)?.count || 0} latestNote={noteSummaries?.get(order.id)?.latest} />
+                    </div>
+                    <div className="m-actions">
+                      {canApprove && (
+                        <Button className="m-primary" disabled={approvingId === order.id} onClick={() => approveOrder(order)}>
+                          {approvingId === order.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Confirm
+                        </Button>
+                      )}
+                      <Select value={order.status} disabled={!canEditOrders} onValueChange={onStatus}>
+                        <SelectTrigger className={`m-status-select orders-tone-${order.status}`}><SelectValue>{STATUS_LABELS[order.status as LifecycleStatus] ?? order.status}</SelectValue></SelectTrigger>
+                        <SelectContent className="orders-control-surface">
+                          {[order.status as LifecycleStatus, ...allowedNextStatuses(order.status, { holdPreviousStatus: (order as any).hold_previous_status, cancelSource: (order as any).cancel_source }).filter((st) => st !== order.status)].map((status) => (
+                            <SelectItem key={status} value={status}>{STATUS_LABELS[status] ?? status}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {needsPay && (
+                        <Button variant="outline" className="m-icon" onClick={() => setConfirmPaymentOrder(order)} aria-label="Confirm advance payment"><Check className="h-4 w-4" /></Button>
+                      )}
+                      <Button variant="outline" className="m-icon" onClick={() => navigate(`/admin/orders/${order.id}`)} aria-label="Open / edit order"><Pencil className="h-4 w-4" /></Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild><Button variant="outline" className="m-icon" aria-label="More actions"><MoreVertical className="h-4 w-4" /></Button></DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="orders-control-surface w-52">
+                          <DropdownMenuItem onClick={() => navigate(`/admin/orders/${order.id}`)}><Eye className="mr-2 h-4 w-4" /> View details</DropdownMenuItem>
+                          <DropdownMenuItem disabled={!canPrintLabel} onClick={() => printShippingLabels([order]).catch((e) => toast({ title: 'Label failed', description: e.message, variant: 'destructive' }))}><Printer className="mr-2 h-4 w-4" /> {canPrintLabel ? 'Print shipping label' : 'Label after dispatch'}</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => navigator.clipboard.writeText(String(order.order_number)).then(() => toast({ title: 'Order number copied' })).catch(() => toast({ title: 'Could not copy order number', variant: 'destructive' }))}>Copy order number</DropdownMenuItem>
+                          {canEditOrders && <><DropdownMenuSeparator /><DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => setDeleteOrderId(order.id)}><Trash2 className="mr-2 h-4 w-4" /> Delete order</DropdownMenuItem></>}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>

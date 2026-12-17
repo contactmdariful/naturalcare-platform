@@ -293,3 +293,28 @@ if 'useStackTables' not in _lt:
     _lt = _lt.replace("import './admin-orange.css';", "import './admin-orange.css';\nimport { useStackTables } from '@/hooks/useStackTables';", 1)
     _lt = _lt.replace("  const navLoc = useLocation();\n", "  const navLoc = useLocation();\n  useStackTables(isMobile);\n", 1)
     _l.write_text(_lt)
+
+# ---- Orders: real mobile card list; blank-screen fix (visible loader while admin chunks load) ----
+shutil.copy(here / 'AdminLoading.tsx', root / 'src/components/admin/AdminLoading.tsx')
+_snip = (here / 'mobileOrderCards.snippet').read_text()
+_o2 = root / 'src/pages/admin/Orders.tsx'
+_ot = _o2.read_text()
+if 'orders-mobile-list' not in _ot:
+    if '<Table className="orders-table">' not in _ot:
+        sys.exit('Orders: table anchor not found')
+    _ot = _ot.replace('<Table className="orders-table">', _snip + '          <Table className="orders-table hidden md:table">', 1)
+    _ot = _ot.replace("Phone, MapPin, ChevronDown, Pencil, MoreVertical } from 'lucide-react';", "Phone, MapPin, ChevronDown, Pencil, MoreVertical, MessageCircle } from 'lucide-react';", 1)
+    _o2.write_text(_ot)
+_lt = _l.read_text()
+if 'AdminLoading' not in _lt:
+    _lt = _lt.replace("import './admin-orange.css';", "import './admin-orange.css';\nimport AdminLoading from './AdminLoading';", 1)
+    _lt = _lt.replace("          <div className=\"admin-page-enter\">\n            {children}\n          </div>", "          <div className=\"admin-page-enter\">\n            <Suspense fallback={<AdminLoading />}>{children}</Suspense>\n          </div>", 1)
+    _lt = _lt.replace("                <div className=\"admin-page-enter\">\n                  {children}\n                </div>", "                <div className=\"admin-page-enter\">\n                  <Suspense fallback={<AdminLoading />}>{children}</Suspense>\n                </div>", 1)
+    _lt = _lt.replace("<Suspense fallback={null}>\n                <MobileAdminSidebar", "<Suspense fallback={null}>\n                <MobileAdminSidebar", 1)
+    _l.write_text(_lt)
+_a = root / 'src/App.tsx'
+_at = _a.read_text()
+if 'AdminLoading' not in _at:
+    _at = _at.replace('<Suspense fallback={null}>\n                <Routes>', "<Suspense fallback={typeof window !== 'undefined' && window.location.pathname.startsWith('/admin') ? <AdminLoadingFallback /> : null}>\n                <Routes>", 1)
+    _at = _at.replace('import { lazy, Suspense } from "react";', 'import { lazy, Suspense } from "react";\nimport AdminLoadingFallback from "@/components/admin/AdminLoading";', 1)
+    _a.write_text(_at)
