@@ -326,3 +326,10 @@ if 'sidebar-fallback' not in _t3:
     _t3 = _t3.replace("<Suspense fallback={null}>\n                <MobileAdminSidebar", "<Suspense fallback={<div data-testid=\"sidebar-fallback\" className=\"p-6 text-sm text-muted-foreground\">Loading…</div>}>\n                <MobileAdminSidebar", 1)
     _t3 = _t3.replace("const MobileAdminSidebar = lazy(() => import('./MobileAdminSidebar'));", "const MobileAdminSidebar = lazy(() => import('./MobileAdminSidebar'));\nif (typeof window !== 'undefined') { const _pf = () => { import('./MobileAdminSidebar').catch(() => {}); }; ((window as any).requestIdleCallback || ((f: any) => setTimeout(f, 1500)))(_pf); }", 1)
     _l3.write_text(_t3)
+
+# --- fix: usePendingOrdersCount is now used by several mounted components -> unique realtime channel per instance ---
+_h = root / 'src/hooks/usePendingOrdersCount.ts'
+_ht = _h.read_text()
+if "pending-orders-count-rt-${" not in _ht:
+    _ht = _ht.replace(".channel('pending-orders-count-rt')", ".channel(`pending-orders-count-rt-${Math.random().toString(36).slice(2)}`)", 1)
+    _h.write_text(_ht)
