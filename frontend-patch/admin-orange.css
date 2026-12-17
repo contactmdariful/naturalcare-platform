@@ -119,3 +119,17 @@
 
 /* mobile order cards must never show on desktop (unlayered display:flex beat Tailwind md:hidden) */
 @media (min-width: 768px) { .m-orders { display: none !important; } }
+
+/* desktop orders: compact rows (every field kept; secondary details tightened) */
+@media (min-width: 768px) {
+  .orders-reference .orders-table td { padding-top: 8px !important; padding-bottom: 8px !important; vertical-align: middle !important; }
+  .orders-reference .orders-table td:nth-child(3) .line-clamp-2 { -webkit-line-clamp: 1; }
+  .orders-reference .orders-table td:nth-child(6) dl > div:nth-child(n+3) { display: none; }
+  .orders-reference .orders-table td:nth-child(7) .orders-assignment { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 4px 8px; }
+  .orders-reference .orders-table td:nth-child(7) .orders-assignment > dt:nth-of-type(1), .orders-reference .orders-table td:nth-child(7) .orders-assignment > dd:nth-of-type(1) { display: none; }
+  .orders-reference .orders-table td:nth-child(7) .orders-assignment > dt { display: inline-flex; }
+  .orders-reference .orders-table td:nth-child(7) .orders-assignment > dd { margin-right: 4px; }
+  .orders-reference .orders-table td:nth-child(7) > div.mt-2 { display: none; }
+  .orders-reference .orders-table td:nth-child(7) .orders-row-tools.space-y-1\.5 > * + * { margin-top: 4px; }
+  .orders-reference .orders-actions { flex-direction: row; }
+}
