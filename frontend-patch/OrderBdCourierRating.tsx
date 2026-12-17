@@ -49,21 +49,31 @@ export function OrderBdCourierRating({ phone }: { phone: string }) {
   const total = data?.total_deliveries ?? 0;
   const rating = data?.rating ?? null;
   const fresh = !data || data.source === 'new_customer' || total === 0;
-  const tone = fresh ? 'text-muted-foreground' : rating != null && rating >= 80 ? 'text-primary' : rating != null && rating >= 60 ? 'text-amber-600' : 'text-destructive';
+  const good = rating != null && rating >= 80;
+  const mid = rating != null && rating >= 60 && !good;
+  const verdict = good ? 'Reliable customer' : mid ? 'Medium risk' : 'High return risk';
+  const rateCls = good ? 'bg-emerald-100 text-emerald-800' : mid ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800';
   const split = splitText(data?.courier_data);
-  return <div className="mt-1 flex max-w-[220px] items-center gap-1 text-[10px]" onClick={(e) => e.stopPropagation()}>
-    <div className="min-w-0 flex-1 rounded border border-border px-1.5 py-1" title={split || 'BD Courier rating'}>
-      <div className="text-[9px] uppercase tracking-wide text-muted-foreground">BD Courier</div>
-      {isLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : fresh
-        ? <div className="font-semibold text-muted-foreground">No courier history</div>
-        : <div className={`flex items-center justify-between gap-2 font-semibold tabular-nums ${tone}`}>
-            <span>{data?.successful_deliveries ?? 0} ✓</span><span>{data?.failed_deliveries ?? 0} ✕</span><span>{rating}%</span>
-          </div>}
-      {split && <div className="truncate text-[9px] text-muted-foreground">{split}</div>}
-    </div>
-    <Button type="button" variant="ghost" size="icon" className="h-6 w-6 shrink-0" disabled={isFetching}
-      onClick={async (e) => { e.stopPropagation(); try { await reload(); } catch { /* shown as no history */ } }} aria-label="Reload BD Courier rating">
+  const reloadBtn = (
+    <Button type="button" variant="ghost" size="icon" className="h-5 w-5 shrink-0" disabled={isFetching}
+      onClick={async (e) => { e.stopPropagation(); try { await reload(); } catch { /* shown as no history */ } }} aria-label="Reload BD Courier rating" title="Reload BD Courier rating">
       {isFetching ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />}
     </Button>
+  );
+  return <div className="bd-rate mt-1.5 text-[11px]" onClick={(e) => e.stopPropagation()} title={split || 'BD Courier rating'}>
+    {isLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : fresh ? (
+      <div className="flex items-center gap-1.5 text-muted-foreground"><span className="font-medium">BD Courier:</span><span>New customer · no history</span>{reloadBtn}</div>
+    ) : (
+      <>
+        <div className="flex flex-wrap items-center gap-1">
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">BD</span>
+          <span className="rounded-full bg-emerald-100 px-2 py-0.5 font-semibold tabular-nums text-emerald-800">✓ {data?.successful_deliveries ?? 0} Success</span>
+          <span className="rounded-full bg-rose-100 px-2 py-0.5 font-semibold tabular-nums text-rose-800">✕ {data?.failed_deliveries ?? 0} Failed</span>
+          <span className={`rounded-full px-2 py-0.5 font-bold tabular-nums ${rateCls}`}>{rating}%</span>
+          {reloadBtn}
+        </div>
+        <div className="mt-0.5 text-[10px] leading-snug text-muted-foreground">{verdict}{split ? ` · ${split}` : ''}</div>
+      </>
+    )}
   </div>;
 }

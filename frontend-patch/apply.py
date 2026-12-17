@@ -425,3 +425,6 @@ if 'orders-confirm-btn' not in _t3o:
                           </Button>'''
     if _old not in _t3o: sys.exit('approve button anchor not found')
     _o3.write_text(_t3o.replace(_old, _new, 1))
+
+# --- BD courier rating: borderless colored success/failed line + short report ---
+shutil.copy(pathlib.Path(__file__).parent / 'OrderBdCourierRating.tsx', root / 'src/components/admin/orders/OrderBdCourierRating.tsx')
