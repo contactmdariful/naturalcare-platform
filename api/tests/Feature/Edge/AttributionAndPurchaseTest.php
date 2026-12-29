@@ -146,8 +146,10 @@ class AttributionAndPurchaseTest extends EdgeTestCase
         $this->assertSame('sent', $o->purchase_event_status);
         $this->assertSame(1, DB::table('capi_dedupe')->where('order_id', $this->orderId)->where('provider', 'meta')->count());
         $this->assertSame('already_sent', $this->fn('meta-purchase-confirm', ['order_id' => $this->orderId], $this->service())->json()['code']);
+        // Once sent, even a forced resend is refused (a second Purchase would be counted twice by Meta).
         $forced = $this->fn('meta-purchase-confirm', ['order_id' => $this->orderId, 'force' => true], $this->service())->assertOk()->json();
-        $this->assertStringContainsString(':resend-', $forced['event_id']);
+        $this->assertSame('already_sent', $forced['code']);
+        Http::assertSentCount(1);
 
         $t = $this->fn('tiktok-purchase-confirm', ['order_id' => $this->orderId], $this->service())->assertOk()->json();
         $this->assertTrue($t['success'], json_encode($t));

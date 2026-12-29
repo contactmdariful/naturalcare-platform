@@ -92,9 +92,28 @@ class MetaPurchaseConfirm extends EdgeFn
         if ($force && ! in_array($status, self::ALLOWED, true)) {
             return Out::json(['success' => false, 'skipped' => true, 'code' => 'order_status_not_resendable', 'status' => $status, 'message' => "Order status \"{$status}\" is not resendable even with force."]);
         }
-        if (($order['purchase_event_status'] ?? null) === 'sent' && ! $force) {
-            return Out::json(['success' => true, 'skipped' => true, 'code' => 'already_sent', 'reason' => 'already_sent', 'message' => 'Meta Purchase already sent. Use Force to resend.', 'sent_at' => $order['purchase_event_sent_at'] ?? null]);
+        // A Purchase is sent exactly once per order: never again after success, not even with force (a second send would be counted as a second purchase).
+        if (($order['purchase_event_status'] ?? null) === 'sent') {
+            return Out::json(['success' => true, 'skipped' => true, 'code' => 'already_sent', 'reason' => 'already_sent', 'message' => 'Meta Purchase already sent for this order.', 'sent_at' => $order['purchase_event_sent_at'] ?? null]);
         }
+        $lock = \Illuminate\Support\Facades\Cache::lock('meta-purchase:'.$order['id'], 60);
+        if (! $lock->get()) {
+            return Out::json(['success' => true, 'skipped' => true, 'code' => 'in_progress', 'reason' => 'in_progress', 'message' => 'Meta Purchase is already being sent for this order.']);
+        }
+        try {
+            $fresh = $sb->from('orders')->select('purchase_event_status, purchase_event_sent_at')->eq('id', $order['id'])->maybeSingle()->data;
+            if (($fresh['purchase_event_status'] ?? null) === 'sent') {
+                return Out::json(['success' => true, 'skipped' => true, 'code' => 'already_sent', 'reason' => 'already_sent', 'message' => 'Meta Purchase already sent for this order.', 'sent_at' => $fresh['purchase_event_sent_at'] ?? null]);
+            }
+
+            return $this->send($req, $sb, $order, $force, $actor);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function send(Req $req, Sb $sb, array $order, bool $force, mixed $actor): Response
+    {
         if ($force) {
             $sb->from('capi_dedupe')->delete()->eq('order_id', $order['id'])->eq('event_name', 'Purchase')->eq('provider', 'meta')->get();
         }
@@ -183,7 +202,7 @@ class MetaPurchaseConfirm extends EdgeFn
         $orderNumber = ($order['order_number'] ?? null) ?: $order['id'];
         $base = ! empty($order['purchase_event_id']) ? explode(':resend-', (string) $order['purchase_event_id'])[0] : '';
         $base = $base !== '' ? $base : "purchase:{$orderNumber}";
-        $eventId = ($force && ($order['purchase_event_status'] ?? null) === 'sent') ? $base.':resend-'.U::nowMs() : $base;
+        $eventId = $base; // constant per order so Meta deduplicates any retry
         $srcUrl = self::pick($attr, 'event_source_url', 'landing_page_url', 'first_visited_url') ?: 'https://naturalcareltd.com';
 
         $userData = array_filter(['fbp' => ($order['fbp'] ?? null) ?: ($attr['fbp'] ?? null), 'fbc' => ($order['fbc'] ?? null) ?: ($attr['fbc'] ?? null), 'ph' => $order['customer_phone'] ?? null,

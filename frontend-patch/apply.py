@@ -443,3 +443,17 @@ if 'expanded' not in _rbt:
     if 'OrderBdCourierRating }' not in _rbt:
         _rbt = "import { OrderBdCourierRating } from './OrderBdCourierRating';\n" + _rbt
     _rb.write_text(_rbt)
+
+# --- Purchase is sent exactly once: no resend UI once Meta Purchase is 'sent' ---
+_pb = root / 'src/components/admin/OrderPurchaseEventBadge.tsx'
+_pbt = _pb.read_text()
+_o = "const canRetry = ['confirmed', 'shipped', 'delivered'].includes(orderStatus || '');"
+if _o in _pbt:
+    _pb.write_text(_pbt.replace(_o, "const canRetry = s !== 'sent' && ['confirmed', 'shipped', 'delivered'].includes(orderStatus || '');", 1))
+_dp = root / 'src/components/admin/TrackingDebugPanel.tsx'
+_dpt = _dp.read_text()
+_o = "onClick={resendMetaPurchase} disabled={busyKey === 'meta-purchase'}>"
+if _o in _dpt:
+    _dpt = _dpt.replace(_o, "onClick={resendMetaPurchase} disabled={busyKey === 'meta-purchase' || order.purchase_event_status === 'sent'}>", 1)
+    _dpt = _dpt.replace("              Resend Meta Purchase\n", "              {order.purchase_event_status === 'sent' ? 'Already sent (once only)' : 'Send Meta Purchase'}\n", 1)
+    _dp.write_text(_dpt)

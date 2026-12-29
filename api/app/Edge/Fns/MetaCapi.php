@@ -144,6 +144,13 @@ class MetaCapi extends EdgeFn
         }
 
         $orderId = $customData['order_id'] ?? null;
+        // Purchase safety net: a Purchase event_id that was already delivered successfully is never sent again (any route, retry queue included).
+        if ($eventName === 'Purchase' && ! $testCode && is_string($eventId) && $eventId !== '') {
+            $done = $sb->from('tracking_event_logs')->select('id')->eq('platform', 'meta')->eq('event_name', 'Purchase')->eq('event_id', $eventId)->eq('status', 'success')->limit(1)->get()->data ?? [];
+            if (! empty($done)) {
+                return Out::json(['success' => true, 'skipped' => true, 'reason' => 'duplicate_event_id', 'event_name' => $eventName, 'event_id' => $eventId]);
+            }
+        }
         try {
             $cfgRow = $sb->from('site_settings')->select('value')->eq('key', 'meta_tracking_config')->maybeSingle();
             if ($cfgRow->error || ! $cfgRow->data) {
