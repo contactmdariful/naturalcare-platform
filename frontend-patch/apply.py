@@ -457,3 +457,6 @@ if _o in _dpt:
     _dpt = _dpt.replace(_o, "onClick={resendMetaPurchase} disabled={busyKey === 'meta-purchase' || order.purchase_event_status === 'sent'}>", 1)
     _dpt = _dpt.replace("              Resend Meta Purchase\n", "              {order.purchase_event_status === 'sent' ? 'Already sent (once only)' : 'Send Meta Purchase'}\n", 1)
     _dp.write_text(_dpt)
+_pbt = _pb.read_text()
+_pbt = _pbt.replace("title={s === 'sent' ? 'Resend Facebook Purchase event' : 'Send Facebook Purchase event'}", "title=\"Send Facebook Purchase event\"")
+_pb.write_text(_pbt)
