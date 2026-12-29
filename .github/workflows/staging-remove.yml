@@ -1,0 +1,54 @@
+name: Remove staging (inspect / delete)
+
+# mode=inspect: শুধু দেখে (কিছু বদলায় না)।
+# mode=delete: শুধু ~/staging.naturalcareltd.com ও ~/naturalcare-api-staging* মোছে + staging subdomain সরায়।
+# production, public_html, অন্য কোনো ফোল্ডার/ডাটাবেজে হাত দেয় না। Confirm: DELETE-STAGING
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: inspect | delete
+        default: inspect
+      confirm:
+        description: delete-এর জন্য লিখুন DELETE-STAGING
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Run on server
+        env:
+          HOST: ${{ secrets.CPANEL_HOST }}
+          USER_: ${{ secrets.CPANEL_USER }}
+          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KEYPASS: ${{ secrets.SSH_KEY_PASSPHRASE }}
+          PORT: ${{ vars.SSH_PORT || secrets.SSH_PORT || '22' }}
+          MODE: ${{ inputs.mode }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          if [ "$MODE" = delete ] && [ "$CONFIRM" != DELETE-STAGING ]; then echo "confirm ভুল"; exit 1; fi
+          mkdir -p ~/.ssh && printf '%s\n' "$KEY" > ~/.ssh/k && chmod 600 ~/.ssh/k
+          [ -n "$KEYPASS" ] && ssh-keygen -p -P "$KEYPASS" -N '' -f ~/.ssh/k >/dev/null 2>&1
+          ssh -i ~/.ssh/k -p "$PORT" -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o LogLevel=ERROR "$USER_@$HOST" "MODE=$MODE bash -s" <<'R'
+          cd ~
+          S1="$HOME/staging.naturalcareltd.com"
+          APIS=$(ls -d "$HOME"/naturalcare-api-staging* 2>/dev/null)
+          echo "== candidates =="; ls -ld "$S1" $APIS 2>&1
+          echo "== symlinks inside staging dirs (target) =="
+          for d in "$S1" $APIS; do [ -e "$d" ] && find "$d" -maxdepth 3 -type l -printf '%p -> %l\n' 2>/dev/null | head -20; done
+          echo "== do production links point into staging? =="
+          for p in "$HOME/naturalcareltd.com" "$HOME"/naturalcare-api; do [ -e "$p" ] && find "$p" -maxdepth 3 -type l -printf '%p -> %l\n' 2>/dev/null | grep -i staging; done
+          echo "(none above = good)"
+          echo "== sizes =="; du -sh "$S1" $APIS 2>/dev/null
+          [ "$MODE" = delete ] || exit 0
+          # safety: never delete if a production link points into staging
+          if find "$HOME/naturalcareltd.com" "$HOME"/naturalcare-api -maxdepth 3 -type l -printf '%l\n' 2>/dev/null | grep -qi staging; then echo "ABORT: production staging-এ লিংক করা"; exit 1; fi
+          uapi --output=json SubDomain delsubdomain domain=staging.naturalcareltd.com 2>&1 | head -c 400; echo
+          for d in "$S1" $APIS; do case "$d" in "$HOME"/staging.naturalcareltd.com|"$HOME"/naturalcare-api-staging*) rm -rf -- "$d" && echo "removed $d";; esac; done
+          ls -d "$HOME"/staging* "$HOME"/naturalcare-api* 2>&1
+          R
