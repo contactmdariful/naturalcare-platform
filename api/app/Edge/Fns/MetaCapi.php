@@ -171,8 +171,12 @@ class MetaCapi extends EdgeFn
             $sud = [];
             $ip = (is_string($userData['client_ip_address'] ?? null) && $userData['client_ip_address']) ? $userData['client_ip_address']
                 : ((is_string($body['client_ip_address'] ?? null) && $body['client_ip_address']) ? $body['client_ip_address'] : ($req->ip ?: '0.0.0.0'));
-            $sud['client_ip_address'] = $ip;
-            $sud['client_user_agent'] = ($body['client_user_agent'] ?? null) ?: ($req->header('user-agent') ?: '');
+            $ua = trim((string) (($userData['client_user_agent'] ?? null) ?: (($body['client_user_agent'] ?? null) ?: ($req->header('user-agent') ?: ''))));
+            // Meta wants IP and user agent together: with no real user agent send neither (a lone IP triggers the "missing user agent" diagnostic).
+            if ($ua !== '') {
+                $sud['client_ip_address'] = $ip;
+                $sud['client_user_agent'] = mb_substr($ua, 0, 500);
+            }
             if (! empty($userData['fbp'])) {
                 $sud['fbp'] = $userData['fbp'];
             }
