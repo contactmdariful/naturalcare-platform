@@ -19,3 +19,6 @@ $p('Purchase-related events by order_id: orders with >1 Purchase log row of any 
 $p('queue: meta Purchase rows', DB::table('tracking_event_queue')->selectRaw('status, count(*) n')->where('platform', 'meta')->where('event_name', 'Purchase')->groupBy('status')->get()->all());
 $p('capi_dedupe meta Purchase rows', DB::table('capi_dedupe')->selectRaw('action_source, count(*) n')->where('provider', 'meta')->where('event_name', 'Purchase')->groupBy('action_source')->get()->all());
 $p('meta tracking cfg flags', [array_intersect_key((array) (json_decode(DB::table('site_settings')->where('key', 'meta_tracking_config')->value('value') ?? '{}', true) ?: []), array_flip(['server_capi_enabled', 'purchase_on_confirm_enabled', 'browser_pixel_enabled', 'pixel_enabled', 'client_purchase_enabled', 'fire_purchase_on_submit']))]);
+$cfg = json_decode((string) DB::table('tracking_config_public')->value('config'), true) ?: [];
+$g = $cfg['google'] ?? [];
+$p('public tracking config (ids are public)', [['google_mode' => $g['tracking_mode'] ?? null, 'gtm' => $g['gtm_container_id'] ?? null, 'ga4' => $g['ga4_measurement_id'] ?? null, 'meta_keys' => array_keys($cfg['meta'] ?? []), 'pixel' => ($cfg['meta']['pixel_id'] ?? null)]]);
