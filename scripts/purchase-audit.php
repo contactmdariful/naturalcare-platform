@@ -1,23 +1,15 @@
 <?php
-// READ-ONLY Meta Purchase audit: counts and order numbers only (no customer data).
+// READ-ONLY: Meta Purchase counts since the Laravel/cPanel cutover (2026-12-12 00:00 Dhaka). Counts only.
 require 'vendor/autoload.php';
 $app = require 'bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 use Illuminate\Support\Facades\DB;
 $p = function ($t, $rows) { echo "== $t ==\n".(count($rows) ? implode("\n", array_map(fn ($r) => json_encode($r, JSON_UNESCAPED_UNICODE), $rows)) : '(none)')."\n\n"; };
-$since = gmdate('Y-m-d H:i:s', time() - 10 * 86400);
-$d = "date(convert_tz(created_at,'+00:00','+06:00'))";
-$p('meta events by name/source/status, last 10 days', DB::table('tracking_event_logs')->selectRaw('event_name, source, status, count(*) n')->where('platform', 'meta')->where('created_at', '>=', $since)->groupBy('event_name', 'source', 'status')->orderBy('event_name')->get()->all());
-$p('Purchase SUCCESS per day (Dhaka) vs distinct event_id', DB::table('tracking_event_logs')->selectRaw("$d d, count(*) sent, count(distinct event_id) distinct_ids")->where('platform', 'meta')->where('event_name', 'Purchase')->where('status', 'success')->where('created_at', '>=', $since)->groupBy(DB::raw($d))->orderBy('d')->get()->all());
-$p('Purchase event_ids with >1 success', DB::table('tracking_event_logs')->selectRaw('event_id, count(*) n, group_concat(source) sources, min(created_at) first_at, max(created_at) last_at')->where('platform', 'meta')->where('event_name', 'Purchase')->where('status', 'success')->where('created_at', '>=', $since)->groupBy('event_id')->having('n', '>', 1)->limit(40)->get()->all());
-$p('Purchase event_ids that are resend variants', DB::table('tracking_event_logs')->selectRaw('event_id, status, source, created_at')->where('platform', 'meta')->where('event_name', 'Purchase')->where('event_id', 'like', '%resend%')->orderByDesc('created_at')->limit(40)->get()->all());
-$p('orders currently Confirmed+ per day (Dhaka) by status_changed_at', DB::table('orders')->selectRaw("date(convert_tz(status_changed_at,'+00:00','+06:00')) d, count(*) n")->whereIn('status', ['confirmed', 'shipped', 'delivered'])->where('status_changed_at', '>=', $since)->groupBy(DB::raw("date(convert_tz(status_changed_at,'+00:00','+06:00'))"))->orderBy('d')->get()->all());
-$p('orders purchase_event_status', DB::table('orders')->selectRaw('purchase_event_status, status, count(*) n')->where('created_at', '>=', $since)->groupBy('purchase_event_status', 'status')->get()->all());
-$p('orders with Purchase sent but now cancelled/returned (counted in Meta though not real sales)', DB::table('orders')->selectRaw('status, count(*) n')->where('purchase_event_status', 'sent')->whereIn('status', ['cancelled', 'returned', 'refunded'])->where('created_at', '>=', $since)->groupBy('status')->get()->all());
-$p('orders status flips into confirmed (audit), last 10 days: orders confirmed more than once', DB::table('order_audit_history')->selectRaw('order_id, count(*) n')->where('field', 'status')->where('new_value', 'confirmed')->where('created_at', '>=', $since)->groupBy('order_id')->having('n', '>', 1)->limit(30)->get()->all());
-$p('Purchase-related events by order_id: orders with >1 Purchase log row of any status', DB::table('tracking_event_logs')->selectRaw('order_id, count(*) n, group_concat(distinct status) st, group_concat(distinct source) src')->where('platform', 'meta')->where('event_name', 'Purchase')->where('created_at', '>=', $since)->whereNotNull('order_id')->groupBy('order_id')->having('n', '>', 1)->limit(30)->get()->all());
-$p('queue: meta Purchase rows', DB::table('tracking_event_queue')->selectRaw('status, count(*) n')->where('platform', 'meta')->where('event_name', 'Purchase')->groupBy('status')->get()->all());
-$p('capi_dedupe meta Purchase rows', DB::table('capi_dedupe')->selectRaw('action_source, count(*) n')->where('provider', 'meta')->where('event_name', 'Purchase')->groupBy('action_source')->get()->all());
-$p('meta tracking cfg flags', [array_intersect_key((array) (json_decode(DB::table('site_settings')->where('key', 'meta_tracking_config')->value('value') ?? '{}', true) ?: []), array_flip(['server_capi_enabled', 'purchase_on_confirm_enabled', 'browser_pixel_enabled', 'pixel_enabled', 'client_purchase_enabled', 'fire_purchase_on_submit']))]);
-$mc = json_decode((string) DB::table('site_settings')->where('key', 'meta_tracking_config')->value('value'), true) ?: [];
-$p('meta ids (public)', [['pixel_id' => $mc['pixel_id'] ?? null, 'dataset_id' => $mc['dataset_id'] ?? null]]);
+$since = '2026-12-11 18:00:00';
+$L = fn () => DB::table('tracking_event_logs')->where('platform', 'meta')->where('event_name', 'Purchase')->where('created_at', '>=', $since);
+$p('Purchase log rows by status', $L()->selectRaw('status, count(*) rows_n, count(distinct event_id) distinct_ids, count(distinct order_id) orders')->groupBy('status')->get()->all());
+$p('Purchase SUCCESS per day (Dhaka)', $L()->where('status', 'success')->selectRaw("date(convert_tz(created_at,'+00:00','+06:00')) d, count(*) sent, count(distinct event_id) distinct_ids")->groupBy('d')->orderBy('d')->get()->all());
+$p('Purchase SUCCESS by action_source (dedupe table)', DB::table('capi_dedupe')->where('provider', 'meta')->where('event_name', 'Purchase')->where('created_at', '>=', $since)->selectRaw('action_source, count(*) n')->groupBy('action_source')->get()->all());
+$p('event_ids sent more than once (success)', $L()->where('status', 'success')->selectRaw('event_id, count(*) n')->groupBy('event_id')->having('n', '>', 1)->get()->all());
+$p('orders since cutover by status / purchase_event_status', DB::table('orders')->where('created_at', '>=', $since)->where('is_deleted', 0)->selectRaw('status, purchase_event_status, count(*) n')->groupBy('status', 'purchase_event_status')->orderBy('status')->get()->all());
+$p('orders total since cutover', [['orders' => DB::table('orders')->where('created_at', '>=', $since)->where('is_deleted', 0)->count(), 'with_purchase_sent' => DB::table('orders')->where('created_at', '>=', $since)->where('purchase_event_status', 'sent')->count()]]);
